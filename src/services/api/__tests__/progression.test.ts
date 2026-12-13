@@ -138,8 +138,7 @@ describe('progression โหมด mock', () => {
       status: 400, detail: { error: { code: 'INSUFFICIENT_CARDS', details: { missing: 3 } } },
     })
     const { missingCardsFrom } = await import('../shop.api')
-    const { ApiError } = await import('../../http')
-    expect(missingCardsFrom(error as InstanceType<typeof ApiError>)).toBe(3)
+    expect(missingCardsFrom(error as Parameters<typeof missingCardsFrom>[0])).toBe(3)
     expect(db.getDb().user.coins).toBe(5_000)
   })
 
