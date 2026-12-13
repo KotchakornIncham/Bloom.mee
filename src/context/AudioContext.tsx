@@ -3,6 +3,7 @@ import { useAppContext } from './AppContext'
 import { setUiSoundsMuted } from '../utils/uiSounds'
 import { playSfx, msSinceSpecialSfx, markSpecialSfx } from '../utils/audioPlayer'
 import { isSfxSuppressed } from '../utils/sfxGate'
+import { createTrackedAudio, isMissingSourceError, isSoundMissing, markSoundMissing } from '../utils/soundAvailability'
 
 export type GameSoundType = 'tree-grow' | 'reward-claim' | 'owl-walk'
 
@@ -128,15 +129,19 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     markSpecialSfx()
     if (isMuted || isSfxSuppressed()) return
     const fileName = GAME_SOUND_FILES[type]
+    // [launch 3.4] ไฟล์ที่เคยโหลดไม่ได้ → เงียบทันที ไม่ยิงขอซ้ำ ไม่ log ซ้ำ
+    if (isSoundMissing(fileName)) return
     try {
       let audio = gameSoundCache.current.get(fileName)
       if (!audio) {
-        audio = new Audio(SOUND_BASE_PATH + fileName)
+        audio = createTrackedAudio(SOUND_BASE_PATH, fileName)
         gameSoundCache.current.set(fileName, audio)
       }
       audio.currentTime = 0
       audio.volume = Math.min(1, Math.max(0, settings.sfxVolume / 100))
-      audio.play().catch(() => {
+      audio.play().catch((error: unknown) => {
+        if (!isMissingSourceError(error)) return
+        markSoundMissing(fileName)
         if (import.meta.env.DEV) {
           console.warn(`[AudioContext] เล่นเสียง "${fileName}" ไม่ได้ เช็คว่าวางไฟล์ไว้ที่ public/assets/sounds/${fileName} แล้วหรือยัง`)
         }
