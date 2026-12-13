@@ -9,7 +9,8 @@ import ErrorBoundary from './components/common/ErrorBoundary'
 import RouteFallback from './components/common/RouteFallback'
 import RequireSession from './components/common/RequireSession'
 import RouteEffects from './components/common/RouteEffects'
-import { ApiError } from './services/http'
+import ServerWakeBanner from './components/common/ServerWakeBanner'
+import { ApiError, isRetryable } from './services/http'
 
 /*============================================================================*\
   App — [แก้รอบนี้]
@@ -70,6 +71,8 @@ const queryClient = new QueryClient({
       // ไม่ลองใหม่กับ error ที่ลองกี่ครั้งก็ได้ผลเดิม (401/403/404) — เสียเวลาผู้ใช้เปล่าๆ
       retry: (failureCount, error) => {
         if (error instanceof ApiError && [401, 403, 404].includes(error.status)) return false
+        // http.ts ลองใหม่ 3 ครั้งแล้วสำหรับเน็ตหลุด/timeout/เกตเวย์ล้ม — อย่าคูณซ้ำอีกชั้น
+        if (error instanceof ApiError && isRetryable('GET', error.status)) return false
         return failureCount < 2
       },
     },
@@ -85,6 +88,7 @@ export default function App() {
           <AudioProvider>
             <LazyMotion features={domAnimation}>
               <ErrorBoundary scope="แอปพลิเคชัน">
+                <ServerWakeBanner />
                 <RouteEffects />
                 <Suspense fallback={<RouteFallback />}>
                   <Routes>

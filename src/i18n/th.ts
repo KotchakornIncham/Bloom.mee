@@ -423,6 +423,12 @@ export const th = {
   'profile.badgesHint': "ปลดล็อกอัตโนมัติเมื่อทำเงื่อนไขสำเร็จ",
   'profile.badgeUnlocked': "✓ ปลดล็อกแล้ว",
   'profile.badgeLocked': "ยังไม่ปลดล็อก",
+
+  // ── แถบสถานะเซิร์ฟเวอร์ (ServerWakeBanner) ──
+  'server.waking': "กำลังปลุกเซิร์ฟเวอร์… ครั้งแรกอาจใช้เวลาถึง 1 นาที",
+  'server.failed': "ตอนนี้เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง",
+  'server.retry': "ลองใหม่",
+  'server.dismiss': "ปิดข้อความ",
 } as const
 
 export type TranslationKey = keyof typeof th

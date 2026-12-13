@@ -423,4 +423,10 @@ export const en: Record<TranslationKey, string> = {
   'profile.badgesHint': "Unlocks automatically when you meet the condition",
   'profile.badgeUnlocked': "✓ Unlocked",
   'profile.badgeLocked': "Locked",
+
+  // ── Server status banner (ServerWakeBanner) ──
+  'server.waking': "Waking up the server… the first load can take up to a minute",
+  'server.failed': "Can't reach the server right now. Check your connection and try again.",
+  'server.retry': "Try again",
+  'server.dismiss': "Dismiss",
 }
