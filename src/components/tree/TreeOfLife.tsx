@@ -9,6 +9,7 @@ import ProceduralTreeCanvas from './procedural/ProceduralTreeCanvas'
 import { toHealthPhase, type HealthPhase } from './treeHealth'
 import { playSfx } from '../../utils/audioPlayer'
 import { useAppContext } from '../../context/AppContext'
+import { useLanguage } from '../../context/LanguageContext'
 import { useHorizontalPan } from '../../hooks/useHorizontalPan'
 import './TreeOfLife.css'
 import { buildPlacementGeometry, constrainPlacement, placementRuleOf, type PlacementGeometry } from './decorationPlacement'
@@ -219,6 +220,7 @@ function TreeOfLifeBase({
   /* [แก้ตามที่ระบุ] โหมดปกติ = ไม่มีการลงโทษ ไม่เหี่ยว (ลำต้น/ใบ/หญ้าสดเสมอ ไม่มีคราบหมอง/ใบร่วง/ก้อนหิน)
      โหมดจริงจัง (ตั้งค่า → โหมดความเข้มงวด) = เหี่ยว/เอฟเฟกต์ตามบทที่ 2 ครบ
      ผลแบบประเมินสุขภาพจิต (riskLevel: ดอกหุบ/กล่องสายด่วน 1323) แสดงทั้งสองโหมด — เป็นการดูแลความปลอดภัย ไม่ใช่บทลงโทษ */
+  const { t } = useLanguage()
   const { settings: appSettings } = useAppContext()
   const serious = appSettings.strictMode
   const hasSoot = serious && hasSootProp
@@ -480,7 +482,7 @@ function TreeOfLifeBase({
               type="button"
               className="tree-of-life__postit"
               title={p.content}
-              aria-label={`โพสอิท: ${p.content}`}
+              aria-label={`${t('postit.ariaPrefix')}: ${p.content}`}
               onClick={(e) => { e.stopPropagation(); onPostItClick?.(p) }}
               style={{
                 left: `${p.positionX}%`,

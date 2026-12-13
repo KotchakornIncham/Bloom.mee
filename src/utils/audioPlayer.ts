@@ -43,9 +43,11 @@ export const SFX_FILES = {
   CARD_DRAW: 'card-draw.mp3',
   CAMERA_SHUTTER: 'camera-shutter.mp3',
   WATER_DROP: 'water-drop.mp3',
-  SPARKLE_CHIME: 'sparkle-chime.mp3',
+  // [ชั่วคราว] ยังไม่มีไฟล์ sparkle-chime.mp3 / quest-success.mp3 ใน public/assets/sounds
+  // (เบราว์เซอร์ได้ 404 และไม่มีเสียง) จึงชี้ไปไฟล์ที่มีอยู่แล้วที่เสียงใกล้เคียงกัน — เปลี่ยนกลับเมื่อได้ไฟล์จริง
+  SPARKLE_CHIME: 'WING.mp3',
   KEYPRESS: 'keypress.mp3',
-  QUEST_SUCCESS: 'quest-success.mp3',
+  QUEST_SUCCESS: 'reward-claim.mp3',
   CLICK: 'click.mp3',
   WING: 'WING.mp3', // 👈 เพิ่มบรรทัดนี้เข้ามา
 } as const

@@ -4,6 +4,8 @@ import { useEscapeKey } from '../../hooks/useEscapeKey'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import type { PostItData } from '../../types'
 import { loadPostItArchive } from '../../utils/postitArchive'
+import { useLanguage } from '../../context/LanguageContext'
+import { formatPostItDate, formatPostItTime, postItMonthNames, postItYearLabel } from '../../utils/postitDate'
 import '../leaderboard/leaderboardRow.css'
 
 interface PostItHistoryModalProps {
@@ -11,16 +13,6 @@ interface PostItHistoryModalProps {
   /** โพสอิทที่ยังติดอยู่บนต้นไม้ตอนนี้ — แสดงรวมในประวัติด้วย (ป้าย "ติดอยู่บนต้นไม้") */
   onTreePostIts: PostItData[]
   onClose: () => void
-}
-
-const MONTHS_TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
-function formatDate(iso: string): string {
-  const d = new Date(iso)
-  return `${d.getDate()} ${MONTHS_TH[d.getMonth()]} ${d.getFullYear() + 543}`
-}
-function formatTime(iso: string): string {
-  const d = new Date(iso)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} น.`
 }
 
 interface Row {
@@ -40,6 +32,8 @@ interface Row {
  */
 export default function PostItHistoryModal({ userId, onTreePostIts, onClose }: PostItHistoryModalProps) {
   useEscapeKey(onClose)
+  const { t, language } = useLanguage()
+  const monthNames = useMemo(() => postItMonthNames(language), [language])
   const [monthFilter, setMonthFilter] = useState<number | 'all'>('all')
   const [yearFilter, setYearFilter] = useState<number | 'all'>('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -68,43 +62,43 @@ export default function PostItHistoryModal({ userId, onTreePostIts, onClose }: P
   })
 
   return createPortal(
-    <div className="postit-history" role="dialog" aria-label="ประวัติโพสอิท">
-      <button className="postit-history__close" onClick={onClose} title="ปิด" aria-label="ปิด">
+    <div className="postit-history" role="dialog" aria-label={t('profile.history.postit')}>
+      <button className="postit-history__close" onClick={onClose} title={t('common.close')} aria-label={t('common.close')}>
         <img src={BADGE_ICONS.close} alt="" />
       </button>
       <div className="postit-history__inner">
         <div className="postit-history__top">
-          <div className="lb-banner postit-history__banner">ประวัติโพสอิท</div>
+          <div className="lb-banner postit-history__banner">{t('profile.history.postit')}</div>
         </div>
         <div className="postit-history__panel lb-card">
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ค้นหาข้อความในโพสอิท..."
+            placeholder={t('postit.history.searchPlaceholder')}
             className="postit-history__field"
-            aria-label="ค้นหาโพสอิท"
+            aria-label={t('postit.history.searchAria')}
           />
           <div className="postit-history__filters">
-            <select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="postit-history__field" aria-label="เดือน">
-              <option value="all">ทุกเดือน</option>
-              {MONTHS_TH.map((m, i) => <option key={m} value={i}>{m}</option>)}
+            <select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="postit-history__field" aria-label={t('postit.history.month')}>
+              <option value="all">{t('postit.history.allMonths')}</option>
+              {monthNames.map((m, i) => <option key={m} value={i}>{m}</option>)}
             </select>
-            <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="postit-history__field" aria-label="ปี">
-              <option value="all">ทุกปี</option>
-              {availableYears.map((y) => <option key={y} value={y}>{y + 543}</option>)}
+            <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="postit-history__field" aria-label={t('postit.history.year')}>
+              <option value="all">{t('postit.history.allYears')}</option>
+              {availableYears.map((y) => <option key={y} value={y}>{postItYearLabel(y, language)}</option>)}
             </select>
           </div>
 
           <div className="postit-history__list">
-            {rows.length === 0 && <p className="postit-history__empty">ยังไม่มีโพสอิท เขียนความรู้สึกตอนเช็คอินอารมณ์รายวันแล้วจะได้โพสอิทติดบนต้นไม้</p>}
-            {rows.length > 0 && filtered.length === 0 && <p className="postit-history__empty">ไม่พบโพสอิทในช่วงนี้</p>}
+            {rows.length === 0 && <p className="postit-history__empty">{t('postit.history.empty')}</p>}
+            {rows.length > 0 && filtered.length === 0 && <p className="postit-history__empty">{t('postit.history.noneInRange')}</p>}
             {filtered.map((r) => (
               <div key={r.id} className="postit-history__item">
                 <div className="postit-history__note" style={{ background: r.color }}>"{r.content}"</div>
                 <div className="postit-history__meta">
-                  {r.date ? <span>{formatDate(r.date)} · {formatTime(r.date)}</span> : <span>ไม่ทราบวันที่</span>}
+                  {r.date ? <span>{formatPostItDate(r.date, language)} · {formatPostItTime(r.date)}{t('postit.timeSuffix')}</span> : <span>{t('postit.history.unknownDate')}</span>}
                   <span className={`postit-history__tag${r.onTree ? ' is-tree' : ''}`}>
-                    {r.onTree ? 'ติดอยู่บนต้นไม้' : `เก็บแล้ว${r.savedAt ? ` ${formatDate(r.savedAt)}` : ''}`}
+                    {r.onTree ? t('postit.history.onTree') : `${t('postit.history.saved')}${r.savedAt ? ` ${formatPostItDate(r.savedAt, language)}` : ''}`}
                   </span>
                 </div>
               </div>

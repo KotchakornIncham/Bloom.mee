@@ -338,23 +338,34 @@ export function MentalProvider({ children }: { children: ReactNode }) {
       { ...record, id: `checkin-${today}`, userId: userData.id, checkinDate: today, createdAt: new Date().toISOString() },
     ])
     // คำถามโบนัส "พรุ่งนี้อยากปรับอะไร" → แปะเป็น Post-it บนกระดานจริง ตามเอกสารเควส
-    if (record.bonusNote) {
+    const note = record.bonusNote?.trim()
+    if (note) {
+      // [แก้ audit readiness] เดิมโพสอิทนี้อยู่แค่ใน state ของหน้าเว็บ (id "postit-…") ไม่ถูกบันทึกลง backend
+      // → รีเฟรชแล้วหาย/เปิดเครื่องอื่นไม่เห็น ตอนนี้แสดงทันทีแบบ optimistic แล้วบันทึกลง backend เหมือนโพสอิทจากเช็คอินอารมณ์
+      // (ถ้าบันทึกไม่สำเร็จ คงสำเนาในเครื่องไว้ — เหมือนพฤติกรรมเดิม)
+      const n = postIts.length
+      const positionX = 50 + (((n * 7) % 13) - 6)
+      const positionY = 42 + (((n * 5) % 11) - 5)
+      const localId = `postit-${today}`
       setPostIts((prev) => [
-        ...prev,
+        ...prev.filter((p) => p.id !== localId),
         {
-          id: `postit-${today}`,
-          content: record.bonusNote as string,
+          id: localId,
+          content: note,
           color: TEXT_1,
           // [แก้ตามที่ระบุ] โพสอิทใหม่ขึ้นกลางจอ (กลางต้นไม้) เหลื่อมกันเล็กน้อย — ลากย้ายเองได้
-          positionX: 50 + (((prev.length * 7) % 13) - 6),
-          positionY: 42 + (((prev.length * 5) % 11) - 5),
+          positionX,
+          positionY,
           isPinned: false,
           userId: userData.id,
           createdAt: new Date().toISOString(),
         },
       ])
+      postItApi.createPostIt({ content: note, color: TEXT_1, positionX, positionY })
+        .then((created) => setPostIts((prev) => prev.map((p) => (p.id === localId ? created : p))))
+        .catch(() => { /* บันทึกลง backend ไม่สำเร็จ — ยังเห็นสำเนาในเครื่อง การเช็คอินสำเร็จตามปกติ */ })
     }
-  }, [userData.id])
+  }, [userData.id, postIts.length])
 
   const addFocusMinutes = useCallback((minutes: number) => {
     const today = bangkokDateKey()

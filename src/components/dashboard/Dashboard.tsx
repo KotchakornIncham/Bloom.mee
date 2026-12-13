@@ -553,7 +553,7 @@ export default function Dashboard() {
   }
 
   /** [ใหม่] แปลงคะแนนสะสม 3 หมวดของ "คนอื่น" เป็น level ต้นไม้ — สูตรเดียวกับ backend
-   *  (utils/progression.ts → calculateVisualLevel, 50 คะแนนต่อ 1 level ไม่มีเพดาน) */
+   *  (utils/progression.ts → calculateVisualLevel, 50 คะแนนต่อ 1 level สูงสุดระดับ 100) */
   const viewingTreeStats = viewingPlayer ? {
     trunkBranchLevel: calculateVisualLevel(viewingPlayer.knowledgeStack),
     leafFlowerLevel: calculateVisualLevel(viewingPlayer.emotionStack),
