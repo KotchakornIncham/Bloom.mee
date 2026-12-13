@@ -38,7 +38,8 @@ export default function CommentsModal({ post, onClose }: { post: PostData; onClo
             <button
               key={c.id}
               className="story-comment-popup-row"
-              onClick={() => requestViewProfile(c.userId, c.authorName)}
+              onClick={() => { if (c.userId) requestViewProfile(c.userId, c.authorName) }}
+              disabled={!c.userId}
             >
               <div className="story-avatar story-avatar--sm"><UserAvatar avatarUrl={c.authorAvatarUrl} fallback={c.authorName.trim().charAt(0).toUpperCase()} /></div>
               <div>
