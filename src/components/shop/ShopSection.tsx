@@ -5,6 +5,7 @@ import { useEscapeKey } from '../../hooks/useEscapeKey'
 import { useAudio } from '../../context/AudioContext'
 import { BADGE_ICONS, ITEM_ICONS } from '../../config/iconAssets'
 import { useLanguage } from '../../context/LanguageContext'
+import { useCatalogName } from '../../i18n/catalogNames'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import ShopItemDialog, { type ShopDialogItem } from './ShopItemDialog'
 import CategoryFilter from './CategoryFilter'
@@ -66,7 +67,8 @@ const findShopItem = (items: Record<string, ShopItem[]>, id: string | null | und
 export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () => {}, onEquip = () => {}, onClose, initialItemId = null }: ShopSectionProps) {
   useLockBodyScroll()
   useEscapeKey(() => onClose?.())
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const cn = useCatalogName()
   const { playGameSound } = useAudio()
   // รายการสินค้า: โหลดผ่าน service (mock = mockData.ts · live = GET /api/shop) — ระหว่างโหลดใช้ชุดจำลองไปก่อน ไม่กระพริบ
   const { data: shopItems = MOCK_SHOP_ITEMS } = useQuery({ queryKey: queryKeys.shopItems, queryFn: getShopItems, placeholderData: MOCK_SHOP_ITEMS })
@@ -195,12 +197,12 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
                     ITEM_ICONS) ไม่มีก็ fallback เป็น emoji เดิม — ดู src/config/iconAssets.ts */}
                 <div style={{ fontSize: 72, marginBottom: 8, filter: 'drop-shadow(0 5px 10px var(--glass-b-18)) drop-shadow(0 2px 4px var(--glass-b-12))', lineHeight: 1.1 }}>
                   {ITEM_ICONS[item.id]
-                    ? <img src={ITEM_ICONS[item.id]} alt={item.nameTh} loading="lazy" decoding="async" style={{ width: 92, height: 92, objectFit: 'contain', margin: '0 auto' }} />
+                    ? <img src={ITEM_ICONS[item.id]} alt={cn(item.nameTh)} loading="lazy" decoding="async" style={{ width: 92, height: 92, objectFit: 'contain', margin: '0 auto' }} />
                     : item.emoji}
                 </div>
 
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: 14, color: 'var(--fixed-black)', marginBottom: 2 }}>{item.nameTh}</div>
-                <div style={{ fontSize: 10, color: 'var(--n300)', marginBottom: exchangeReq && !owned ? 6 : 12 }}>{item.name}</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: 14, color: 'var(--fixed-black)', marginBottom: 2 }}>{cn(item.nameTh)}</div>
+                <div style={{ fontSize: 10, color: 'var(--n300)', marginBottom: exchangeReq && !owned ? 6 : 12 }}>{language === 'th' ? item.name : '\u00a0'}</div>
                 {exchangeReq && !owned && (
                   // ของพิเศษ/หายาก: ต้องมีการ์ดแลกซื้อ — บอกสถานะล็อกชัดเจนบนการ์ด
                   <div className="shop-card__token-req" title={`ต้องใช้การ์ดแลกซื้อ ${exchangeReq.tokens} ใบ`}>

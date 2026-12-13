@@ -18,6 +18,7 @@ import { BADGE_ICONS, ITEM_ICONS, QUEST_ICONS } from '../../config/iconAssets'
 import { computeBmi, computeBodyType } from '../../utils/bmi'
 import { getBodyTypeImagePath } from '../../config/bodyTypeAssets'
 import { useLanguage } from '../../context/LanguageContext'
+import { useCatalogName } from '../../i18n/catalogNames'
 // [ย้ายตามที่ระบุ — ข้อ 12] ปุ่ม "ประวัติไดอะรี่ของฉัน"/"ประวัติเกราะแห่งความ
 // ขอบคุณ" ย้ายจากป้ายลอยมุมซ้ายบนของ ReframerJournalPage.tsx/GratitudeShieldPage.tsx มาไว้
 // ที่นี่แทน — reuse JournalHistoryModal ตัวเดิมเป๊ะ (ย้ายจุดเรียกใช้ ไม่เขียน UI แสดงผลใหม่)
@@ -135,6 +136,7 @@ export default function ProfilePage({
 
   const [sparkleId, setSparkleId] = useState<string | null>(null)
   const { t, tv } = useLanguage()
+  const cn = useCatalogName()
   /** การ์ดแลกซื้อไอเทม — itemCode → จำนวนใบ */
   const { exchangeCards, specialDust, doubleCards, doubleRewardUntil } = useProgression()
   const cardEntries = Object.entries(exchangeCards).filter(([, n]) => n > 0)
@@ -318,10 +320,10 @@ export default function ProfilePage({
                           )}
                           <div style={{ fontSize: 'var(--fs-3xl)', marginBottom: 4 }}>
                             {ITEM_ICONS[item.shopItemId]
-                              ? <img src={ITEM_ICONS[item.shopItemId]} alt={meta?.nameTh ?? ''} loading="lazy" decoding="async" style={{ width: 36, height: 36, objectFit: 'contain', margin: '0 auto' }} />
+                              ? <img src={ITEM_ICONS[item.shopItemId]} alt={cn(meta?.nameTh)} loading="lazy" decoding="async" style={{ width: 36, height: 36, objectFit: 'contain', margin: '0 auto' }} />
                               : meta?.emoji}
                           </div>
-                          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--fs-xs)', color: 'var(--text)' }}>{meta?.nameTh}</div>
+                          <div style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--fs-xs)', color: 'var(--text)' }}>{cn(meta?.nameTh)}</div>
                           <span
                             className="tag"
                             style={{
@@ -444,7 +446,7 @@ export default function ProfilePage({
                     <div style={{ marginTop: 4, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {activityList.map(({ log, def }) => (
                         <span key={log.id} className="tag" style={{ background: 'var(--g100)', color: 'var(--g700)' }}>
-                          {def?.icon} {def?.titleTh}
+                          {def?.icon} {cn(def?.titleTh)}
                         </span>
                       ))}
                     </div>
@@ -571,7 +573,7 @@ export default function ProfilePage({
                   >
                     <span style={{ fontSize: 28, lineHeight: 1 }}>{badge.icon}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 800, color: 'var(--text)' }}>{badge.titleTh}</div>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 800, color: 'var(--text)' }}>{cn(badge.titleTh)}</div>
                       <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{badge.description}</div>
                     </div>
                     <span

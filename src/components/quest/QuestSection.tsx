@@ -18,6 +18,7 @@ import GameAlert from '../ui/GameAlert'
 import { isQuestDoneNow } from '../../utils/questCompletion'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import '../leaderboard/leaderboardRow.css'
+import { useCatalogName } from '../../i18n/catalogNames'
 
 interface QuestSectionProps {
   questLogs?: QuestLogEntry[]
@@ -90,6 +91,7 @@ export default function QuestSection({
 
   const [activeTab, setActiveTab] = useState<QuestTabId>(initialTab)
   const { t, tv } = useLanguage()
+  const cn = useCatalogName()
   const [playingQuest, setPlayingQuest] = useState<QuestDef | null>(null)
   /** ป็อบอัพแจ้งเหตุผลที่กดเควสไม่ได้ (ล็อก/ทำแล้ววันนี้) */
   const [questNotice, setQuestNotice] = useState<{ icon: string; message: string; title?: string; iconImg?: string } | null>(null)
@@ -221,7 +223,7 @@ export default function QuestSection({
       // [แก้ตามที่ระบุ] เควสเสริมบอกชื่อเควสที่ต้องทำก่อน (ด่านหลักใช้ข้อความเดิม)
       const isSide = catalog.side.some((s) => s.code === q.code)
       if (isSide) {
-        const names = (q.requiresQuestIds ?? []).map((code) => `"${findQuestByCode(code)?.titleTh ?? code}"`).join(t('quest.lock.and'))
+        const names = (q.requiresQuestIds ?? []).map((code) => `"${cn(findQuestByCode(code)?.titleTh) || code}"`).join(t('quest.lock.and'))
         return tv('quest.lock.requires', { names })
       }
       return t('quest.lock.previousStage')
@@ -252,12 +254,12 @@ export default function QuestSection({
     // จึงกดแล้วไม่มีอะไรเกิดขึ้นเลย ตอนนี้เปิดหน้าข้อมูลของมันได้ (หน้านั้นปิดด้วย exit ไม่ให้รางวัลซ้ำ)
     const lockReason = getLockReason(q)
     // [แก้ตามที่ระบุ] ป็อปอัปเควสที่ยังล็อก ใช้รูปของเควสนั้นแทนแม่กุญแจ 🔒
-    if (lockReason) { setQuestNotice({ icon: q.icon, iconImg: QUEST_ICONS[q.code], title: t('quest.notice.lockedTitle'), message: `${q.titleTh}
+    if (lockReason) { setQuestNotice({ icon: q.icon, iconImg: QUEST_ICONS[q.code], title: t('quest.notice.lockedTitle'), message: `${cn(q.titleTh)}
 ${lockReason}` }); return }
     // [แก้ตามที่ระบุ] เควสแคลอรี่ตาม BMI ถ่ายบันทึกมื้อได้เรื่อยๆ ทั้งวัน — ทำสำเร็จแล้วก็ยังเข้าได้
     // (ข้างในซ่อนปุ่มรับรางวัลซ้ำเอง ดู BalancedNutrientsQuest.tsx)
     if (!q.maxPerDay && isCompleted(q.code) && !REOPENABLE_WHEN_DONE.includes(q.code)) {
-      setQuestNotice({ icon: '✅', iconImg: QUEST_ICONS[q.code], title: t('quest.notice.doneTitle'), message: `${q.titleTh}
+      setQuestNotice({ icon: '✅', iconImg: QUEST_ICONS[q.code], title: t('quest.notice.doneTitle'), message: `${cn(q.titleTh)}
 ${t('quest.notice.doneToday')}` })
       return
     }
@@ -321,7 +323,7 @@ ${t('quest.notice.doneToday')}` })
             : QUEST_TAB_ICONS[tab.id]
               ? <img src={QUEST_TAB_ICONS[tab.id]} className="icon-img" alt="" />
               : tab.emoji} {/* [แก้ตามที่ระบุ] ระหว่างเปิดเควสแบบเต็มหน้า (เช่น ไดอะรี่ของฉัน) ป้ายกลางบนเป็นชื่อเควสนั้น */}
-          {specialQuest ? specialQuest.titleTh : t(`questZone.${activeTab}`)}
+          {specialQuest ? cn(specialQuest.titleTh) : t(`questZone.${activeTab}`)}
         </span>
       </div>
       <button onClick={onClose} title={t('common.close')} className="quest-section-close-btn" data-tour="quest-section-close"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
