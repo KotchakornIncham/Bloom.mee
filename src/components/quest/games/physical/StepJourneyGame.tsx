@@ -16,7 +16,7 @@ import { useProgression } from '../../../../hooks/useProgression'
 import {
   type StepDataSource,
   isGoogleFitConfigured,
-  isDeviceMotionSupported,
+  canUseSensorSteps,
   syncStepsFromGoogleFit,
   startDeviceMotionTracking,
   describeStepSyncError,
@@ -217,7 +217,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
   const [dataSource, setDataSource] = useState<StepDataSource>(() => {
     if (isGoogleFitConfigured()) return 'google-fit'
     if (nativePlatform) return nativePlatform
-    if (isDeviceMotionSupported()) return 'device-motion'
+    if (canUseSensorSteps(nativePlatform !== null)) return 'device-motion'
     return 'manual'
   })
   const [stepsInput, setStepsInput] = useState('')
@@ -288,7 +288,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
         setStepsInput(String(reading.steps))
         pushTodayTotal(reading.steps)
       } catch (err) {
-        setDataSource(isDeviceMotionSupported() ? 'device-motion' : 'manual')
+        setDataSource(canUseSensorSteps(nativePlatform !== null) ? 'device-motion' : 'manual')
         setSyncError(describeStepSyncError(err))
       } finally {
         setIsSyncing(false)
@@ -304,7 +304,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
         setStepsInput(String(reading.steps))
         pushTodayTotal(reading.steps)
       } catch (err) {
-        setDataSource(isDeviceMotionSupported() ? 'device-motion' : 'manual')
+        setDataSource(canUseSensorSteps(nativePlatform !== null) ? 'device-motion' : 'manual')
         setSyncError(describeStepSyncError(err))
       } finally {
         setIsSyncing(false)
