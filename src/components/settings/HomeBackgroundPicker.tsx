@@ -12,6 +12,8 @@ import './HomeBackgroundPicker.css'
 import { posterOf } from '../../utils/videoPoster'
 import { effectiveHomeBackground, HOME_SCENES, HOME_SCENES_SELECTABLE, homeSceneById, isHomeSceneUnlocked, type HomeSceneSpec } from '../../config/homeScenes'
 import HomeSceneRenderer from '../scenery/homeScenes/HomeSceneRenderer'
+import { useLanguage } from '../../context/LanguageContext'
+import type { TranslationKey } from '../../i18n/th'
 
 /*============================================================================*\
   HomeBackgroundPicker — [เพิ่มตามที่ระบุ] ตั้งค่า → "ตั้งรูปพื้นหลัง" ของหน้า Home
@@ -27,9 +29,11 @@ import HomeSceneRenderer from '../scenery/homeScenes/HomeSceneRenderer'
 /** พื้นหลัง 1 แบบ — วิดีโอ (1-2) หรือฉากวาดด้วยโค้ด (3-5) */
 type BgItem = { kind: 'video'; id: number; label: string; bg: HomeBackground } | { kind: 'scene'; id: number; label: string; spec: HomeSceneSpec }
 
-function itemById(id: number): BgItem | null {
+type TvFn = (key: TranslationKey, vars: Record<string, string | number>) => string
+
+function itemById(id: number, tv: TvFn): BgItem | null {
   const spec = homeSceneById(id)
-  if (spec) return { kind: 'scene', id, label: `ฉากที่ ${id} · ${spec.name}`, spec }
+  if (spec) return { kind: 'scene', id, label: tv('homeBg.sceneLabel', { id, name: spec.name }), spec }
   const bg = HOME_BACKGROUNDS.find((b) => b.id === id)
   return bg ? { kind: 'video', id, label: bg.label, bg } : null
 }
@@ -46,8 +50,9 @@ function HomePreview({ item, onClose, onApply }: { item: BgItem; onClose: () => 
   useEscapeKey(onClose)
   const { userData, treeStats, placedItems, decorationPositions } = useAppContext()
   const rocks = getVisibleRocks(userData.id, computeCalorieTarget(userData))
+  const { t, tv } = useLanguage()
   return createPortal(
-    <div className="home-preview" role="dialog" aria-modal="true" aria-label={`ตัวอย่างหน้า Home ${item.label}`}>
+    <div className="home-preview" role="dialog" aria-modal="true" aria-label={tv('homeBg.previewAria', { label: item.label })}>
       <BgView item={item} className="home-preview__video" />
       {/* ต้นไม้ + พื้นดินของเราจริง (ดูอย่างเดียว ลาก/กดไม่ได้) */}
       <div className="home-preview__tree-layer" aria-hidden="true">
@@ -78,12 +83,12 @@ function HomePreview({ item, onClose, onApply }: { item: BgItem; onClose: () => 
           {[0, 1, 2, 3].map((k) => <i key={k} />)}
         </div>
       </div>
-      <button type="button" className="home-preview__close" onClick={onClose} aria-label="ปิดตัวอย่าง">
+      <button type="button" className="home-preview__close" onClick={onClose} aria-label={t('homeBg.closePreview')}>
         <img src={BADGE_ICONS.close} alt="" />
       </button>
       <div className="home-preview__actions">
-        <button type="button" className="home-bg-btn home-bg-btn--ghost" onClick={onClose}>ยกเลิก</button>
-        <button type="button" className="home-bg-btn" onClick={onApply}>ตั้งเป็นพื้นหลัง</button>
+        <button type="button" className="home-bg-btn home-bg-btn--ghost" onClick={onClose}>{t('common.cancel')}</button>
+        <button type="button" className="home-bg-btn" onClick={onApply}>{t('homeBg.apply')}</button>
       </div>
     </div>,
     document.body,
@@ -93,13 +98,14 @@ function HomePreview({ item, onClose, onApply }: { item: BgItem; onClose: () => 
 function Thumb({ bg, active, missing, onPick, onMissing }: {
   bg: HomeBackground; active: boolean; missing: boolean; onPick: () => void; onMissing: () => void
 }) {
+  const { t } = useLanguage()
   return (
     <button
       type="button"
       className={`home-bg-thumb${active ? ' is-active' : ''}${missing ? ' is-missing' : ''}`}
       onClick={onPick}
       disabled={missing}
-      aria-label={`${bg.label}${active ? ' (ใช้อยู่)' : ''}${missing ? ' ยังไม่มีไฟล์' : ''}`}
+      aria-label={`${bg.label}${active ? ` (${t('homeBg.inUse')})` : ''}${missing ? ` ${t('homeBg.noFile')}` : ''}`}
     >
       {!missing && (
         <video
@@ -112,7 +118,7 @@ function Thumb({ bg, active, missing, onPick, onMissing }: {
           onMouseLeave={(e) => e.currentTarget.pause()}
         />
       )}
-      {missing && <span className="home-bg-thumb__empty">ยังไม่มีไฟล์<br /><small>hero-waterfall{bg.id}.mp4</small></span>}
+      {missing && <span className="home-bg-thumb__empty">{t('homeBg.noFile')}<br /><small>hero-waterfall{bg.id}.mp4</small></span>}
       <span className="home-bg-thumb__label">{bg.label}{active ? ' ✓' : ''}</span>
     </button>
   )
@@ -121,17 +127,19 @@ function Thumb({ bg, active, missing, onPick, onMissing }: {
 /** การ์ดฉากวาดด้วยโค้ด — ภาพนิ่ง (ไม่วนแอนิเมชันหลายใบพร้อมกัน) · ล็อกอยู่ = แสดงเลเวลที่ต้องถึง */
 function SceneThumb({ spec, active, locked, onPick }: { spec: HomeSceneSpec; active: boolean; locked: boolean; onPick: () => void }) {
   const { userData } = useAppContext()
+  const { t, tv } = useLanguage()
+  const sceneLabel = tv('homeBg.sceneLabel', { id: spec.id, name: spec.name })
   return (
     <button
       type="button"
       className={`home-bg-thumb${active ? ' is-active' : ''}${locked ? ' is-locked' : ''}`}
       onClick={onPick}
       disabled={locked}
-      aria-label={`ฉากที่ ${spec.id} ${spec.name}${active ? ' (ใช้อยู่)' : ''}${locked ? ` ล็อกอยู่ ปลดล็อกที่เลเวล ${spec.unlockLevel}` : ''}`}
+      aria-label={`${sceneLabel}${active ? ` (${t('homeBg.inUse')})` : ''}${locked ? ` ${tv('homeBg.lockedAria', { level: spec.unlockLevel })}` : ''}`}
     >
       <HomeSceneRenderer spec={spec} animate={false} frozenT={2} mbti={userData.mbtiType as MbtiType} />
-      {locked && <span className="home-bg-thumb__lock">🔒<br />ปลดล็อกที่ Lv.{spec.unlockLevel}</span>}
-      <span className="home-bg-thumb__label">ฉากที่ {spec.id} · {spec.name}{active ? ' ✓' : ''}</span>
+      {locked && <span className="home-bg-thumb__lock">🔒<br />{tv('homeBg.unlockAt', { level: spec.unlockLevel })}</span>}
+      <span className="home-bg-thumb__label">{sceneLabel}{active ? ' ✓' : ''}</span>
     </button>
   )
 }
@@ -139,11 +147,12 @@ function SceneThumb({ spec, active, locked, onPick }: { spec: HomeSceneSpec; act
 export default function HomeBackgroundPicker() {
   const { settings, updateSettings } = useUI()
   const { userData } = useAppContext()
+  const { t, tv } = useLanguage()
   // ฉากที่ใช้จริง (ฉากที่ล็อกอยู่แสดงเป็นฉาก 1)
   const current = effectiveHomeBackground(settings.homeBackground ?? DEFAULT_HOME_BACKGROUND, userData.level)
   const [open, setOpen] = useState(false)
   const [pickedId, setPickedId] = useState<number | null>(null)
-  const picked = pickedId === null ? null : itemById(pickedId)
+  const picked = pickedId === null ? null : itemById(pickedId, tv)
   const setPicked = (b: { id: number } | null) => setPickedId(b ? b.id : null)
   const [previewing, setPreviewing] = useState(false)
   const [missing, setMissing] = useState<Set<number>>(new Set())
@@ -154,14 +163,14 @@ export default function HomeBackgroundPicker() {
   return (
     <>
       <button type="button" className="settings-choice-btn home-bg-open" onClick={() => setOpen(true)}>
-        ตั้งค่าพื้นหลัง
+        {t('homeBg.button')}
       </button>
 
       {open && createPortal(
         <div className="home-bg-picker" role="dialog" aria-modal="true" aria-labelledby="home-bg-title" onClick={close}>
           <div className="home-bg-picker__card" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="home-bg-picker__x" onClick={close} aria-label="ปิด"><img src={BADGE_ICONS.close} alt="" /></button>
-            <h2 id="home-bg-title" className="home-bg-picker__title">ตั้งรูปพื้นหลังหน้า Home</h2>
+            <button type="button" className="home-bg-picker__x" onClick={close} aria-label={t('common.close')}><img src={BADGE_ICONS.close} alt="" /></button>
+            <h2 id="home-bg-title" className="home-bg-picker__title">{t('homeBg.title')}</h2>
             <div className="home-bg-picker__grid">
               {HOME_BACKGROUNDS.map((bg) => (
                 <Thumb
@@ -188,18 +197,18 @@ export default function HomeBackgroundPicker() {
             {picked && (
               <div className="home-bg-actions" role="dialog" aria-label={picked.label} onClick={() => setPicked(null)}>
                 <div className="home-bg-actions__card" onClick={(e) => e.stopPropagation()}>
-                  <button type="button" className="home-bg-picker__x" onClick={() => setPicked(null)} aria-label="ปิด"><img src={BADGE_ICONS.close} alt="" /></button>
+                  <button type="button" className="home-bg-picker__x" onClick={() => setPicked(null)} aria-label={t('common.close')}><img src={BADGE_ICONS.close} alt="" /></button>
                   <BgView item={picked} className="home-bg-actions__video" />
-                  <div className="home-bg-actions__label">{picked.label}{picked.id === current ? ' · ใช้อยู่' : ''}</div>
+                  <div className="home-bg-actions__label">{picked.label}{picked.id === current ? ` · ${t('homeBg.inUse')}` : ''}</div>
                   <div className="home-bg-actions__buttons">
-                    <button type="button" className="home-bg-btn home-bg-btn--ghost" onClick={() => setPreviewing(true)}>แก้ไข</button>
+                    <button type="button" className="home-bg-btn home-bg-btn--ghost" onClick={() => setPreviewing(true)}>{t('homeBg.edit')}</button>
                     <button
                       type="button"
                       className="home-bg-btn"
                       onClick={() => { updateSettings({ homeBackground: picked.id }); setPicked(null) }}
                       disabled={picked.id === current}
                     >
-                      ตั้งเป็นรูปพื้นหลัง
+                      {t('homeBg.applyImage')}
                     </button>
                   </div>
                 </div>
