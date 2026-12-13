@@ -472,6 +472,16 @@ export const en: Record<TranslationKey, string> = {
   'crash.reload': "Refresh the whole page",
   'crash.details': "Details for developers",
 
+  // ── API error messages (services/http.ts) ──
+  'http.offline': "Can't reach the server. Check your internet connection and try again.",
+  'http.401': "Your session has expired. Please log in again.",
+  'http.403': "This account isn't allowed to do that.",
+  'http.404': "We couldn't find what you were looking for.",
+  'http.408': "The server took too long to respond. Please try again.",
+  'http.429': "Too many attempts. Wait a moment and try again.",
+  'http.5xx': "The server is having a temporary problem. Please try again shortly.",
+  'http.other': "Something went wrong. Please try again.",
+
   // ── Server status banner (ServerWakeBanner) ──
   'server.waking': "Waking up the server… the first load can take up to a minute",
   'server.failed': "Can't reach the server right now. Check your connection and try again.",

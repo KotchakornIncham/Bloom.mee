@@ -1,5 +1,7 @@
 import { appStorage, isTesterSession } from '../utils/testerSession'
 import { serverWake } from './serverWake'
+import { th } from '../i18n/th'
+import { en } from '../i18n/en'
 /*============================================================================*\
   http.ts — [ไฟล์ใหม่] ตัวห่อ fetch กลางของทั้งแอป
   ────────────────────────────────────────────────────────────────────────────
@@ -61,16 +63,27 @@ export function setAuthToken(token: string | null) {
   } catch { /* โหมดส่วนตัวเขียนไม่ได้ — ปล่อยผ่าน */ }
 }
 
-/** แปลงรหัสสถานะเป็นข้อความที่ผู้ใช้อ่านรู้เรื่อง และบอกว่าทำอะไรต่อได้ */
-function messageForStatus(status: number): string {
-  if (status === 0) return 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง'
-  if (status === 401) return 'เซสชันหมดอายุแล้ว กรุณาเข้าสู่ระบบใหม่'
-  if (status === 403) return 'บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้'
-  if (status === 404) return 'ไม่พบข้อมูลที่ต้องการ'
-  if (status === 408) return 'เซิร์ฟเวอร์ตอบช้าเกินไป ลองอีกครั้ง'
-  if (status === 429) return 'ทำรายการถี่เกินไป รอสักครู่แล้วลองใหม่'
-  if (status >= 500) return 'เซิร์ฟเวอร์มีปัญหาชั่วคราว ลองอีกครั้งในอีกสักครู่'
-  return 'ทำรายการไม่สำเร็จ ลองอีกครั้ง'
+/** ภาษาที่ผู้ใช้เลือก (LanguageContext เก็บผ่าน appStorage คีย์ "bloom:language") — http.ts อยู่นอก React
+ *  จึงอ่านจาก storage ตรงๆ ตอนสร้างข้อความ error */
+function currentLanguage(): 'th' | 'en' {
+  try {
+    return JSON.parse(appStorage.getItem('bloom:language') ?? '"th"') === 'en' ? 'en' : 'th'
+  } catch {
+    return 'th'
+  }
+}
+
+/** แปลงรหัสสถานะเป็นข้อความที่ผู้ใช้อ่านรู้เรื่อง และบอกว่าทำอะไรต่อได้ (ตามภาษาที่เลือก) */
+export function messageForStatus(status: number): string {
+  const dict = currentLanguage() === 'en' ? en : th
+  if (status === 0) return dict['http.offline']
+  if (status === 401) return dict['http.401']
+  if (status === 403) return dict['http.403']
+  if (status === 404) return dict['http.404']
+  if (status === 408) return dict['http.408']
+  if (status === 429) return dict['http.429']
+  if (status >= 500) return dict['http.5xx']
+  return dict['http.other']
 }
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
