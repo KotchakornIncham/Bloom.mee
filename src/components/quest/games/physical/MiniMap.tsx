@@ -207,22 +207,22 @@ export default function MiniMap({ mapDef, progressPct, steps, goalSteps, pan, sc
   return (
     <>
       <div ref={boxRef} className="mini-map" style={{ width: size }} onPointerDown={stop} onPointerMove={stop} onPointerUp={stop}>
-        <button type="button" className="mini-map__frame" onClick={() => setExpanded(true)} aria-label={tr('แผนที่ {v0} — แตะเพื่อขยาย', { v0: mapDef.name })}>
+        <button type="button" className="mini-map__frame" onClick={() => setExpanded(true)} aria-label={tr('แผนที่ {v0} — แตะเพื่อขยาย', { v0: tr(mapDef.name) })}>
           <MiniCanvas mapDef={mapDef} progressPct={progressPct} size={size} view={view} />
         </button>
         <div className="mini-map__bar">
-          <span className="mini-map__name">{mapDef.name}</span>
+          <span className="mini-map__name">{tr(mapDef.name)}</span>
           <span className="mini-map__steps">{steps.toLocaleString()} / {goalSteps.toLocaleString()} {tr('ก้าว')}</span>
           <span className="mini-map__line"><i style={{ width: `${ratio * 100}%` }} /></span>
         </div>
       </div>
       {expanded && createPortal(
-        <div className="mini-map-expanded" role="dialog" aria-modal="true" aria-label={tr('แผนที่ {v0}', { v0: mapDef.name })} onClick={() => setExpanded(false)}>
+        <div className="mini-map-expanded" role="dialog" aria-modal="true" aria-label={tr('แผนที่ {v0}', { v0: tr(mapDef.name) })} onClick={() => setExpanded(false)}>
           <button type="button" className="mini-map-expanded__map" onClick={() => setExpanded(false)} aria-label={tr('ย่อแผนที่')}>
             <MiniCanvas mapDef={mapDef} progressPct={progressPct} size={bigSize} view={null} />
           </button>
           <div className="mini-map__bar mini-map-expanded__bar" style={{ width: bigSize }} onClick={(e) => e.stopPropagation()}>
-            <span className="mini-map__name">{mapDef.name}</span>
+            <span className="mini-map__name">{tr(mapDef.name)}</span>
             <span className="mini-map__steps">{steps.toLocaleString()} / {goalSteps.toLocaleString()} {tr('ก้าว ·')} {Math.round(Math.min(100, progressPct))}%</span>
             <span className="mini-map__line"><i style={{ width: `${ratio * 100}%` }} /></span>
           </div>

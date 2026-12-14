@@ -77,7 +77,7 @@ export default function DestinationPicker({ onPicked, playerLevel }: Destination
               className={`destination-picker__item ${pickingId === m.id ? 'destination-picker__item--picking' : ''}${locked ? ' destination-picker__item--locked' : ''}`}
               onClick={() => { if (!locked) handlePick(m.id) }}
               disabled={pickingId !== null || locked}
-              aria-label={locked ? tr('{v0} — ปลดล็อกที่ Lv.{v1}', { v0: m.name, v1: m.unlockLevel }) : undefined}
+              aria-label={locked ? tr('{v0} — ปลดล็อกที่ Lv.{v1}', { v0: tr(m.name), v1: m.unlockLevel }) : undefined}
             >
               <div className="destination-picker__img-wrapper">
                 <MapArtImage mapDef={m} className="destination-picker__img" variant="thumb" />
@@ -90,7 +90,7 @@ export default function DestinationPicker({ onPicked, playerLevel }: Destination
               </div>
               <div className="destination-picker__info">
                 <span className="destination-picker__order">{tr('แผนที่')} {m.order}</span>
-                <span className="destination-picker__name">{m.name}</span>
+                <span className="destination-picker__name">{tr(m.name)}</span>
               </div>
             </button>
             )

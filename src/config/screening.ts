@@ -15,6 +15,7 @@
 
 import type { RiskLevel } from '../types'
 import type { ScreeningAnswer, ScreeningTriggerType } from '../types.mental'
+import { tr } from '../i18n/phrases'
 
 /** จำนวนวันที่ปรุงน้ำยาสีน้ำเงิน/เทาติดกัน แล้วเด้งแบบประเมินทันที */
 export const NEGATIVE_STREAK_TRIGGER = 3
@@ -138,9 +139,9 @@ export const SAFETY_NET_DISCLAIMER =
 
 export function buildTriggerReason(triggerType: ScreeningTriggerType, negativeDays: number): string {
   if (triggerType === 'EMERGENCY') {
-    return `ระบบเห็นว่าคุณปรุงน้ำยาเป็นสีน้ำเงิน/เทาติดกัน ${negativeDays} วันแล้ว ขอชวนคุยด้วยคำถามสั้นๆ 5 ข้อนะ`
+    return tr('ระบบเห็นว่าคุณปรุงน้ำยาเป็นสีน้ำเงิน/เทาติดกัน {days} วันแล้ว ขอชวนคุยด้วยคำถามสั้นๆ 5 ข้อนะ', { days: negativeDays })
   }
-  return 'ครบรอบตรวจสุขภาพใจประจำเดือนแล้ว ใช้เวลาไม่ถึง 2 นาที'
+  return tr('ครบรอบตรวจสุขภาพใจประจำเดือนแล้ว ใช้เวลาไม่ถึง 2 นาที')
 }
 
 /** วันครบกำหนดรอบถัดไป (ISO string) */

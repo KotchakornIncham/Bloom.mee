@@ -4,6 +4,7 @@ import type { MoodEntryData } from '../../types'
 import { MOOD_CATEGORY_SUBTYPES } from '../../config/moodTypes'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import { SAFETY_NET_CONTACTS } from '../../config/screening'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   MedicalBoxAlert — [ไฟล์ใหม่ — ตามที่ระบุ] แจ้งเตือนอารมณ์เป็นกลุ่มลบ (SAD/ANXIOUS/TIRED/
@@ -109,8 +110,8 @@ export default function MedicalBoxAlert({ moodEntries, onOpenMentalQuests }: Med
               <a className="medical-box-alert__hotline" href={hotline.href}>
                 <span>{hotline.icon}</span>
                 <span>
-                  <strong>{hotline.title}</strong>
-                  <small>{hotline.subtitle}</small>
+                  <strong>{tr(hotline.title)}</strong>
+                  <small>{tr(hotline.subtitle)}</small>
                 </span>
               </a>
               <button

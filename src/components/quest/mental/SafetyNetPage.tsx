@@ -54,8 +54,8 @@ export default function SafetyNetPage({ onClose, onStartCalmingQuest }: SafetyNe
             >
               <span className="safety-net__contact-icon">{c.icon}</span>
               <span className="safety-net__contact-text">
-                <strong>{c.title}</strong>
-                <small>{c.subtitle}</small>
+                <strong>{tr(c.title)}</strong>
+                <small>{tr(c.subtitle)}</small>
               </span>
             </a>
           ))}
@@ -67,7 +67,7 @@ export default function SafetyNetPage({ onClose, onStartCalmingQuest }: SafetyNe
           <button onClick={onStartCalmingQuest}>{tr('เปิดเควสทอดสมอใจ')}</button>
         </div>
 
-        <p className="safety-net__disclaimer">{SAFETY_NET_DISCLAIMER}</p>
+        <p className="safety-net__disclaimer">{tr(SAFETY_NET_DISCLAIMER)}</p>
       </div>
     </div>
   )

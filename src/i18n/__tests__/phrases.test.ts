@@ -9,7 +9,10 @@ import { TOURS } from '../../config/tourSteps'
 import { MBTI_TREE_THEME } from '../../types'
 import { SPECIES } from '../../components/tree/procedural/species'
 import { QUEST_REMINDERS } from '../../hooks/useNotifications'
-import { SCREENING_QUESTIONS, SCORE_CHOICES } from '../../config/screening'
+import { SCREENING_QUESTIONS, SCORE_CHOICES, RISK_PLANS, SAFETY_NET_CONTACTS, SAFETY_NET_DISCLAIMER } from '../../config/screening'
+import { JOURNEY_MAPS } from '../../config/journeyMaps'
+import { ALL_QUESTS } from '../../config/questCatalog'
+import { QUEST_TEXT_EN } from '../questTextEn'
 
 // ซอร์สหน้าเล่นเควสทั้งหมด (ข้อความดิบ) — ใช้ตรวจว่าทุก tr('…') ที่เป็นข้อความตายตัวมีคำแปล
 const QUEST_SOURCES = import.meta.glob('../../components/quest/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -65,6 +68,30 @@ describe('PHRASES_EN coverage', () => {
   it('translates the screening questions, hints and answer choices', () => {
     const texts = [...SCREENING_QUESTIONS.flatMap((q) => [q.text, q.hint]), ...SCORE_CHOICES.map((c) => c.label)]
     expect(texts.filter((t) => /[\u0E00-\u0E7F]/.test(t) && !(t in PHRASES_EN))).toEqual([])
+  })
+
+  it('translates every quest description, how-to and Thai part of the Reference line', () => {
+    const thai = /[\u0E00-\u0E7F]/
+    const missing: string[] = []
+    for (const q of ALL_QUESTS) {
+      for (const field of ['desc', 'howTo', 'theory'] as const) {
+        const text = q[field]
+        if (!text || !thai.test(text)) continue
+        const en = QUEST_TEXT_EN[q.code]?.[field]
+        if (!en || thai.test(en)) missing.push(`${q.code}.${field}`)
+      }
+    }
+    expect(missing).toEqual([])
+  })
+
+  it('translates journey map names, safety-net contacts and screening result plans', () => {
+    const texts = [
+      ...JOURNEY_MAPS.map((m) => m.name),
+      ...SAFETY_NET_CONTACTS.flatMap((c) => [c.title, c.subtitle]),
+      SAFETY_NET_DISCLAIMER,
+      ...Object.values(RISK_PLANS).flatMap((p) => [p.headline, p.treeStatus, p.advice, ...p.actions]),
+    ]
+    expect(texts.filter((t) => !(t in PHRASES_EN))).toEqual([])
   })
 
   it('translates every quest reminder', () => {

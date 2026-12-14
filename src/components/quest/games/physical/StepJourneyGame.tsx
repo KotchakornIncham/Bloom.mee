@@ -394,7 +394,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
     if (!map || isMapUnlocked(map, level)) return
     // ทำหลัง effect (ไม่ setState ซ้อนใน effect)
     const t = window.setTimeout(() => {
-      setLockedNotice(tr('แผนที่ "{v0}" ปลดล็อกที่ Lv.{v1} — เลือกแผนที่ใหม่สำหรับวันนี้', { v0: map.name, v1: map.unlockLevel }))
+      setLockedNotice(tr('แผนที่ "{v0}" ปลดล็อกที่ Lv.{v1} — เลือกแผนที่ใหม่สำหรับวันนี้', { v0: tr(map.name), v1: map.unlockLevel }))
       handleAbandon()
     }, 0)
     return () => window.clearTimeout(t)

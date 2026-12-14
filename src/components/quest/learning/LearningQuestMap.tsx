@@ -14,6 +14,7 @@ import PageTour from '../../tour/PageTour'
 import { useCatalogName } from '../../../i18n/catalogNames'
 import { useLanguage } from '../../../context/LanguageContext'
 import { tr } from '../../../i18n/phrases'
+import { localizeQuestText } from '../../../i18n/questTextEn'
 
 const C_13 = '#4B5563'
 const C_14 = '#374151'
@@ -370,7 +371,7 @@ export default function LearningQuestMap({
 }: LearningQuestMapProps) {
   const { settings } = useAppContext()
   const cn = useCatalogName()
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   // [แก้ตามที่ระบุ — แผนที่ไม่ขึ้นบนโทรศัพท์] เดิมจอ ≤640px นับเป็น low-power แล้วไม่แสดงวิดีโอแผนที่เลย
   // ตอนนี้แสดงทุกขนาดจอ — ผู้ที่ขอลดการเคลื่อนไหวเห็นภาพแผนที่นิ่ง (เฟรมแรก) แทนการเล่นวน
   const reducedMotion = usePrefersReducedMotion()
@@ -980,7 +981,7 @@ export default function LearningQuestMap({
                   key={q.code}
                   type="button"
                   className={`learning-quest-map__side-item${locked ? ' is-locked' : ''}${done ? ' is-done' : ''}`}
-                  title={q.desc}
+                  title={localizeQuestText(q.code, 'desc', q.desc, language)}
                   onClick={() => handlePickSideQuest(q)}
                 >
                   <span className="learning-quest-map__side-icon">

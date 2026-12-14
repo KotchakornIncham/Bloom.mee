@@ -15,6 +15,7 @@ import type { TourId } from '../../../config/tourSteps'
 import PageTour from '../../tour/PageTour'
 import { useLanguage } from '../../../context/LanguageContext'
 import { useCatalogName } from '../../../i18n/catalogNames'
+import { localizeQuestText } from '../../../i18n/questTextEn'
 
 /*============================================================================*\
   GameShell — "ห้องเล่นเควสเต็มกรอบเขียว"   [แทนที่การ์ดเล็กกลางจอแบบเดิม]
@@ -68,7 +69,7 @@ interface GameShellProps {
 export default function GameShell({ quest, accent, accentBg, onComplete, onClose, forced = false, fullscreenGame = false, children }: GameShellProps) {
   useLockBodyScroll()
   const { settings } = useAppContext()
-  const { t, tv } = useLanguage()
+  const { t, tv, language } = useLanguage()
   const cn = useCatalogName()
   const sfxOpts = { volume: settings.sfxVolume, enabled: settings.soundEnabled }
 
@@ -165,8 +166,8 @@ export default function GameShell({ quest, accent, accentBg, onComplete, onClose
         <div className={`game-shell__body${fullscreenGame ? ' game-shell__body--fullscreen' : ''}`}>
           {!fullscreenGame && (
             <div className="game-shell__brief">
-              <p className="game-shell__howto">{quest.howTo}</p>
-              {quest.theory && <p className="game-shell__theory">{tv('gameShell.reference', { theory: quest.theory })}</p>}
+              <p className="game-shell__howto">{localizeQuestText(quest.code, 'howTo', quest.howTo, language)}</p>
+              {quest.theory && <p className="game-shell__theory">{tv('gameShell.reference', { theory: localizeQuestText(quest.code, 'theory', quest.theory, language) })}</p>}
             </div>
           )}
 

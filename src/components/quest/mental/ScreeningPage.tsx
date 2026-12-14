@@ -140,7 +140,7 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
           <div className="screening__score">
             <strong>{total}</strong><span>{tr('/ 15 คะแนน')}</span>
           </div>
-          <div className="screening__risk-badge">{plan.headline}</div>
+          <div className="screening__risk-badge">{tr(plan.headline)}</div>
 
           {/* [แก้ตามที่ระบุ] มาตรวัดความเสี่ยงภาวะซึมเศร้า — คะแนนอยู่ช่วงไหน (ต่ำ 0-4 / ปานกลาง 5-9 / สูง 10-15) */}
           <div className="screening__meter" aria-label={tr('ความเสี่ยงภาวะซึมเศร้า {v0} คะแนน {v1} จาก 15', { v0: tr(RISK_LABEL[risk]), v1: total })}>
@@ -158,7 +158,7 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
             </div>
           </div>
 
-          <p className="screening__advice">{plan.advice}</p>
+          <p className="screening__advice">{tr(plan.advice)}</p>
 
           {/* [แก้ตามที่ระบุ] สรุปคำตอบทั้ง 5 ข้อ */}
           <div className="screening__summary">
@@ -178,11 +178,11 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
 
           <div className="screening__tree-status">
             <span>{tr('สถานะต้นไม้ของคุณตอนนี้')}</span>
-            <strong>{plan.treeStatus}</strong>
+            <strong>{tr(plan.treeStatus)}</strong>
           </div>
 
           <ul className="screening__actions">
-            {plan.actions.map((a) => <li key={a}>{a}</li>)}
+            {plan.actions.map((a) => <li key={a}>{tr(a)}</li>)}
           </ul>
 
           {risk === 'HIGH' && (

@@ -9,6 +9,7 @@ import { localDateKey } from '../../services/api/progression.api'
 import PageTour from '../tour/PageTour'
 import { useLanguage } from '../../context/LanguageContext'
 import { useCatalogName } from '../../i18n/catalogNames'
+import { tr } from '../../i18n/phrases'
 
 const STEP_JOURNEY_QUEST_CODE = 'phys-vitality-steps'
 
@@ -225,8 +226,8 @@ export default function QuestGateView({
           >
             <span className="quest-gate-view__safety-banner-icon">{SAFETY_NET_CONTACTS[0].icon}</span>
             <span className="quest-gate-view__safety-banner-text">
-              <strong>{SAFETY_NET_CONTACTS[0].title}</strong>
-              <small>{SAFETY_NET_CONTACTS[0].subtitle}</small>
+              <strong>{tr(SAFETY_NET_CONTACTS[0].title)}</strong>
+              <small>{tr(SAFETY_NET_CONTACTS[0].subtitle)}</small>
             </span>
           </button>
         )}

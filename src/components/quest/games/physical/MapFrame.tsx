@@ -1,5 +1,6 @@
 import { MAP_NATIVE_SIZE } from './journeyPathMath'
 import './MapFrame.css'
+import { tr } from '../../../../i18n/phrases'
 
 /*============================================================================*\
   MapFrame — กรอบน่ารักรอบแผนที่ตอนย่อพอดีจอ (เดินถึงเป้า/เปิดดูทริปที่สำเร็จ)
@@ -37,7 +38,7 @@ export default function MapFrame({ pan, scale, title, size = MAP_NATIVE_SIZE }: 
   if (w <= 0 || h <= 0) return null
   return (
     <div className="map-frame" style={{ left: pan.x, top: pan.y, width: w, height: h }} aria-hidden="true">
-      {title && <span className="map-frame__ribbon">🗺️ {title}</span>}
+      {title && <span className="map-frame__ribbon">🗺️ {tr(title)}</span>}
     </div>
   )
 }
