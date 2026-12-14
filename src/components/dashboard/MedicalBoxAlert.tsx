@@ -72,8 +72,8 @@ export default function MedicalBoxAlert({ moodEntries, onOpenMentalQuests }: Med
       <button
         className={isOpening ? 'medical-box-alert__fab medical-box-alert__fab--opening' : 'medical-box-alert__fab'}
         onClick={handleOpen}
-        title="เราสังเกตเห็นว่าช่วงนี้คุณรู้สึกไม่ค่อยดี แตะเพื่อดูทางช่วยเหลือ"
-        aria-label="กล่องช่วยเหลือดูแลใจ"
+        title={tr('เราสังเกตเห็นว่าช่วงนี้คุณรู้สึกไม่ค่อยดี แตะเพื่อดูทางช่วยเหลือ')}
+        aria-label={tr('กล่องช่วยเหลือดูแลใจ')}
       >
         {/* ยืนยันแล้วว่ามีไฟล์ Medical Box.png จริงในโฟลเดอร์ badges (ดู iconAssets.ts) —
             ไม่ต้อง fallback เป็น emoji */}
@@ -99,13 +99,11 @@ export default function MedicalBoxAlert({ moodEntries, onOpenMentalQuests }: Med
               transition={{ type: 'spring', stiffness: 260, damping: 22 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <button className="medical-box-alert__close" onClick={() => setShowPopup(false)} title="ปิด" aria-label="ปิด"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+              <button className="medical-box-alert__close" onClick={() => setShowPopup(false)} title={tr('ปิด')} aria-label={tr('ปิด')}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
               <div className="medical-box-alert__icon"><img src={BADGE_ICONS.medicalBox} alt="" style={{ width: 84, height: 84, objectFit: 'contain' }} /></div>
-              <h3 className="medical-box-alert__title">เราเป็นห่วงคุณนะ</h3>
+              <h3 className="medical-box-alert__title">{tr('เราเป็นห่วงคุณนะ')}</h3>
               <p className="medical-box-alert__body">
-                ช่วงนี้เราสังเกตว่าอารมณ์ของคุณดูไม่ค่อยสดใสมาหลายวันติดกันเลย
-                ไม่เป็นไรนะถ้าจะรู้สึกแบบนี้ ลองพักหายใจสักครู่ หรือเล่นเควสในหมวดสุขภาพจิต
-                ดูก็ได้ ถ้าอยากคุยกับใครสักคนก็มีสายด่วนพร้อมรับฟังอยู่เสมอ
+                {tr('ช่วงนี้เราสังเกตว่าอารมณ์ของคุณดูไม่ค่อยสดใสมาหลายวันติดกันเลย ไม่เป็นไรนะถ้าจะรู้สึกแบบนี้ ลองพักหายใจสักครู่ หรือเล่นเควสในหมวดสุขภาพจิต ดูก็ได้ ถ้าอยากคุยกับใครสักคนก็มีสายด่วนพร้อมรับฟังอยู่เสมอ')}
               </p>
               <a className="medical-box-alert__hotline" href={hotline.href}>
                 <span>{hotline.icon}</span>
@@ -118,7 +116,7 @@ export default function MedicalBoxAlert({ moodEntries, onOpenMentalQuests }: Med
                 className="medical-box-alert__cta"
                 onClick={() => { setShowPopup(false); onOpenMentalQuests() }}
               >
-                🔮 ไปหมวดสุขภาพจิต
+                {tr('🔮 ไปหมวดสุขภาพจิต')}
               </button>
             </motion.div>
           </motion.div>

@@ -2,6 +2,7 @@ import { useSocial } from '../../context/SocialContext'
 import type { SearchUserResult } from '../../services/api/social.api'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import UserAvatar from '../ui/UserAvatar'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   StorySearchDropdown — [แก้ตามที่ระบุ] ผลค้นหา/ประวัติค้นหา แสดงเป็นรายการ "ใต้ช่อง Search"
@@ -42,13 +43,13 @@ export default function StorySearchDropdown({ query, onPicked }: StorySearchDrop
       {!trimmed ? (
         <>
           <div className="story-search__head">
-            <span className="story-search__head-label">ล่าสุด</span>
+            <span className="story-search__head-label">{tr('ล่าสุด')}</span>
             {recentSearches.length > 0 && (
-              <button className="story-search__edit-link" onClick={clearRecentSearches}>ล้างทั้งหมด</button>
+              <button className="story-search__edit-link" onClick={clearRecentSearches}>{tr('ล้างทั้งหมด')}</button>
             )}
           </div>
           {recentSearches.length === 0 ? (
-            <div className="story-search-empty">ยังไม่มีประวัติการค้นหา</div>
+            <div className="story-search-empty">{tr('ยังไม่มีประวัติการค้นหา')}</div>
           ) : (
             recentSearches.map((r) => (
               <div key={r.id} className="story-search-row">
@@ -56,7 +57,7 @@ export default function StorySearchDropdown({ query, onPicked }: StorySearchDrop
                   <div className="story-avatar story-avatar--sm"><UserAvatar avatarUrl={r.avatarUrl} fallback={initialOf(r.username)} /></div>
                   <span className="story-search-row__name">{r.username}</span>
                 </button>
-                <button className="story-search-row__remove" onClick={() => removeRecentSearch(r.id)} title="ลบ" aria-label="ลบออกจากประวัติการค้นหา"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+                <button className="story-search-row__remove" onClick={() => removeRecentSearch(r.id)} title={tr('ลบ')} aria-label={tr('ลบออกจากประวัติการค้นหา')}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
               </div>
             ))
           )}
@@ -64,11 +65,11 @@ export default function StorySearchDropdown({ query, onPicked }: StorySearchDrop
       ) : (
         <>
           <div className="story-search__head">
-            <span className="story-search__head-label">ผลการค้นหา</span>
+            <span className="story-search__head-label">{tr('ผลการค้นหา')}</span>
           </div>
-          {isSearching && <div className="story-search-empty">กำลังค้นหา...</div>}
+          {isSearching && <div className="story-search-empty">{tr('กำลังค้นหา...')}</div>}
           {!isSearching && searchResults.length === 0 && (
-            <div className="story-search-empty">ไม่พบผู้ใช้ที่ตรงกับ "{trimmed}"</div>
+            <div className="story-search-empty">{tr('ไม่พบผู้ใช้ที่ตรงกับ "')}{trimmed}"</div>
           )}
           {!isSearching && searchResults.map((r) => (
             <div key={r.id} className="story-search-row">

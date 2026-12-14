@@ -2,6 +2,7 @@ import { useSocialProfiles, type SocialProfile } from '../../hooks/useSocialProf
 import { useSocial } from '../../context/SocialContext'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import UserAvatar from '../ui/UserAvatar'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   FriendsListPanel — [แก้ตามที่ระบุ] "เพื่อน" = ติดตามกันทั้งสองฝ่ายเท่านั้น
@@ -40,34 +41,34 @@ export default function FriendsListPanel({ onBack, onOpenChat }: FriendsListPane
   return (
     <div className="story-subpage">
       <div className="story-subpage__head">
-        <button className="story-subpage__back" onClick={onBack} title="กลับ" aria-label="กลับ"><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
-        <span className="story-subpage__title">เพื่อน</span>
+        <button className="story-subpage__back" onClick={onBack} title={tr('กลับ')} aria-label={tr('กลับ')}><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
+        <span className="story-subpage__title">{tr('เพื่อน')}</span>
       </div>
 
-      <div className="story-activity-group-label">เพื่อน ({friendPlayers.length}) · ติดตามกันและกัน</div>
+      <div className="story-activity-group-label">{tr('เพื่อน (')}{friendPlayers.length}{tr(') · ติดตามกันและกัน')}</div>
       {friendPlayers.length === 0
-        ? <div className="story-empty-state story-empty-state--compact">ยังไม่มีเพื่อน ติดตามกันทั้งสองฝ่ายแล้วจะเป็นเพื่อนกัน</div>
+        ? <div className="story-empty-state story-empty-state--compact">{tr('ยังไม่มีเพื่อน ติดตามกันทั้งสองฝ่ายแล้วจะเป็นเพื่อนกัน')}</div>
         : friendPlayers.map((p) => row(p, (
           <>
-            <button className="story-follow-btn" onClick={() => onOpenChat(p.id, p.username)}>แชท</button>
-            <button className="story-follow-btn story-follow-btn--following" onClick={() => toggleFollow(p.id)}>เลิกติดตาม</button>
+            <button className="story-follow-btn" onClick={() => onOpenChat(p.id, p.username)}>{tr('แชท')}</button>
+            <button className="story-follow-btn story-follow-btn--following" onClick={() => toggleFollow(p.id)}>{tr('เลิกติดตาม')}</button>
           </>
         )))}
 
       {pendingPlayers.length > 0 && (
         <>
-          <div className="story-activity-group-label">กำลังติดตาม ({pendingPlayers.length}) · รอติดตามกลับ</div>
+          <div className="story-activity-group-label">{tr('กำลังติดตาม (')}{pendingPlayers.length}{tr(') · รอติดตามกลับ')}</div>
           {pendingPlayers.map((p) => row(p, (
-            <button className="story-follow-btn story-follow-btn--following" onClick={() => toggleFollow(p.id)} title="แตะเพื่อเลิกติดตาม">กำลังติดตาม</button>
+            <button className="story-follow-btn story-follow-btn--following" onClick={() => toggleFollow(p.id)} title={tr('แตะเพื่อเลิกติดตาม')}>{tr('กำลังติดตาม')}</button>
           )))}
         </>
       )}
 
       {followBackPlayers.length > 0 && (
         <>
-          <div className="story-activity-group-label">ติดตามคุณ ({followBackPlayers.length})</div>
+          <div className="story-activity-group-label">{tr('ติดตามคุณ (')}{followBackPlayers.length})</div>
           {followBackPlayers.map((p) => row(p, (
-            <button className="story-follow-btn" onClick={() => toggleFollow(p.id)}>ติดตามกลับ</button>
+            <button className="story-follow-btn" onClick={() => toggleFollow(p.id)}>{tr('ติดตามกลับ')}</button>
           )))}
         </>
       )}

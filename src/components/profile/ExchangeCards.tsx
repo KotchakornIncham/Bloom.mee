@@ -2,6 +2,7 @@ import { BADGE_ICONS, ITEM_ICONS } from '../../config/iconAssets'
 import { DECORATION_ITEM_META } from '../../config/decorationItems'
 import { EXCHANGE_REQUIREMENTS, exchangeCardLabel, exchangeItemName, tierLabel } from '../../config/exchangeItems'
 import './ProfileTokens.css'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   ExchangeCards — "การ์ดแลกซื้อไอเทม" ในคลังไอเทม (เก็บเป็นการ์ด ไม่ใช่ตัวไอเทมตรงๆ)
@@ -43,7 +44,7 @@ export default function ExchangeCards({ cards, onOpenShopItem }: ExchangeCardsPr
   if (cards.length === 0) return null
   return (
     <div className="profile-tokens">
-      <div className="profile-tokens__title">🎴 การ์ดแลกซื้อไอเทม</div>
+      <div className="profile-tokens__title">{tr('🎴 การ์ดแลกซื้อไอเทม')}</div>
       <div className="profile-tokens__grid">
         {cards.map(([code, count]) => (
           <div key={code} className="profile-tokens__cell">
@@ -52,9 +53,9 @@ export default function ExchangeCards({ cards, onOpenShopItem }: ExchangeCardsPr
               type="button"
               className="profile-tokens__exchange"
               onClick={() => onOpenShopItem?.(code)}
-              aria-label={`แลกซื้อ${exchangeItemName(code)} (มีการ์ด ${count} ใบ)`}
+              aria-label={tr('แลกซื้อ{v0} (มีการ์ด {v1} ใบ)', { v0: exchangeItemName(code), v1: count })}
             >
-              แลกซื้อ
+              {tr('แลกซื้อ')}
             </button>
           </div>
         ))}

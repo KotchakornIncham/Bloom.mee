@@ -6,6 +6,7 @@ import {
 import { uiSounds } from '../../utils/uiSounds'
 import '../shop/ShopItemDialog.css'
 import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   TimeCapsuleReminder — ป็อปอัพ "ถึงเวลาเปิดแคปซูลเวลา" (นัดทบทวนจากเควสแคปซูลเวลา)
@@ -48,25 +49,25 @@ export default function TimeCapsuleReminder({ userId, enabled }: { userId: strin
     <div className="shop-dialog" role="dialog" aria-modal="true" aria-labelledby="time-capsule-title">
       <div className="shop-dialog__card">
         <div className="shop-dialog__emoji" aria-hidden="true" style={{ fontSize: 84 }}>📅</div>
-        <h2 id="time-capsule-title" className="shop-dialog__title">ถึงเวลาเปิดแคปซูลเวลาแล้ว!</h2>
-        <p className="shop-dialog__body">นัดทบทวนที่คุณตั้งไว้ ({due.map((c) => formatAt(c.at)).join(', ')})</p>
+        <h2 id="time-capsule-title" className="shop-dialog__title">{tr('ถึงเวลาเปิดแคปซูลเวลาแล้ว!')}</h2>
+        <p className="shop-dialog__body">{tr('นัดทบทวนที่คุณตั้งไว้ (')}{due.map((c) => formatAt(c.at)).join(', ')})</p>
         {goals.length > 0 && (
           <div className="shop-dialog__cost" style={{ width: '100%' }}>
-            <span aria-hidden="true">🎯</span><span>เป้าหมายที่ตั้งไว้: {goals.join(' · ')}</span>
+            <span aria-hidden="true">🎯</span><span>{tr('เป้าหมายที่ตั้งไว้:')} {goals.join(' · ')}</span>
           </div>
         )}
         {topics.length > 0 && (
           <div className="shop-dialog__cost" style={{ width: '100%' }}>
-            <span aria-hidden="true">🧠</span><span>หัวข้อที่เคยลืม: {topics.join(', ')}</span>
+            <span aria-hidden="true">🧠</span><span>{tr('หัวข้อที่เคยลืม:')} {topics.join(', ')}</span>
           </div>
         )}
-        <p className="shop-dialog__hint">ลองนึกทบทวนเนื้อหาเหล่านี้โดยไม่เปิดโน้ตก่อน แล้วค่อยตรวจคำตอบ การดึงความจำตอนใกล้ลืมช่วยให้จำได้นานขึ้น</p>
+        <p className="shop-dialog__hint">{tr('ลองนึกทบทวนเนื้อหาเหล่านี้โดยไม่เปิดโน้ตก่อน แล้วค่อยตรวจคำตอบ การดึงความจำตอนใกล้ลืมช่วยให้จำได้นานขึ้น')}</p>
         <div className="shop-dialog__actions">
           <button type="button" className="soft-btn soft-btn--ghost" onClick={() => { snoozeTimeCapsules(userId, ids, SNOOZE_MINUTES); setDue([]) }}>
-            เตือนอีกใน 1 ชม.
+            {tr('เตือนอีกใน 1 ชม.')}
           </button>
           <button type="button" className="soft-btn soft-btn--gold" onClick={() => { markTimeCapsulesDone(userId, ids); setDue([]) }}>
-            ทบทวนแล้ว
+            {tr('ทบทวนแล้ว')}
           </button>
         </div>
       </div>

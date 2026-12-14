@@ -7,6 +7,7 @@ import { BADGE_ICONS } from '../../config/iconAssets'
 import '../leaderboard/leaderboardRow.css'
 import { formatPostItDate, postItMonthNames, postItYearLabel } from '../../utils/postitDate'
 import { currentDateLanguage } from '../../utils/dateFormat'
+import { tr } from '../../i18n/phrases'
 
 interface VoiceMemoHistoryModalProps {
   onClose: () => void
@@ -19,12 +20,12 @@ function formatDate(iso: string): string {
 }
 function formatTime(iso: string): string {
   const d = new Date(iso)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} น.`
+  return tr('{v0}:{v1} น.', { v0: String(d.getHours()).padStart(2, '0'), v1: String(d.getMinutes()).padStart(2, '0') })
 }
 function formatDuration(sec: number): string {
   const m = Math.floor(sec / 60)
   const s = sec % 60
-  return m > 0 ? `${m} นาที ${s} วิ` : `${s} วินาที`
+  return m > 0 ? tr('{v0} นาที {v1} วิ', { v0: m, v1: s }) : tr('{v0} วินาที', { v0: s })
 }
 
 /**
@@ -69,62 +70,62 @@ export default function VoiceMemoHistoryModal({ onClose }: VoiceMemoHistoryModal
   }, [sessions, monthFilter, yearFilter, searchQuery])
 
   return createPortal(
-    <div className="voice-history" role="dialog" aria-label="ประวัติเทกระเป๋าความจำผ่านเสียง">
-      <button className="voice-history__close" onClick={onClose} title="ปิด" aria-label="ปิด">
+    <div className="voice-history" role="dialog" aria-label={tr('ประวัติเทกระเป๋าความจำผ่านเสียง')}>
+      <button className="voice-history__close" onClick={onClose} title={tr('ปิด')} aria-label={tr('ปิด')}>
         <img src={BADGE_ICONS.close} alt="" />
       </button>
 
       <div className="voice-history__inner">
         <div className="voice-history__top">
-          <div className="lb-banner voice-history__banner">ประวัติเทกระเป๋าความจำผ่านเสียง</div>
+          <div className="lb-banner voice-history__banner">{tr('ประวัติเทกระเป๋าความจำผ่านเสียง')}</div>
         </div>
 
         <div className="voice-history__panel lb-card">
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ค้นหาหัวข้อหรือสิ่งที่พูด..."
+            placeholder={tr('ค้นหาหัวข้อหรือสิ่งที่พูด...')}
             className="voice-history__field"
-            aria-label="ค้นหาบันทึกเสียง"
+            aria-label={tr('ค้นหาบันทึกเสียง')}
           />
           <div className="voice-history__filters">
-            <select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="voice-history__field" aria-label="เดือน">
-              <option value="all">ทุกเดือน</option>
+            <select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="voice-history__field" aria-label={tr('เดือน')}>
+              <option value="all">{tr('ทุกเดือน')}</option>
               {postItMonthNames(currentDateLanguage()).map((m, i) => <option key={m} value={i}>{m}</option>)}
             </select>
-            <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="voice-history__field" aria-label="ปี">
-              <option value="all">ทุกปี</option>
+            <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="voice-history__field" aria-label={tr('ปี')}>
+              <option value="all">{tr('ทุกปี')}</option>
               {availableYears.map((y) => <option key={y} value={y}>{postItYearLabel(y, currentDateLanguage())}</option>)}
             </select>
           </div>
 
           <div className="voice-history__list">
-            {sessions === null && <p className="voice-history__empty">กำลังโหลด...</p>}
+            {sessions === null && <p className="voice-history__empty">{tr('กำลังโหลด...')}</p>}
             {sessions?.length === 0 && (
               <p className="voice-history__empty">
-                ยังไม่มีบันทึกเสียง ลองเล่นเควส "เทกระเป๋าความจำผ่านเสียง" ในหมวดการเรียนรู้ดูนะ
+                {tr('ยังไม่มีบันทึกเสียง ลองเล่นเควส "เทกระเป๋าความจำผ่านเสียง" ในหมวดการเรียนรู้ดูนะ')}
               </p>
             )}
             {sessions && sessions.length > 0 && filtered.length === 0 && (
-              <p className="voice-history__empty">ไม่พบบันทึกเสียงในช่วงนี้</p>
+              <p className="voice-history__empty">{tr('ไม่พบบันทึกเสียงในช่วงนี้')}</p>
             )}
             {filtered.map((s) => {
               const open = openId === s.id
               return (
                 <button key={s.id} className={`voice-history__item${open ? ' is-open' : ''}`} onClick={() => setOpenId(open ? null : s.id)} aria-expanded={open}>
-                  <span className="voice-history__item-title">{s.topics.join(' · ') || 'ไม่ได้ระบุหัวข้อ'}</span>
+                  <span className="voice-history__item-title">{s.topics.join(' · ') || tr('ไม่ได้ระบุหัวข้อ')}</span>
                   <span className="voice-history__item-meta">
                     <span>{formatDate(s.createdAt)}</span>
-                    <span>เวลา {formatTime(s.createdAt)}</span>
-                    <span>จำได้ {s.recalledTopics.length}/{s.topics.length} หัวข้อ</span>
+                    <span>{tr('เวลา')} {formatTime(s.createdAt)}</span>
+                    <span>{tr('จำได้')} {s.recalledTopics.length}/{s.topics.length} {tr('หัวข้อ')}</span>
                     <span>{formatDuration(s.durationSec)}</span>
                   </span>
                   {open && (
                     <span className="voice-history__detail">
-                      <span className="voice-history__detail-label">สิ่งที่คุณพูด</span>
+                      <span className="voice-history__detail-label">{tr('สิ่งที่คุณพูด')}</span>
                       <span className="voice-history__detail-text">{s.transcript || '-'}</span>
                       {s.missedTopics.length > 0 && (
-                        <span className="voice-history__detail-missed">หัวข้อที่ลืม: {s.missedTopics.join(', ')}</span>
+                        <span className="voice-history__detail-missed">{tr('หัวข้อที่ลืม:')} {s.missedTopics.join(', ')}</span>
                       )}
                     </span>
                   )}

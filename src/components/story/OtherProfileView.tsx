@@ -6,6 +6,7 @@ import type { LeaderboardPlayer } from '../../config/leaderboardData'
 import { useSocialProfiles } from '../../hooks/useSocialProfiles'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import UserAvatar from '../ui/UserAvatar'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   OtherProfileView — [ใหม่ — ข้อ 9/10/11/15] หน้าโปรไฟล์ "คนอื่น" เปิดจาก list เพื่อน/
@@ -43,8 +44,8 @@ export default function OtherProfileView({ userId, username, onBack, onViewTree,
   return (
     <div className="story-subpage">
       <div className="story-subpage__head">
-        <button className="story-subpage__back" onClick={onBack} title="กลับ" aria-label="กลับ"><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
-        <span className="story-subpage__title">โปรไฟล์</span>
+        <button className="story-subpage__back" onClick={onBack} title={tr('กลับ')} aria-label={tr('กลับ')}><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
+        <span className="story-subpage__title">{tr('โปรไฟล์')}</span>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 18 }}>
@@ -57,25 +58,25 @@ export default function OtherProfileView({ userId, username, onBack, onViewTree,
         <button
           className={`story-follow-btn${status === 'following' || status === 'friend' ? ' story-follow-btn--following' : ''}`}
           onClick={() => toggleFollow(userId)}
-          title={status === 'following' || status === 'friend' ? 'แตะเพื่อเลิกติดตาม' : undefined}
+          title={status === 'following' || status === 'friend' ? tr('แตะเพื่อเลิกติดตาม') : undefined}
         >
           {FOLLOW_LABEL[status]}
         </button>
         {status === 'friend' && onOpenChat && (
-          <button className="story-follow-btn" onClick={() => onOpenChat(userId, username)}>💬 แชท</button>
+          <button className="story-follow-btn" onClick={() => onOpenChat(userId, username)}>{tr('💬 แชท')}</button>
         )}
         {player ? (
           <button className="story-btn-outline" style={{ padding: '9px 18px', borderRadius: 999 }} onClick={() => onViewTree(player)}>
-            <img src={BADGE_ICONS.tree} className="icon-img" alt="" /> ดูต้นไม้
+            <img src={BADGE_ICONS.tree} className="icon-img" alt="" /> {tr('ดูต้นไม้')}
           </button>
         ) : (
-          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>ยังไม่มีข้อมูลต้นไม้ของผู้ใช้นี้</span>
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{tr('ยังไม่มีข้อมูลต้นไม้ของผู้ใช้นี้')}</span>
         )}
       </div>
 
-      <div style={{ fontWeight: 800, fontSize: 'var(--fs-md)', marginBottom: 12 }}>โพสต์</div>
+      <div style={{ fontWeight: 800, fontSize: 'var(--fs-md)', marginBottom: 12 }}>{tr('โพสต์')}</div>
       {publicPosts.length === 0 ? (
-        <div className="story-empty-state">ยังไม่มีโพสต์สาธารณะ</div>
+        <div className="story-empty-state">{tr('ยังไม่มีโพสต์สาธารณะ')}</div>
       ) : (
         <div className="story-feed__list">
           {publicPosts.map((p) => <PostCard key={p.id} post={p} />)}

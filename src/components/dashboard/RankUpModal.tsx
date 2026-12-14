@@ -3,6 +3,7 @@ import Surface from '../ui/Surface'
 import Button from '../ui/Button'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import './RankUpModal.css'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   RankUpModal — [ใหม่ — ตามที่ระบุรอบนี้ ข้อ 8] แจ้งเตือนตอนเลื่อนอันดับกระดานผู้นำ
@@ -29,14 +30,14 @@ export default function RankUpModal({ open, fromRank, toRank, onClose }: RankUpM
     <Overlay open={open} onClose={onClose} labelledBy="rank-up-modal-title">
       <Surface variant="chrome" radius="lg" pad="lg" className="rank-up-modal">
         <img src={BADGE_ICONS.trophy} alt="" className="rank-up-modal__badge" />
-        <h2 id="rank-up-modal-title" className="rank-up-modal__title">ยินดีด้วย!</h2>
+        <h2 id="rank-up-modal-title" className="rank-up-modal__title">{tr('ยินดีด้วย!')}</h2>
         <p className="rank-up-modal__message">
-          คุณเลื่อนอันดับจาก{' '}
+          {tr('คุณเลื่อนอันดับจาก')}{' '}
           <span className="rank-up-modal__rank rank-up-modal__rank--from">#{fromRank ?? '-'}</span>
-          {' '}เป็น{' '}
+          {' '}{tr('เป็น')}{' '}
           <span className="rank-up-modal__rank rank-up-modal__rank--to">#{toRank}</span>
         </p>
-        <Button variant="primary" block onClick={onClose}>เยี่ยมเลย!</Button>
+        <Button variant="primary" block onClick={onClose}>{tr('เยี่ยมเลย!')}</Button>
       </Surface>
     </Overlay>
   )

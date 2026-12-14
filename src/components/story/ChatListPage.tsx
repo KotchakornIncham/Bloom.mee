@@ -8,6 +8,7 @@ import { lastMessageAt, useChatThreads } from '../../utils/chatStore'
 import { WaterStreakChip } from '../friends/FriendWater'
 import UserAvatar from '../ui/UserAvatar'
 import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   ChatListPage — [ใหม่ตามที่ระบุ] เมนู "แชท" (ต่อจาก "เพื่อน") แสดงแทนที่หน้าฟีด
@@ -45,10 +46,12 @@ export default function ChatListPage({ onBack, onOpenChat }: ChatListPageProps) 
   const preview = (friendId: string) => {
     const last = threads[friendId]?.messages.at(-1)
     if (!last) return ''
-    const prefix = last.from === 'me' ? 'คุณ: ' : ''
+    const prefix = last.from === 'me' ? tr('คุณ: ') : ''
     if (last.postId) {
       const post = posts.find((p) => p.id === last.postId)
-      return `${prefix}ส่งโพสต์${post && !post.isAnonymous ? `ของ ${post.authorName}` : ''}`
+      return post && !post.isAnonymous
+        ? tr('{v0}ส่งโพสต์ของ {v1}', { v0: prefix, v1: post.authorName })
+        : tr('{v0}ส่งโพสต์', { v0: prefix })
     }
     return prefix + (last.text ?? '')
   }
@@ -56,12 +59,12 @@ export default function ChatListPage({ onBack, onOpenChat }: ChatListPageProps) 
   return (
     <div className="story-subpage">
       <div className="story-subpage__head">
-        <button className="story-subpage__back" onClick={onBack} title="กลับ" aria-label="กลับ"><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
-        <span className="story-subpage__title">แชท</span>
+        <button className="story-subpage__back" onClick={onBack} title={tr('กลับ')} aria-label={tr('กลับ')}><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
+        <span className="story-subpage__title">{tr('แชท')}</span>
       </div>
 
       {conversations.length === 0 && (
-        <div className="story-empty-state story-empty-state--compact">ยังไม่มีการสนทนา ส่งโพสต์ให้เพื่อน หรือเลือกเพื่อนด้านล่างเพื่อเริ่มแชท</div>
+        <div className="story-empty-state story-empty-state--compact">{tr('ยังไม่มีการสนทนา ส่งโพสต์ให้เพื่อน หรือเลือกเพื่อนด้านล่างเพื่อเริ่มแชท')}</div>
       )}
 
       <div className="story-chat-list">
@@ -81,7 +84,7 @@ export default function ChatListPage({ onBack, onOpenChat }: ChatListPageProps) 
 
       {newChatFriends.length > 0 && (
         <>
-          <div className="story-activity-group-label">เริ่มแชทกับเพื่อน</div>
+          <div className="story-activity-group-label">{tr('เริ่มแชทกับเพื่อน')}</div>
           <div className="story-chat-new">
             {newChatFriends.map((p) => (
               <button key={p.id} className="story-chat-new__item" onClick={() => onOpenChat(p.id, p.username)}>
@@ -95,7 +98,7 @@ export default function ChatListPage({ onBack, onOpenChat }: ChatListPageProps) 
         </>
       )}
       {friends.length === 0 && (
-        <div className="story-empty-state story-empty-state--compact">แชทได้เฉพาะเพื่อน (ติดตามกันทั้งสองฝ่าย)</div>
+        <div className="story-empty-state story-empty-state--compact">{tr('แชทได้เฉพาะเพื่อน (ติดตามกันทั้งสองฝ่าย)')}</div>
       )}
     </div>
   )

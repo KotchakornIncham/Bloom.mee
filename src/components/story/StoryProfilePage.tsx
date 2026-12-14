@@ -3,6 +3,7 @@ import { useUser } from '../../context/UserContext'
 import { usePosts } from '../../context/PostContext'
 import PostCard from './PostCard'
 import { BADGE_ICONS } from '../../config/iconAssets'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   StoryProfilePage — [ไฟล์ใหม่ — ฟีเจอร์สตอรี่] หน้า 7 ของ wireframe
@@ -40,7 +41,7 @@ export default function StoryProfilePage({ onBack, onEditProfile, onViewTree }: 
   )
 
   const handleShareProfile = async () => {
-    const shareData = { title: 'ARBOR HORIZON โปรไฟล์สตอรี่', text: `ดูโปรไฟล์ของ ${userData.username} บน ARBOR HORIZON`, url: window.location.href }
+    const shareData = { title: 'ARBOR HORIZON โปรไฟล์สตอรี่', text: tr('ดูโปรไฟล์ของ {v0} บน ARBOR HORIZON', { v0: userData.username }), url: window.location.href }
     if (navigator.share) {
       try { await navigator.share(shareData) } catch { /* ผู้ใช้ยกเลิกเอง */ }
       return
@@ -51,8 +52,8 @@ export default function StoryProfilePage({ onBack, onEditProfile, onViewTree }: 
   return (
     <div className="story-subpage">
       <div className="story-subpage__head">
-        <button className="story-subpage__back" onClick={onBack} title="กลับ" aria-label="กลับ"><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
-        <span className="story-subpage__title">โปรไฟล์</span>
+        <button className="story-subpage__back" onClick={onBack} title={tr('กลับ')} aria-label={tr('กลับ')}><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
+        <span className="story-subpage__title">{tr('โปรไฟล์')}</span>
       </div>
 
       {/* [แก้ตามที่ระบุ] ไล่ระดับสีแยกแต่ละส่วน ไม่ใช่สีเดียวทั้งหน้า: การ์ดโปรไฟล์ (เขียวอ่อนไล่เฉด ขอบทอง)
@@ -65,28 +66,28 @@ export default function StoryProfilePage({ onBack, onEditProfile, onViewTree }: 
         </div>
         <div>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--fs-xl)', color: 'var(--lb-card-text)' }}>{userData.username}</div>
-          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--lb-card-text-sub)', marginBottom: 2 }}>รายละเอียด</div>
-          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--lb-card-text)' }}>{userData.bio || 'ยังไม่มีรายละเอียด กด "แก้ไขโปรไฟล์" เพื่อเพิ่ม'}</div>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--lb-card-text-sub)', marginBottom: 2 }}>{tr('รายละเอียด')}</div>
+          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--lb-card-text)' }}>{userData.bio || tr('ยังไม่มีรายละเอียด กด "แก้ไขโปรไฟล์" เพื่อเพิ่ม')}</div>
         </div>
       </div>
 
       {/* [แก้ตามที่ระบุ] 3 ปุ่มอยู่บรรทัดเดียวเสมอ (ไม่ตัดขึ้นบรรทัดใหม่) — จอแคบปุ่ม/ตัวอักษรย่อตามความกว้างจอ */}
       <div className="story-profile__actions">
-        <button className="lb-btn" onClick={onEditProfile}>แก้ไขโปรไฟล์</button>
-        <button className="lb-btn lb-btn--ghost" onClick={handleShareProfile}>แชร์โปรไฟล์</button>
-        <button className="lb-btn lb-btn--ghost" onClick={onViewTree}><img src={BADGE_ICONS.tree} className="icon-img" alt="" /> ดูต้นไม้</button>
+        <button className="lb-btn" onClick={onEditProfile}>{tr('แก้ไขโปรไฟล์')}</button>
+        <button className="lb-btn lb-btn--ghost" onClick={handleShareProfile}>{tr('แชร์โปรไฟล์')}</button>
+        <button className="lb-btn lb-btn--ghost" onClick={onViewTree}><img src={BADGE_ICONS.tree} className="icon-img" alt="" /> {tr('ดูต้นไม้')}</button>
       </div>
 
       <div className="story-profile__posts-bar">
-        <span style={{ fontWeight: 800, fontSize: 'var(--fs-md)' }}>โพสต์ของฉัน</span>
+        <span style={{ fontWeight: 800, fontSize: 'var(--fs-md)' }}>{tr('โพสต์ของฉัน')}</span>
         <select className="story-filter-select" value={filter} onChange={(e) => setFilter(e.target.value as PostFilter)}>
-          <option value="public">โพสต์สาธารณะ</option>
-          <option value="anonymous">โพสต์แบบไม่ระบุตัวตน</option>
+          <option value="public">{tr('โพสต์สาธารณะ')}</option>
+          <option value="anonymous">{tr('โพสต์แบบไม่ระบุตัวตน')}</option>
         </select>
       </div>
 
       {myPosts.length === 0 ? (
-        <div className="story-empty-state">ยังไม่มีโพสต์ในหมวดนี้</div>
+        <div className="story-empty-state">{tr('ยังไม่มีโพสต์ในหมวดนี้')}</div>
       ) : (
         <div className="story-feed__list">
           {myPosts.map((p) => <PostCard key={p.id} post={p} />)}

@@ -14,8 +14,8 @@ import { JOURNEY_MAPS } from '../../config/journeyMaps'
 import { ALL_QUESTS } from '../../config/questCatalog'
 import { QUEST_TEXT_EN } from '../questTextEn'
 
-// ซอร์สหน้าเล่นเควสทั้งหมด (ข้อความดิบ) — ใช้ตรวจว่าทุก tr('…') ที่เป็นข้อความตายตัวมีคำแปล
-const QUEST_SOURCES = import.meta.glob('../../components/quest/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+// ซอร์ส .tsx/.ts ทั้งแอป (ข้อความดิบ) — ใช้ตรวจว่าทุก tr('…') ที่เป็นข้อความตายตัวมีคำแปล
+const APP_SOURCES = import.meta.glob(['../../**/*.{ts,tsx}', '!../../experiments/**', '!../../**/__tests__/**'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
 const THAI = /[฀-๿]/
 
@@ -53,10 +53,10 @@ describe('PHRASES_EN coverage', () => {
     expect(texts.filter((t) => !(t in PHRASES_EN))).toEqual([])
   })
 
-  it('translates every literal tr() phrase in quest play screens', () => {
+  it('translates every literal tr() phrase in the app', () => {
     const missing: string[] = []
-    for (const [file, src] of Object.entries(QUEST_SOURCES)) {
-      if (file.includes('__tests__')) continue
+    expect(Object.keys(APP_SOURCES).length).toBeGreaterThan(100) // glob ต้องเจอไฟล์จริง ไม่งั้นเทสนี้ผ่านแบบว่างเปล่า
+    for (const [file, src] of Object.entries(APP_SOURCES)) {
       for (const m of src.matchAll(/\btr\('((?:[^'\\]|\\.)*)'/g)) {
         const text = m[1].replace(/\\n/g, '\n').replace(/\\'/g, "'").replace(/\\\\/g, '\\')
         if (/[\u0E00-\u0E7F]/.test(text) && !(text in PHRASES_EN)) missing.push(`${file}: ${text}`)

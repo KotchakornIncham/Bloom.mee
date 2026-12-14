@@ -11,6 +11,7 @@ import '../common/InfoPopup.css'
 import './TreeSummaryModal.css'
 import '../leaderboard/leaderboardRow.css'
 import { BADGE_ICONS } from '../../config/iconAssets'
+import { tr } from '../../i18n/phrases'
 
 interface TreeSummaryModalProps {
   open: boolean
@@ -77,7 +78,7 @@ export default function TreeSummaryModal({ open, onClose, mbtiType, username }: 
               <img src={BADGE_ICONS.tree} alt="" style={{ width: 30, height: 30, objectFit: 'contain', flexShrink: 0 }} />
               <div>
                 <div style={{ fontFamily: 'Fredoka One', fontSize: 14, color: theme.accent }}>
-                  {language === 'en' ? p('ต้นไม้ประจำตัว: {name}', { name: species.nameEn }) : <>ต้นไม้ประจำตัว: {species.name} <span style={{ color: 'var(--n300)', fontSize: 12 }}>({species.nameEn})</span></>}
+                  {language === 'en' ? p('ต้นไม้ประจำตัว: {name}', { name: species.nameEn }) : <>{tr('ต้นไม้ประจำตัว:')} {species.name} <span style={{ color: 'var(--n300)', fontSize: 12 }}>({species.nameEn})</span></>}
                 </div>
                 <div style={{ fontSize: 12.5, color: 'var(--n700)', lineHeight: 1.65, marginTop: 2 }}>{species.meaning}</div>
               </div>

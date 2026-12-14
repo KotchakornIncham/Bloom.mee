@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './GameLoadingScreen.css'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   GameLoadingScreen — หน้าโหลดเต็มจอแบบเกม (พื้นเขียว + แถบความคืบหน้า + เปอร์เซ็นต์จริง)
@@ -42,7 +43,7 @@ export default function GameLoadingScreen({ loading, progress, hint }: Props) {
   if (phase === 'hidden') return null
   const pct = Math.round((loading ? Math.min(1, progress) : 1) * 100)
   return (
-    <div className={`game-loading${phase === 'fading' ? ' is-fading' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="กำลังโหลด">
+    <div className={`game-loading${phase === 'fading' ? ' is-fading' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={tr('กำลังโหลด')}>
       <div className="game-loading__box">
         <div className="game-loading__bar"><div className="game-loading__fill" style={{ width: `${pct}%` }} /></div>
         <div className="game-loading__pct">{pct}%</div>

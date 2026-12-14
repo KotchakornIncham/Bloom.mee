@@ -1,5 +1,6 @@
 import { usePersistentState } from '../../hooks/usePersistentState'
 import { BADGE_ICONS } from '../../config/iconAssets'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   ContentSettingsPage — [ไฟล์ใหม่ — ฟีเจอร์สตอรี่] ปุ่ม "การตั้งค่าเนื้อหา" ใน sidebar
@@ -16,30 +17,30 @@ export default function ContentSettingsPage({ onBack }: { onBack: () => void }) 
   return (
     <div className="story-subpage">
       <div className="story-subpage__head">
-        <button className="story-subpage__back" onClick={onBack} title="กลับ" aria-label="กลับ"><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
-        <span className="story-subpage__title">การตั้งค่า</span>
+        <button className="story-subpage__back" onClick={onBack} title={tr('กลับ')} aria-label={tr('กลับ')}><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
+        <span className="story-subpage__title">{tr('การตั้งค่า')}</span>
       </div>
 
       <div className="story-toggle-row">
         <div>
-          <div style={{ fontWeight: 700, fontSize: 13.5 }}>ซ่อนเนื้อหาที่มีคนรายงาน</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>ยังไม่มีระบบรายงานเนื้อหาจริงในรอบนี้ เตรียม toggle ไว้ก่อน</div>
+          <div style={{ fontWeight: 700, fontSize: 13.5 }}>{tr('ซ่อนเนื้อหาที่มีคนรายงาน')}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{tr('ยังไม่มีระบบรายงานเนื้อหาจริงในรอบนี้ เตรียม toggle ไว้ก่อน')}</div>
         </div>
         <button
           className={`story-follow-btn${hideReported ? ' story-follow-btn--following' : ''}`}
           onClick={() => setHideReported((v) => !v)}
         >
-          {hideReported ? 'เปิดอยู่' : 'ปิดอยู่'}
+          {hideReported ? tr('เปิดอยู่') : tr('ปิดอยู่')}
         </button>
       </div>
 
       <div className="story-toggle-row">
-        <div style={{ fontWeight: 700, fontSize: 13.5 }}>เล่นวิดีโอในฟีดอัตโนมัติ</div>
+        <div style={{ fontWeight: 700, fontSize: 13.5 }}>{tr('เล่นวิดีโอในฟีดอัตโนมัติ')}</div>
         <button
           className={`story-follow-btn${autoplayVideo ? ' story-follow-btn--following' : ''}`}
           onClick={() => setAutoplayVideo((v) => !v)}
         >
-          {autoplayVideo ? 'เปิดอยู่' : 'ปิดอยู่'}
+          {autoplayVideo ? tr('เปิดอยู่') : tr('ปิดอยู่')}
         </button>
       </div>
     </div>

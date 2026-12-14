@@ -5,6 +5,7 @@ import { usePosts } from '../../context/PostContext'
 import PostCard from './PostCard'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import UserAvatar from '../ui/UserAvatar'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   ActivityPanel — [แก้รอบนี้ — ข้อ 14] หน้ากิจกรรมเต็มจอ (ไม่ใช่ popup ลอยกลางจอแบบเดิม)
@@ -30,7 +31,7 @@ function initialOf(name: string): string {
 function timeAgo(iso: string): string {
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
   if (days <= 0) return 'วันนี้'
-  return `${days} วันที่ผ่านมา`
+  return tr('{v0} วันที่ผ่านมา', { v0: days })
 }
 
 function bucketOf(iso: string): '7d' | '30d' | 'older' {
@@ -58,14 +59,14 @@ export default function ActivityPanel({ onBack }: { onBack: () => void }) {
   return (
     <div className="story-subpage">
       <div className="story-subpage__head">
-        <button className="story-subpage__back" onClick={onBack} title="กลับ" aria-label="กลับ"><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
-        <span className="story-subpage__title">กิจกรรม</span>
+        <button className="story-subpage__back" onClick={onBack} title={tr('กลับ')} aria-label={tr('กลับ')}><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
+        <span className="story-subpage__title">{tr('กิจกรรม')}</span>
       </div>
 
       {isLoadingActivity ? (
-        <div className="story-empty-state">กำลังโหลด...</div>
+        <div className="story-empty-state">{tr('กำลังโหลด...')}</div>
       ) : groups.length === 0 ? (
-        <div className="story-empty-state">ยังไม่มีกิจกรรม</div>
+        <div className="story-empty-state">{tr('ยังไม่มีกิจกรรม')}</div>
       ) : (
         groups.map((group) => (
           <div key={group.key}>
@@ -96,7 +97,7 @@ export default function ActivityPanel({ onBack }: { onBack: () => void }) {
                       className="story-follow-btn"
                       onClick={(e) => { e.stopPropagation(); toggleFollow(item.actorId) }}
                     >
-                      ติดตามกลับ
+                      {tr('ติดตามกลับ')}
                     </button>
                   )}
                 </div>
@@ -111,7 +112,7 @@ export default function ActivityPanel({ onBack }: { onBack: () => void }) {
           <div className="story-modal-card" style={{ maxWidth: 520, padding: 0 }}>
             <PostCard post={openedPost} />
             <div style={{ padding: 16 }}>
-              <button className="story-btn-ghost" style={{ width: '100%', padding: '10px 0', borderRadius: 999 }} onClick={() => setOpenedPostId(null)}>ปิด</button>
+              <button className="story-btn-ghost" style={{ width: '100%', padding: '10px 0', borderRadius: 999 }} onClick={() => setOpenedPostId(null)}>{tr('ปิด')}</button>
             </div>
           </div>
         </div>

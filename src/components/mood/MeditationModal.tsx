@@ -3,6 +3,7 @@ import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
 import { Z_INDEX } from '../../config/zIndex'
 import { BADGE_ICONS } from '../../config/iconAssets'
+import { tr } from '../../i18n/phrases'
 
 const C_2 = 'rgba(10,25,20,.55)'
 const C_3 = '#EAF2FF'
@@ -76,14 +77,14 @@ export default function MeditationModal({ onClose }: MeditationModalProps) {
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
       <div style={{ background: `linear-gradient(160deg, var(--fixed-white), ${BG_2})`, borderRadius: 28, width: '100%', maxWidth: 380, padding: '28px 26px', textAlign: 'center', boxShadow: '0 28px 70px var(--glass-b-35)', position: 'relative' }}>
-        <button className="popup-close" onClick={onClose} title="ปิด" style={{ position: 'absolute', top: 14, right: 14, width: 30, height: 30, borderRadius: 99, border: 'none', background: 'var(--glass-b-8)', cursor: 'pointer', fontSize: 13 }}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+        <button className="popup-close" onClick={onClose} title={tr('ปิด')} style={{ position: 'absolute', top: 14, right: 14, width: 30, height: 30, borderRadius: 99, border: 'none', background: 'var(--glass-b-8)', cursor: 'pointer', fontSize: 13 }}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
 
         <div style={{ fontSize: 40, marginBottom: 6 }}>🧘‍♀️</div>
-        <h2 style={{ fontFamily: 'Fredoka One', fontSize: 20, color: TEXT_3, marginBottom: 4 }}>โหมดทำสมาธิ</h2>
+        <h2 style={{ fontFamily: 'Fredoka One', fontSize: 20, color: TEXT_3, marginBottom: 4 }}>{tr('โหมดทำสมาธิ')}</h2>
 
         {!durationMin ? (
           <>
-            <p style={{ fontSize: 13, color: 'var(--n500)', marginBottom: 18 }}>เลือกระยะเวลาที่อยากนั่งสมาธิวันนี้</p>
+            <p style={{ fontSize: 13, color: 'var(--n500)', marginBottom: 18 }}>{tr('เลือกระยะเวลาที่อยากนั่งสมาธิวันนี้')}</p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               {DURATION_OPTIONS.map((min) => (
                 <button
@@ -91,7 +92,7 @@ export default function MeditationModal({ onClose }: MeditationModalProps) {
                   onClick={() => start(min)}
                   style={{ padding: '14px', border: `2px solid ${BORDER_8}`, borderRadius: 16, background: 'var(--fixed-white)', color: TEXT_4, fontFamily: 'Fredoka One', fontSize: 16, cursor: 'pointer' }}
                 >
-                  {min} นาที
+                  {min} {tr('นาที')}
                 </button>
               ))}
             </div>
@@ -99,9 +100,9 @@ export default function MeditationModal({ onClose }: MeditationModalProps) {
         ) : finished ? (
           <>
             <div style={{ fontSize: 48, margin: '18px 0' }}>✨</div>
-            <p style={{ fontSize: 14, color: 'var(--n700)', marginBottom: 18 }}>ทำสมาธิครบ {durationMin} นาทีแล้ว รู้สึกสงบขึ้นไหม?</p>
+            <p style={{ fontSize: 14, color: 'var(--n700)', marginBottom: 18 }}>{tr('ทำสมาธิครบ')} {durationMin} {tr('นาทีแล้ว รู้สึกสงบขึ้นไหม?')}</p>
             <button onClick={() => setDurationMin(null)} style={{ width: '100%', padding: '12px', border: 'none', borderRadius: 16, background: BG_5, color: 'var(--fixed-white)', fontFamily: 'Fredoka One', fontSize: 15, cursor: 'pointer' }}>
-              ทำอีกรอบ
+              {tr('ทำอีกรอบ')}
             </button>
           </>
         ) : (
@@ -114,7 +115,7 @@ export default function MeditationModal({ onClose }: MeditationModalProps) {
               onClick={() => setRunning((r) => !r)}
               style={{ width: '100%', padding: '11px', border: `1.5px solid ${BORDER_9}`, borderRadius: 14, background: 'var(--fixed-white)', color: TEXT_7, fontFamily: 'Nunito', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}
             >
-              {running ? '⏸ หยุดชั่วคราว' : '▶ เริ่มต่อ'}
+              {running ? tr('⏸ หยุดชั่วคราว') : tr('▶ เริ่มต่อ')}
             </button>
           </>
         )}

@@ -6,6 +6,7 @@ import type { FriendWaterSummary, WaterStatus } from '../../utils/friendWater'
 import './FriendWater.css'
 import PageTour from '../tour/PageTour'
 import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   FriendWater — [ใหม่ตามที่ระบุ] รดน้ำต้นไม้ให้เพื่อน (คล้ายระบบเติมไฟ — กติกาที่ utils/friendWater.ts)
@@ -77,7 +78,7 @@ interface WaterDropButtonProps {
 export function WaterDropButton({ summary, friendName, onClick, celebrateKey }: WaterDropButtonProps) {
   const status = summary?.status ?? 'none'
   const streak = summary?.streak ?? 0
-  const label = `${STATUS_LABEL[status]} · รดน้ำให้ ${friendName} ต่อเนื่อง ${streak} วัน`
+  const label = tr('{v0} · รดน้ำให้ {v1} ต่อเนื่อง {v2} วัน', { v0: STATUS_LABEL[status], v1: friendName, v2: streak })
   return (
     <button type="button" className="game-icon-btn fw-button" data-tour="friend-water" onClick={onClick} title={label} aria-label={label}>
       <span key={celebrateKey} className={`fw-button__drop${celebrateKey ? ' fw-button__drop--celebrate' : ''}`}>
@@ -129,7 +130,7 @@ export function FriendWaterCan({ open, onPour, onDone }: FriendWaterCanProps) {
           className={`fw-can${pouring ? ' fw-can--pouring' : ''}`}
           data-tour="friend-water-can"
           onClick={handleClick}
-          aria-label="บัวรดน้ำ — แตะเพื่อรดน้ำให้ต้นไม้ของเพื่อน"
+          aria-label={tr('บัวรดน้ำ — แตะเพื่อรดน้ำให้ต้นไม้ของเพื่อน')}
           initial={{ opacity: 0, y: -30, scale: 0.7 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -20, scale: 0.8 }}
@@ -137,7 +138,7 @@ export function FriendWaterCan({ open, onPour, onDone }: FriendWaterCanProps) {
         >
           <span className="fw-can__halo" aria-hidden="true" />
           <img src={BADGE_ICONS.wateringCan} alt="" className="fw-can__img" draggable={false} />
-          {!pouring && <span className="fw-can__hint">แตะเพื่อรดน้ำ</span>}
+          {!pouring && <span className="fw-can__hint">{tr('แตะเพื่อรดน้ำ')}</span>}
           {pouring && (
             <span className="fw-can__drops" aria-hidden="true">
               {Array.from({ length: 9 }, (_, i) => (
@@ -166,12 +167,12 @@ export function RecoverWaterPopup({ open, friendName, streak, onRecover, onClose
     <div className="fw-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="fw-modal" role="dialog" aria-modal="true" aria-labelledby="fw-recover-title">
         <WaterDrop status="broken" size={56} />
-        <h3 id="fw-recover-title">กู้คืนหยดน้ำ</h3>
-        <p>คุณกับ <b>{friendName}</b> เติมหยดน้ำให้กันมา <b>{streak} วัน</b></p>
-        <p className="fw-modal__warn">หากไม่กู้คืนภายในวันนี้ หยดน้ำจะหายไป และต้องเริ่มนับใหม่ตั้งแต่ 0</p>
+        <h3 id="fw-recover-title">{tr('กู้คืนหยดน้ำ')}</h3>
+        <p>{tr('คุณกับ')} <b>{friendName}</b> {tr('เติมหยดน้ำให้กันมา')} <b>{streak} {tr('วัน')}</b></p>
+        <p className="fw-modal__warn">{tr('หากไม่กู้คืนภายในวันนี้ หยดน้ำจะหายไป และต้องเริ่มนับใหม่ตั้งแต่ 0')}</p>
         <div className="fw-modal__actions">
-          <button type="button" className="fw-modal__primary" onClick={onRecover}>💧 กู้คืน</button>
-          <button type="button" className="fw-modal__ghost" onClick={onClose}>ไว้ทีหลัง</button>
+          <button type="button" className="fw-modal__primary" onClick={onRecover}>{tr('💧 กู้คืน')}</button>
+          <button type="button" className="fw-modal__ghost" onClick={onClose}>{tr('ไว้ทีหลัง')}</button>
         </div>
       </div>
     </div>
@@ -180,7 +181,7 @@ export function RecoverWaterPopup({ open, friendName, streak, onRecover, onClose
 
 /** ยังไม่เป็นเพื่อน → ปุ่มเพิ่มเพื่อน (ติดตาม — เป็นเพื่อนเมื่อติดตามกันทั้งสองฝ่าย) */
 export function AddFriendButton({ requested, onClick, friendName }: { requested: boolean; onClick: () => void; friendName: string }) {
-  const label = requested ? `ส่งคำขอเป็นเพื่อนถึง ${friendName} แล้ว รอติดตามกลับ` : `เพิ่ม ${friendName} เป็นเพื่อน`
+  const label = requested ? tr('ส่งคำขอเป็นเพื่อนถึง {v0} แล้ว รอติดตามกลับ', { v0: friendName }) : tr('เพิ่ม {v0} เป็นเพื่อน', { v0: friendName })
   return (
     <button type="button" className={`fw-add-friend${requested ? ' fw-add-friend--sent' : ''}`} data-tour="friend-add" onClick={onClick} title={label} aria-label={label}>
       {/* [แก้ตามที่ระบุ] ไอคอนคน+ วาดด้วย SVG ในวงกลม + ป้ายชื่อบรรทัดเดียว (เดิมสระ/วรรณยุกต์ซ้อนกันตอนขึ้นบรรทัดใหม่) */}
@@ -198,7 +199,7 @@ export function AddFriendButton({ requested, onClick, friendName }: { requested:
           </svg>
         )}
       </span>
-      <span className="fw-add-friend__label">{requested ? 'รอตอบรับ' : 'เพิ่มเพื่อน'}</span>
+      <span className="fw-add-friend__label">{requested ? tr('รอตอบรับ') : tr('เพิ่มเพื่อน')}</span>
     </button>
   )
 }
@@ -232,28 +233,28 @@ export function WaterStreakBadge({ friendId, friendName, onWater }: { friendId: 
         className={`fw-badge${needsRecover ? ' fw-badge--recover' : ''}`}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={`รดน้ำให้กันกับ ${friendName} ต่อเนื่อง ${streak} วัน`}
-        title="ดูการรดน้ำให้กัน"
+        aria-label={tr('รดน้ำให้กันกับ {v0} ต่อเนื่อง {v1} วัน', { v0: friendName, v1: streak })}
+        title={tr('ดูการรดน้ำให้กัน')}
       >
         <WaterDrop status={status} size={18} />
         <span className={`fw-count fw-count--${status}`}>{streak}</span>
-        {needsRecover && <span className="fw-badge__recover">กู้คืนหยดน้ำ</span>}
+        {needsRecover && <span className="fw-badge__recover">{tr('กู้คืนหยดน้ำ')}</span>}
       </button>
       {open && (
-        <div ref={statsRef} className="fw-stats" role="dialog" aria-label="การรดน้ำให้กัน">
+        <div ref={statsRef} className="fw-stats" role="dialog" aria-label={tr('การรดน้ำให้กัน')}>
           <div className="fw-stats__head">
             <WaterDrop status={status} size={28} />
             <div>
-              <b>รดน้ำให้กันต่อเนื่อง {streak} วัน</b>
-              <span>{since ? `ตั้งแต่ ${since}` : STATUS_LABEL[status]}</span>
+              <b>{tr('รดน้ำให้กันต่อเนื่อง')} {streak} {tr('วัน')}</b>
+              <span>{since ? tr('ตั้งแต่ {v0}', { v0: since }) : STATUS_LABEL[status]}</span>
             </div>
           </div>
           <ul className="fw-stats__rows">
-            <li><span>วันนี้</span><b>{summary?.wateredToday ? 'คุณรดแล้ว' : 'คุณยังไม่รด'} · {summary?.friendWateredToday ? 'เพื่อนรดแล้ว' : 'เพื่อนยังไม่รด'}</b></li>
+            <li><span>{tr('วันนี้')}</span><b>{summary?.wateredToday ? tr('คุณรดแล้ว') : tr('คุณยังไม่รด')} · {summary?.friendWateredToday ? tr('เพื่อนรดแล้ว') : tr('เพื่อนยังไม่รด')}</b></li>
           </ul>
           {since && <p className="fw-stats__note">{STATUS_LABEL[status]}</p>}
           <button type="button" className="fw-stats__water" onClick={() => { setOpen(false); onWater() }}>
-            💧 {needsRecover ? 'กู้คืนหยดน้ำ' : 'รดน้ำต้นไม้'}
+            💧 {needsRecover ? tr('กู้คืนหยดน้ำ') : tr('รดน้ำต้นไม้')}
           </button>
         </div>
       )}
@@ -270,7 +271,7 @@ export function WaterStreakChip({ friendId }: { friendId: string }) {
     <span className={`fw-chip${recover ? ' fw-chip--recover' : ''}`} title={STATUS_LABEL[summary.status]}>
       <WaterDrop status={summary.status} size={14} />
       <span className={`fw-count fw-count--${summary.status}`}>{summary.streak}</span>
-      {recover && <span className="fw-chip__recover">กู้คืนหยดน้ำ</span>}
+      {recover && <span className="fw-chip__recover">{tr('กู้คืนหยดน้ำ')}</span>}
     </span>
   )
 }

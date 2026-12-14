@@ -80,6 +80,7 @@ import { posterOf } from '../../utils/videoPoster'
 import PageTour from '../tour/PageTour'
 import UserAvatar from '../ui/UserAvatar'
 import { hasWateredToday } from '../../services/api/mental.api'
+import { tr } from '../../i18n/phrases'
 const TreeSummaryModal = lazy(() => import('../tree/TreeSummaryModal'))
 // [ใหม่ — ฟีเจอร์สตอรี่] เดิมปุ่มนี้ชื่อ "โพสต์" (📝) เป็น placeholder ล้วนๆ (setInfoAlert
 // เฉยๆ) ตอนนี้เปลี่ยนเป็น "สตอรี่" เปิดหน้า Feed/Search/Activity/Profile ภายในตัวเองจริง
@@ -757,7 +758,7 @@ export default function Dashboard() {
               <img src={BADGE_ICONS.back} className="icon-img" alt="" />
             </button>
             <div className="dashboard__viewing-name-pill lb-banner" data-tour="friend-name">{tv('home.friendTree', { name: viewingPlayer.username })}</div>
-            <ErrorBoundary scope="ต้นไม้">
+            <ErrorBoundary scope={tr('ต้นไม้')}>
               <TreeOfLife
                 userSeed={viewingPlayer.id}
                 mbtiType={viewingPlayer.mbtiType as MbtiType}
@@ -778,7 +779,7 @@ export default function Dashboard() {
           </>
         ) : (
           <div ref={treeCaptureRef} className="dashboard__tree-capture-target" data-tour="home-tree">
-            <ErrorBoundary scope="ต้นไม้">
+            <ErrorBoundary scope={tr('ต้นไม้')}>
               <TreeOfLife
                 userSeed={userData.id || null}
                 bareGround={isNewGround}
@@ -1027,7 +1028,7 @@ export default function Dashboard() {
         <Suspense fallback={null}>
           <AnimatePresence>
             <m.div key="quests" className="dashboard__modal-layer" {...sceneEnter}>
-              <ErrorBoundary scope="ระบบเควส">
+              <ErrorBoundary scope={tr('ระบบเควส')}>
                 <QuestSection
                   questLogs={questLogs}
                   userData={userData}

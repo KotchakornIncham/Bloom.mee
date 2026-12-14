@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery'
 import { EASE_OUT_SOFT_CSS } from '../../config/motion'
 import '../leaderboard/leaderboardRow.css'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   OverCalorieNotice — [ใหม่ตามที่ระบุ] กรอบข้อความเตือนบนหน้า Home เมื่อทานเกินแคลอรี่ที่กำหนด
@@ -23,7 +24,7 @@ type Phase = 'enter' | 'shown' | 'leave'
 export default function OverCalorieNotice({ streakDays }: OverCalorieNoticeProps) {
   const reducedMotion = usePrefersReducedMotion()
   const messages = [
-    `คุณทานเกินแคลอรี่ที่กำหนดติดต่อกัน ${streakDays} วันแล้ว`,
+    tr('คุณทานเกินแคลอรี่ที่กำหนดติดต่อกัน {v0} วันแล้ว', { v0: streakDays }),
     'ก้อนหินจึงเริ่มทับถมบนผืนดินของต้นไม้',
     'โปรดทานให้ตรงกับจำนวนแคลอรี่ที่กำหนด',
     'เพื่อเคลียร์ก้อนหินออกจากผืนดิน',
@@ -49,7 +50,7 @@ export default function OverCalorieNotice({ streakDays }: OverCalorieNoticeProps
 
   return (
     <div className="over-calorie-notice lb-card" role="status" aria-live="polite">
-      <div className="lb-banner over-calorie-notice__banner">ผืนดินมีก้อนหิน</div>
+      <div className="lb-banner over-calorie-notice__banner">{tr('ผืนดินมีก้อนหิน')}</div>
       <p className="over-calorie-notice__text">
         <span
           style={{

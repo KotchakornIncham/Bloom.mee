@@ -6,6 +6,7 @@ import { useUI } from '../../context/UIContext'
 import { playSfx } from '../../utils/audioPlayer'
 import RewardBurst from '../common/RewardBurst'
 import { requestHomeWatering } from '../../utils/waterPrompt'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   LearningGiftPopup — [แก้ตามที่ระบุ] ของขวัญสุ่มเมื่อทำเควสการเรียนรู้ครบทั้ง 5 ด่าน
@@ -34,7 +35,7 @@ export default function LearningGiftPopup() {
         if (water) requestHomeWatering() // [แก้ตามที่ระบุ] ได้หยดน้ำ → กลับหน้า Home แล้วรดน้ำต้นไม้
       }}
       items={[{ key: `${learningGift.key}`, ...item }]}
-      note={<>ของขวัญจากการเรียนรู้ครบทั้ง 5 ด่าน 🎁<br />เส้นทางเริ่มรอบใหม่แล้ว กลับไปเล่นด่านแรกได้เลย</>}
+      note={<>{tr('ของขวัญจากการเรียนรู้ครบทั้ง 5 ด่าน 🎁')}<br />{tr('เส้นทางเริ่มรอบใหม่แล้ว กลับไปเล่นด่านแรกได้เลย')}</>}
     />
   )
 }

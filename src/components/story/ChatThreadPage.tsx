@@ -8,6 +8,7 @@ import PostPreviewMini from './PostPreviewMini'
 import { ShareIcon } from './storyIcons'
 import { WaterStreakBadge } from '../friends/FriendWater'
 import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   ChatThreadPage — [ใหม่ตามที่ระบุ] ห้องแชทกับเพื่อน 1 คน (แสดงแทนที่หน้าฟีด)
@@ -43,7 +44,7 @@ export default function ChatThreadPage({ friendId, friendName, onBack, onOpenPos
   return (
     <div className="story-chat">
       <div className="story-chat__head">
-        <button className="story-subpage__back" onClick={onBack} title="กลับไปหน้าแชท" aria-label="กลับ"><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
+        <button className="story-subpage__back" onClick={onBack} title={tr('กลับไปหน้าแชท')} aria-label={tr('กลับ')}><img src={BADGE_ICONS.back} className="icon-img" alt="" /></button>
         <button className="story-chat__who" onClick={() => requestViewProfile(friendId, friendName)}>
           <div className="story-avatar story-avatar--sm">{friendName.trim().charAt(0).toUpperCase()}</div>
           <span className="story-chat__name">{friendName}</span>
@@ -53,7 +54,7 @@ export default function ChatThreadPage({ friendId, friendName, onBack, onOpenPos
       </div>
 
       <div className="story-chat__messages">
-        {messages.length === 0 && <div className="story-empty-state">เริ่มพูดคุยกับ {friendName} ได้เลย 🌱</div>}
+        {messages.length === 0 && <div className="story-empty-state">{tr('เริ่มพูดคุยกับ')} {friendName} {tr('ได้เลย 🌱')}</div>}
         {messages.map((m) => {
           const mine = m.from === 'me'
           const post = m.postId ? posts.find((p) => p.id === m.postId) : null
@@ -62,7 +63,7 @@ export default function ChatThreadPage({ friendId, friendName, onBack, onOpenPos
               {m.postId ? (
                 post
                   ? <PostPreviewMini post={post} onClick={() => onOpenPost(post.id)} />
-                  : <div className="story-chat__bubble story-chat__bubble--muted">โพสต์นี้ถูกลบไปแล้ว</div>
+                  : <div className="story-chat__bubble story-chat__bubble--muted">{tr('โพสต์นี้ถูกลบไปแล้ว')}</div>
               ) : (
                 <div className="story-chat__bubble">{m.text}</div>
               )}
@@ -78,10 +79,10 @@ export default function ChatThreadPage({ friendId, friendName, onBack, onOpenPos
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') handleSend() }}
-          placeholder={canChat ? `ส่งข้อความถึง ${friendName}...` : 'แชทได้เฉพาะเพื่อน (ติดตามกันทั้งสองฝ่าย)'}
+          placeholder={canChat ? tr('ส่งข้อความถึง {v0}...', { v0: friendName }) : tr('แชทได้เฉพาะเพื่อน (ติดตามกันทั้งสองฝ่าย)')}
           disabled={!canChat}
         />
-        <button onClick={handleSend} disabled={!text.trim() || !canChat} aria-label="ส่ง" title="ส่ง"><ShareIcon /></button>
+        <button onClick={handleSend} disabled={!text.trim() || !canChat} aria-label={tr('ส่ง')} title={tr('ส่ง')}><ShareIcon /></button>
       </div>
     </div>
   )

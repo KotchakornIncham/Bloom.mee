@@ -793,7 +793,7 @@ function DecorationLayer({ placedItems, decorationPositions, onDecorationMove, o
               key={item.itemId}
               className={`tree-of-life__decoration-item ${isDraggable ? 'tree-of-life__decoration-item--draggable' : ''} ${isDragging ? 'tree-of-life__decoration-item--dragging' : ''}${isResizing ? ' tree-of-life__decoration-item--resizing' : ''}`}
               style={{ left: pos.left, top: pos.top, width: boxSize, height: boxSize }}
-              title={isDraggable ? 'ลากเพื่อย้าย · กดค้างแล้วลากออก/เข้า เพื่อย่อ/ขยาย · แตะเพื่อเก็บ' : undefined}
+              title={isDraggable ? tr('ลากเพื่อย้าย · กดค้างแล้วลากออก/เข้า เพื่อย่อ/ขยาย · แตะเพื่อเก็บ') : undefined}
               onPointerDown={(e) => handlePointerDown(e, item)}
               onPointerMove={handlePointerMove}
               onPointerUp={(e) => handlePointerUp(e, item)}
@@ -815,7 +815,7 @@ function DecorationLayer({ placedItems, decorationPositions, onDecorationMove, o
                     className="tree-of-life__decoration-store"
                     onClick={() => { setSelectedId(null); onDecorationStore(item.itemId) }}
                   >
-                    เก็บ
+                    {tr('เก็บ')}
                   </button>
                 </span>
               )}

@@ -1,4 +1,5 @@
 import { postImages, type PostData } from '../../types'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   PostPreviewMini — [ใหม่ตามที่ระบุ] ย่อโพสต์ไว้บนสุดของป็อปอัพ "คนที่ถูกใจ/คอมเมนต์" และข้อความแชร์ในแชท
@@ -16,8 +17,8 @@ export default function PostPreviewMini({ post, onClick }: { post: PostData; onC
         </span>
       )}
       <span className="story-post-mini__body">
-        <span className="story-post-mini__author">{post.isAnonymous ? 'ไม่ระบุตัวตน' : post.authorName}</span>
-        <span className="story-post-mini__text">{post.content || (first ? '📷 รูปภาพ' : '')}</span>
+        <span className="story-post-mini__author">{post.isAnonymous ? tr('ไม่ระบุตัวตน') : post.authorName}</span>
+        <span className="story-post-mini__text">{post.content || (first ? tr('📷 รูปภาพ') : '')}</span>
       </span>
     </>
   )

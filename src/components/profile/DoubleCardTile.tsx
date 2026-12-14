@@ -6,6 +6,7 @@ import { ApiError } from '../../services/http'
 import { queryKeys } from '../../services/queryKeys'
 import { formatRemainingTh, useCountdown } from '../../hooks/useCountdown'
 import './ProfileTokens.css'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   DoubleCardTile — [ใหม่ตามที่ระบุ] "การ์ดคูณสอง" ในคลังไอเทม (ได้จากหีบสมบัติเควสก้าว)
@@ -42,26 +43,26 @@ export default function DoubleCardTile({ count, activeUntil }: { count: number; 
     <div className={`double-tile${active ? ' double-tile--active' : ''}`}>
       {count > 0 && <span className="double-tile__count">{count}</span>}
       <img src={DOUBLE_CARD_ICON} alt="" className="double-tile__img" />
-      <span className="double-tile__name">การ์ดคูณสอง</span>
+      <span className="double-tile__name">{tr('การ์ดคูณสอง')}</span>
       {active ? (
-        <small className="double-tile__hint double-tile__hint--on">กำลังทำงาน · เหลือ {formatRemainingTh(remainingMs)}</small>
+        <small className="double-tile__hint double-tile__hint--on">{tr('กำลังทำงาน · เหลือ')} {formatRemainingTh(remainingMs)}</small>
       ) : (
-        <small className="double-tile__hint">รางวัลเควส ×2 นาน {DOUBLE_CARD_HOURS} ชม.</small>
+        <small className="double-tile__hint">{tr('รางวัลเควส ×2 นาน')} {DOUBLE_CARD_HOURS} {tr('ชม.')}</small>
       )}
       {!active && count > 0 && (confirming ? (
         <div className="double-tile__confirm">
-          <small>เริ่มนับ {DOUBLE_CARD_HOURS} ชม. ทันที?</small>
+          <small>{tr('เริ่มนับ')} {DOUBLE_CARD_HOURS} {tr('ชม. ทันที?')}</small>
           <div className="double-tile__confirm-row">
             <button type="button" className="double-tile__use" onClick={() => void use()} disabled={busy}>
-              {busy ? '…' : 'ยืนยัน'}
+              {busy ? '…' : tr('ยืนยัน')}
             </button>
             <button type="button" className="double-tile__use double-tile__use--ghost" onClick={() => setConfirming(false)} disabled={busy}>
-              ไม่ใช่ตอนนี้
+              {tr('ไม่ใช่ตอนนี้')}
             </button>
           </div>
         </div>
       ) : (
-        <button type="button" className="double-tile__use" onClick={() => setConfirming(true)}>ใช้</button>
+        <button type="button" className="double-tile__use" onClick={() => setConfirming(true)}>{tr('ใช้')}</button>
       ))}
       {error && <small className="double-tile__error" role="alert">{error}</small>}
     </div>

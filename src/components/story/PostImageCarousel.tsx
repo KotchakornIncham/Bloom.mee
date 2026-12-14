@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   PostImageCarousel — [ใหม่ตามที่ระบุ] รูปหลายรูปในโพสต์ เลื่อนซ้าย-ขวาดูได้แบบ IG
@@ -47,7 +48,7 @@ export default function PostImageCarousel({ images, onDoubleTap }: { images: str
     <div className="story-carousel" aria-roledescription="carousel" onDoubleClick={onDoubleTap}>
       <div className="story-carousel__track" ref={trackRef} onScroll={handleScroll}>
         {images.map((src, i) => (
-          <div key={i} className="story-carousel__slide" aria-label={`รูปที่ ${i + 1} จาก ${images.length}`}>
+          <div key={i} className="story-carousel__slide" aria-label={tr('รูปที่ {v0} จาก {v1}', { v0: i + 1, v1: images.length })}>
             <Slide src={src} eager={i === 0} />
           </div>
         ))}
@@ -55,10 +56,10 @@ export default function PostImageCarousel({ images, onDoubleTap }: { images: str
 
       <span className="story-carousel__counter">{index + 1}/{images.length}</span>
       {index > 0 && (
-        <button type="button" className="story-carousel__nav story-carousel__nav--prev" onClick={() => goTo(index - 1)} aria-label="รูปก่อนหน้า">‹</button>
+        <button type="button" className="story-carousel__nav story-carousel__nav--prev" onClick={() => goTo(index - 1)} aria-label={tr('รูปก่อนหน้า')}>‹</button>
       )}
       {index < images.length - 1 && (
-        <button type="button" className="story-carousel__nav story-carousel__nav--next" onClick={() => goTo(index + 1)} aria-label="รูปถัดไป">›</button>
+        <button type="button" className="story-carousel__nav story-carousel__nav--next" onClick={() => goTo(index + 1)} aria-label={tr('รูปถัดไป')}>›</button>
       )}
       <div className="story-carousel__dots story-carousel__dots--below" aria-hidden="true">
         {images.map((_, i) => <span key={i} className={i === index ? 'is-active' : ''} />)}

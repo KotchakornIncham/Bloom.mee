@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
 import './RewardBurst.css'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   RewardBurst — หน้าจอ "ได้รับรางวัล" แบบไม่มีกรอบ/การ์ด (ใช้ร่วมกันทุกจุดที่ได้รางวัล)
@@ -32,8 +33,8 @@ export default function RewardBurst({ items, onClose, zIndex = 3000, note }: {
 }) {
   useEscapeKey(onClose)
   return createPortal(
-    <div className="reward-burst" role="dialog" aria-modal="true" aria-label="ได้รับรางวัล" style={{ zIndex }}>
-      <button type="button" className="reward-burst__x" onClick={onClose} aria-label="ปิด">
+    <div className="reward-burst" role="dialog" aria-modal="true" aria-label={tr('ได้รับรางวัล')} style={{ zIndex }}>
+      <button type="button" className="reward-burst__x" onClick={onClose} aria-label={tr('ปิด')}>
         <img src={BADGE_ICONS.close} alt="" />
       </button>
       <div className="reward-burst__stage">
@@ -51,7 +52,7 @@ export default function RewardBurst({ items, onClose, zIndex = 3000, note }: {
         </div>
         {note && <p className="reward-burst__note">{note}</p>}
       </div>
-      <button type="button" className="reward-burst__ok" onClick={onClose}>ตกลง</button>
+      <button type="button" className="reward-burst__ok" onClick={onClose}>{tr('ตกลง')}</button>
     </div>,
     document.body,
   )

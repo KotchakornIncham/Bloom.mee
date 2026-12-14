@@ -12,6 +12,7 @@ import RouteEffects from './components/common/RouteEffects'
 import ServerWakeBanner from './components/common/ServerWakeBanner'
 import DemoModeBanner from './components/common/DemoModeBanner'
 import { ApiError, isRetryable } from './services/http'
+import { tr } from './i18n/phrases'
 
 /*============================================================================*\
   App — [แก้รอบนี้]
@@ -89,7 +90,7 @@ export default function App() {
         <AppProvider>
           <AudioProvider>
             <LazyMotion features={domAnimation}>
-              <ErrorBoundary scope="แอปพลิเคชัน">
+              <ErrorBoundary scope={tr('แอปพลิเคชัน')}>
                 <ServerWakeBanner />
                 <DemoModeBanner />
                 <RouteEffects />
@@ -104,7 +105,7 @@ export default function App() {
                     <Route
                       path="/dashboard"
                       element={
-                        <ErrorBoundary scope="หน้าหลัก">
+                        <ErrorBoundary scope={tr('หน้าหลัก')}>
                           <RequireSession>
                             <Dashboard />
                           </RequireSession>

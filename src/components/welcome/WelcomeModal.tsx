@@ -11,6 +11,7 @@ import WelcomeMessageCycler from './WelcomeMessageCycler'
 import AppFeaturesFooter from './AppFeaturesFooter'
 import GameLoadingScreen from '../common/GameLoadingScreen'
 import { useMediaLoadProgress } from '../../hooks/useMediaLoadProgress'
+import { tr } from '../../i18n/phrases'
 
 const SHADOW_HOVER = 'color-mix(in srgb, var(--g700) 45%, transparent)'
 
@@ -81,7 +82,7 @@ export default function WelcomeModal() {
     >
       <SceneBackground />
       {/* [ใหม่ตามที่ระบุ] หน้าโหลดเปอร์เซ็นต์จริง (วิดีโอฉากหลัง + โลโก้ + ไอคอน) — โผล่เฉพาะเมื่อโหลดนาน */}
-      <GameLoadingScreen loading={!media.ready} progress={media.progress} hint="กำลังเตรียมโลกของคุณ…" />
+      <GameLoadingScreen loading={!media.ready} progress={media.progress} hint={tr('กำลังเตรียมโลกของคุณ…')} />
 
       {/* มุมขวาบน: ปุ่มเลือกภาษา + ปุ่มลำโพง */}
       <LanguageSwitcher />

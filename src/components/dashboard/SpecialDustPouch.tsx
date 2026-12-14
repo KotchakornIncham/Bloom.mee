@@ -7,6 +7,7 @@ import { queryKeys } from '../../services/queryKeys'
 import { playSfx } from '../../utils/audioPlayer'
 import { useUI } from '../../context/UIContext'
 import './SpecialDustPouch.css'
+import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
   SpecialDustPouch — [แก้ตามที่ระบุ] ใช้ผงพิเศษที่หน้า Home
@@ -59,20 +60,20 @@ export default function SpecialDustPouch({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className={`dust-pouch dust-pouch--${stage}`} role="dialog" aria-label="ผงพิเศษ">
+    <div className={`dust-pouch dust-pouch--${stage}`} role="dialog" aria-label={tr('ผงพิเศษ')}>
       {stage === 'idle' && (
-        <button type="button" className="dust-pouch__close" onClick={onClose} aria-label="ไว้ทีหลัง">✕</button>
+        <button type="button" className="dust-pouch__close" onClick={onClose} aria-label={tr('ไว้ทีหลัง')}>✕</button>
       )}
       <button
         type="button"
         className="dust-pouch__bag"
         onClick={() => { void pour() }}
         disabled={stage !== 'idle'}
-        aria-label="แตะเพื่อโปรยผงพิเศษใส่ต้นไม้"
+        aria-label={tr('แตะเพื่อโปรยผงพิเศษใส่ต้นไม้')}
       >
         <img src={SPECIAL_DUST_ICON} alt="" />
       </button>
-      {stage === 'idle' && <p className="dust-pouch__hint">{error ?? 'แตะถุงเพื่อโปรยผงวิบวับใส่ต้นไม้ ✨'}</p>}
+      {stage === 'idle' && <p className="dust-pouch__hint">{error ?? tr('แตะถุงเพื่อโปรยผงวิบวับใส่ต้นไม้ ✨')}</p>}
 
       {stage !== 'idle' && (
         <div className="dust-pouch__stream" aria-hidden="true">
@@ -91,7 +92,7 @@ export default function SpecialDustPouch({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       )}
-      {stage === 'done' && exp !== null && <div className="dust-pouch__exp">ต้นไม้ได้ EXP +{exp} ✨</div>}
+      {stage === 'done' && exp !== null && <div className="dust-pouch__exp">{tr('ต้นไม้ได้ EXP +')}{exp} ✨</div>}
     </div>
   )
 }
