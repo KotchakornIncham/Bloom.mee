@@ -111,8 +111,8 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
         <div className="screening__card">
           <div className="screening__progress"><div style={{ width: `${progress}%` }} /></div>
           <div className="screening__step">{tr('ข้อ')} {index + 1} {tr('จาก')} {SCREENING_QUESTIONS.length}</div>
-          <h2 className="screening__question">{current.text}</h2>
-          <p className="screening__hint">{current.hint}</p>
+          <h2 className="screening__question">{tr(current.text)}</h2>
+          <p className="screening__hint">{tr(current.hint)}</p>
 
           <div className="screening__choices">
             {SCORE_CHOICES.map((c) => (
@@ -122,7 +122,7 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
                 onClick={() => answer(c.score)}
               >
                 <span className="screening__choice-dot" />
-                {c.label}
+                {tr(c.label)}
               </button>
             ))}
           </div>
@@ -143,9 +143,9 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
           <div className="screening__risk-badge">{plan.headline}</div>
 
           {/* [แก้ตามที่ระบุ] มาตรวัดความเสี่ยงภาวะซึมเศร้า — คะแนนอยู่ช่วงไหน (ต่ำ 0-4 / ปานกลาง 5-9 / สูง 10-15) */}
-          <div className="screening__meter" aria-label={`ความเสี่ยงภาวะซึมเศร้า ${RISK_LABEL[risk]} คะแนน ${total} จาก 15`}>
+          <div className="screening__meter" aria-label={tr('ความเสี่ยงภาวะซึมเศร้า {v0} คะแนน {v1} จาก 15', { v0: tr(RISK_LABEL[risk]), v1: total })}>
             <div className="screening__meter-title">
-              {tr('ความเสี่ยงภาวะซึมเศร้า:')} <strong>{RISK_LABEL[risk]}</strong>
+              {tr('ความเสี่ยงภาวะซึมเศร้า:')} <strong>{tr(RISK_LABEL[risk])}</strong>
             </div>
             <div className="screening__meter-bar">
               <span className="screening__meter-zone screening__meter-zone--low" />
@@ -168,8 +168,8 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
                 const score = answers.find((a) => a.question === q.no)?.score ?? 0
                 return (
                   <li key={q.no} className={`screening__summary-row screening__summary-row--s${score}`}>
-                    <span className="screening__summary-topic">{q.no}. {SUMMARY_TOPICS[q.no]}</span>
-                    <span className="screening__summary-answer">{SCORE_CHOICES.find((c) => c.score === score)?.label}</span>
+                    <span className="screening__summary-topic">{q.no}. {tr(SUMMARY_TOPICS[q.no])}</span>
+                    <span className="screening__summary-answer">{tr(SCORE_CHOICES.find((c) => c.score === score)?.label)}</span>
                   </li>
                 )
               })}

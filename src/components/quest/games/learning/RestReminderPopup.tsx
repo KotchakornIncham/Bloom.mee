@@ -28,7 +28,7 @@ export default function RestReminderPopup({ kind, restMinutes, onClose }: RestRe
           {kind === 'rest' && <span className="rest-owl__zzz">Zzz</span>}
         </div>
         <h2 id="rest-reminder-title" className="shop-dialog__title">
-          {kind === 'rest' ? `ได้เวลาพัก ${restMinutes} นาทีแล้ว` : tr('พักครบแล้ว!')}
+          {kind === 'rest' ? tr('ได้เวลาพัก {v0} นาทีแล้ว', { v0: restMinutes }) : tr('พักครบแล้ว!')}
         </h2>
         <p className="shop-dialog__body">
           {kind === 'rest'

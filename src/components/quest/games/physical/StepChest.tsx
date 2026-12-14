@@ -47,11 +47,11 @@ export function StepChestMarker({ mapDef, onOpen, disabled, ready = true }: { ma
 }
 
 const SCROLL_VIEW: Record<Exclude<StepChestReward['kind'], 'EXCHANGE_CARD'>, { icon: string; title: (n: number) => string; text: string }> = {
-  BONUS_COINS: { icon: BADGE_ICONS.coins, title: (n) => `เหรียญโบนัส +${n}`, text: 'เข้ากระเป๋าเรียบร้อยแล้ว' },
-  WATER_DROPS: { icon: BADGE_ICONS.water, title: (n) => `หยดน้ำ +${n}`, text: 'เอาไปรดน้ำต้นไม้ที่หน้าแรกได้เลย' },
-  BONUS_EXP: { icon: BADGE_ICONS.exp, title: (n) => `EXP โบนัส +${n}`, text: 'ต้นไม้ของคุณเติบโตขึ้นอีกนิดแล้ว' },
-  SPECIAL_DUST: { icon: SPECIAL_DUST_ICON, title: (n) => `ผงพิเศษ +${n}`, text: 'เก็บไว้ในคลังไอเทมแล้ว กด "ใช้" เพื่อโปรยผงวิบวับใส่ต้นไม้ที่หน้าแรก' },
-  DOUBLE_CARD: { icon: DOUBLE_CARD_ICON, title: (n) => `การ์ดคูณสอง +${n}`, text: `เก็บไว้ในคลังไอเทมแล้ว กด "ใช้" เมื่อพร้อม รางวัลเควสทุกเควส ×2 นาน ${DOUBLE_CARD_HOURS} ชั่วโมง` },
+  BONUS_COINS: { icon: BADGE_ICONS.coins, title: (n) => tr('เหรียญโบนัส +{v0}', { v0: n }), text: 'เข้ากระเป๋าเรียบร้อยแล้ว' },
+  WATER_DROPS: { icon: BADGE_ICONS.water, title: (n) => tr('หยดน้ำ +{v0}', { v0: n }), text: 'เอาไปรดน้ำต้นไม้ที่หน้าแรกได้เลย' },
+  BONUS_EXP: { icon: BADGE_ICONS.exp, title: (n) => tr('EXP โบนัส +{v0}', { v0: n }), text: 'ต้นไม้ของคุณเติบโตขึ้นอีกนิดแล้ว' },
+  SPECIAL_DUST: { icon: SPECIAL_DUST_ICON, title: (n) => tr('ผงพิเศษ +{v0}', { v0: n }), text: 'เก็บไว้ในคลังไอเทมแล้ว กด "ใช้" เพื่อโปรยผงวิบวับใส่ต้นไม้ที่หน้าแรก' },
+  DOUBLE_CARD: { icon: DOUBLE_CARD_ICON, title: (n) => tr('การ์ดคูณสอง +{v0}', { v0: n }), text: 'เก็บไว้ในคลังไอเทมแล้ว กด "ใช้" เมื่อพร้อม รางวัลเควสทุกเควส ×2 นาน {hours} ชั่วโมง' },
 }
 
 interface StepChestPopupProps {
@@ -96,7 +96,7 @@ export function StepChestPopup({ reward, error, onClose: closePopup, onRetry }: 
     body = (
       <div className="step-chest-card-stage">
         <div className="step-chest-burst" aria-hidden="true" />
-        <div className="step-chest-card" aria-label={code ? `การ์ดแลกซื้อ${exchangeItemName(code)}` : tr('การ์ดแลกซื้อไอเทม')}>
+        <div className="step-chest-card" aria-label={code ? tr('การ์ดแลกซื้อ{v0}', { v0: exchangeItemName(code) }) : tr('การ์ดแลกซื้อไอเทม')}>
           {img
             ? <img src={img} alt="" className="step-chest-card__img" />
             : <span className="step-chest-card__emoji" aria-hidden="true">{DECORATION_ITEM_META[code]?.emoji ?? '🎴'}</span>}
@@ -123,7 +123,7 @@ export function StepChestPopup({ reward, error, onClose: closePopup, onRetry }: 
           <div className="chest-scroll__inner">
             <div className="chest-scroll__visual"><img src={view.icon} alt="" /></div>
             <h2 className="chest-scroll__title">{view.title(reward.amount)}</h2>
-            <p className="chest-scroll__text">{view.text}</p>
+            <p className="chest-scroll__text">{tr(view.text, { hours: DOUBLE_CARD_HOURS })}</p>
             <button type="button" className="chest-scroll__btn" onClick={onClose}>{tr('รับรางวัล')}</button>
           </div>
         </div>

@@ -264,7 +264,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
     if (countable <= 0) return
     addSteps(journey.id, countable)
       .then((updated) => setJourney(updated))
-      .catch(() => setSyncError('บันทึกก้าวเข้าทริปไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดซิงค์อีกครั้ง'))
+      .catch(() => setSyncError(tr('บันทึกก้าวเข้าทริปไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดซิงค์อีกครั้ง')))
   }
 
   /** Google Fit / Health Connect / HealthKit / ช่องกรอกมือ ให้ "ก้าวรวมทั้งวัน" — นับเฉพาะส่วนที่เกินจาก
@@ -394,7 +394,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
     if (!map || isMapUnlocked(map, level)) return
     // ทำหลัง effect (ไม่ setState ซ้อนใน effect)
     const t = window.setTimeout(() => {
-      setLockedNotice(`แผนที่ "${map.name}" ปลดล็อกที่ Lv.${map.unlockLevel} — เลือกแผนที่ใหม่สำหรับวันนี้`)
+      setLockedNotice(tr('แผนที่ "{v0}" ปลดล็อกที่ Lv.{v1} — เลือกแผนที่ใหม่สำหรับวันนี้', { v0: map.name, v1: map.unlockLevel }))
       handleAbandon()
     }, 0)
     return () => window.clearTimeout(t)
@@ -448,12 +448,12 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
   const rewardMultiplier = progression.doubleRewardActive ? 2 : 1
 
   const syncStatusText = isSyncing
-    ? 'กำลังซิงค์…'
+    ? tr('กำลังซิงค์…')
     : isCountingMotion
-      ? 'กำลังนับก้าว เดินได้เลย แผนที่จะขยับเอง'
+      ? tr('กำลังนับก้าว เดินได้เลย แผนที่จะขยับเอง')
       : lastSync
-        ? `ซิงค์ล่าสุด ${formatDate(lastSync.at, currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })} · +${lastSync.added.toLocaleString()} ก้าว`
-        : 'ยังไม่ได้ซิงค์ก้าวรอบนี้'
+        ? tr('ซิงค์ล่าสุด {v0} · +{v1} ก้าว', { v0: formatDate(lastSync.at, currentDateLanguage(), { hour: '2-digit', minute: '2-digit' }), v1: lastSync.added.toLocaleString() })
+        : tr('ยังไม่ได้ซิงค์ก้าวรอบนี้')
 
   if (loading) return <div className="step-journey-game"><GameLoadingScreen loading progress={loadPct} hint={tr('กำลังเตรียมเส้นทางของคุณ…')} /></div>
 
@@ -599,7 +599,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
                 aria-busy={isSyncing}
               >
                 <span className="sjg-sync-main__icon" aria-hidden="true">{isSyncing ? '⏳' : isCountingMotion ? '⏹️' : '🔄'}</span>
-                <span>{isCountingMotion ? tr('หยุดนับก้าว') : SYNC_LABEL[dataSource]}</span>
+                <span>{isCountingMotion ? tr('หยุดนับก้าว') : tr(SYNC_LABEL[dataSource])}</span>
               </button>
             )}
             <p className="sjg-sync-status" role="status">{syncStatusText}</p>
@@ -612,7 +612,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
                 onChange={(e) => setStepsInput(e.target.value.replace(/[^0-9]/g, ''))}
                 onBlur={commitManualSteps}
                 onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-                placeholder={`ก้าววันนี้ เช่น ${dailyStepTarget}`}
+                placeholder={tr('ก้าววันนี้ เช่น {v0}', { v0: dailyStepTarget })}
                 aria-label={tr('จำนวนก้าวรวมของวันนี้')}
                 enterKeyHint="done"
                 className="qg-input step-journey-game__step-input"

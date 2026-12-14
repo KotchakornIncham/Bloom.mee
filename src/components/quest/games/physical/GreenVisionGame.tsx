@@ -48,7 +48,7 @@ export default function GreenVisionGame({ finish, strictMode, skip }: QuestGameP
       navigator.vibrate?.([200, 120, 200])
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification('พักสายตาครบ 20 วินาทีแล้ว 🍃', { body: 'กลับมาที่หน้าจอได้เลย ดวงตาได้พักแล้ว' })
+          new Notification(tr('พักสายตาครบ 20 วินาทีแล้ว 🍃'), { body: tr('กลับมาที่หน้าจอได้เลย ดวงตาได้พักแล้ว') })
         }
       } catch { /* บางเบราว์เซอร์ (เช่น Android) สร้าง Notification ตรงๆ ไม่ได้ — มีเสียง/สั่นแทนแล้ว */ }
       exitBlackout()

@@ -40,7 +40,7 @@ function formatDate(iso: string): string {
 }
 function formatTime(iso: string): string {
   const d = new Date(iso)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} น.`
+  return tr('{v0}:{v1} น.', { v0: String(d.getHours()).padStart(2, '0'), v1: String(d.getMinutes()).padStart(2, '0') })
 }
 
 /**

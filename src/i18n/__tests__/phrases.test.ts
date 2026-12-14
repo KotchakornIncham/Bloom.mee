@@ -9,6 +9,10 @@ import { TOURS } from '../../config/tourSteps'
 import { MBTI_TREE_THEME } from '../../types'
 import { SPECIES } from '../../components/tree/procedural/species'
 import { QUEST_REMINDERS } from '../../hooks/useNotifications'
+import { SCREENING_QUESTIONS, SCORE_CHOICES } from '../../config/screening'
+
+// ซอร์สหน้าเล่นเควสทั้งหมด (ข้อความดิบ) — ใช้ตรวจว่าทุก tr('…') ที่เป็นข้อความตายตัวมีคำแปล
+const QUEST_SOURCES = import.meta.glob('../../components/quest/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
 const THAI = /[฀-๿]/
 
@@ -44,6 +48,23 @@ describe('PHRASES_EN coverage', () => {
       ...Object.values(SPECIES).map((s) => s.meaning),
     ]
     expect(texts.filter((t) => !(t in PHRASES_EN))).toEqual([])
+  })
+
+  it('translates every literal tr() phrase in quest play screens', () => {
+    const missing: string[] = []
+    for (const [file, src] of Object.entries(QUEST_SOURCES)) {
+      if (file.includes('__tests__')) continue
+      for (const m of src.matchAll(/\btr\('((?:[^'\\]|\\.)*)'/g)) {
+        const text = m[1].replace(/\\n/g, '\n').replace(/\\'/g, "'").replace(/\\\\/g, '\\')
+        if (/[\u0E00-\u0E7F]/.test(text) && !(text in PHRASES_EN)) missing.push(`${file}: ${text}`)
+      }
+    }
+    expect(missing).toEqual([])
+  })
+
+  it('translates the screening questions, hints and answer choices', () => {
+    const texts = [...SCREENING_QUESTIONS.flatMap((q) => [q.text, q.hint]), ...SCORE_CHOICES.map((c) => c.label)]
+    expect(texts.filter((t) => /[\u0E00-\u0E7F]/.test(t) && !(t in PHRASES_EN))).toEqual([])
   })
 
   it('translates every quest reminder', () => {

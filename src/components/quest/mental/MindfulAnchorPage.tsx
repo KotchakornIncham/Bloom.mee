@@ -251,7 +251,7 @@ export default function MindfulAnchorPage({ onComplete, onClose }: MindfulAnchor
 
           <div className="mindful-anchor__phase">
             <div className="mindful-anchor__phase-name">{PHASE_LABEL[phase]}</div>
-            <div className="mindful-anchor__phase-caption">{phaseTheme.caption}</div>
+            <div className="mindful-anchor__phase-caption">{tr(phaseTheme.caption)}</div>
           </div>
 
           <div className="mindful-anchor__meta">

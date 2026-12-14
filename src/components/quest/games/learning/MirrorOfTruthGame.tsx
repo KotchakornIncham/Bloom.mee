@@ -76,7 +76,7 @@ export default function MirrorOfTruthGame({ finish }: QuestGameProps) {
                   onClick={() => setAnswers((prev) => ({ ...prev, [q.code]: r.value }))}
                   aria-pressed={answers[q.code] === r.value}
                 >
-                  {r.emoji} {r.label}
+                  {r.emoji} {tr(r.label)}
                 </button>
               ))}
             </div>

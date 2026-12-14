@@ -64,7 +64,7 @@ export default function ActiveFocusGame({ finish }: QuestGameProps) {
               aria-pressed={challenge === i + 1}
             >
               {challenge === i + 1 && <span aria-hidden="true">✓ </span>}
-              {label}
+              {tr(label)}
             </button>
           ))}
         </div>

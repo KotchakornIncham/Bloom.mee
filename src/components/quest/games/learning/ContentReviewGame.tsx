@@ -122,19 +122,19 @@ export default function ContentReviewGame({ finish }: QuestGameProps) {
           <div key={i} className="qg-row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <span className="qg-tag">{tr('ครั้งที่')} {i + 1}</span>
             <input
-              className="qg-input" type="date" aria-label={`วันทบทวนครั้งที่ ${i + 1}`}
+              className="qg-input" type="date" aria-label={tr('วันทบทวนครั้งที่ {v0}', { v0: i + 1 })}
               min={minDate} max={maxDate} value={slot.date}
               onChange={(e) => updateSlot(i, { date: e.target.value })}
               style={{ flex: '1 1 140px', minWidth: 0 }}
             />
             <input
-              className="qg-input" type="time" aria-label={`เวลาทบทวนครั้งที่ ${i + 1}`}
+              className="qg-input" type="time" aria-label={tr('เวลาทบทวนครั้งที่ {v0}', { v0: i + 1 })}
               value={slot.time}
               onChange={(e) => updateSlot(i, { time: e.target.value })}
               style={{ flex: '0 1 110px', minWidth: 0 }}
             />
             {slots.length > 1 && (
-              <button type="button" className="qg-btn qg-btn--ghost" onClick={() => removeSlot(i)} aria-label={`ลบนัดครั้งที่ ${i + 1}`} style={{ padding: '6px 12px' }}>{tr('ลบ')}</button>
+              <button type="button" className="qg-btn qg-btn--ghost" onClick={() => removeSlot(i)} aria-label={tr('ลบนัดครั้งที่ {v0}', { v0: i + 1 })} style={{ padding: '6px 12px' }}>{tr('ลบ')}</button>
             )}
           </div>
         ))}

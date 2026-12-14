@@ -46,7 +46,7 @@ export default function CompletedJourneyMap({ day, onClose }: { day: StepDayReco
           <span aria-hidden="true">{day.goalMet ? '✅' : '🦶'}</span>
           <span>
             {/* ก้าวจริงที่เดินได้ (ไม่ใช่ตัวเลขเป้า) */}
-            <b>{day.steps.toLocaleString()} {tr('ก้าว')}</b> · {day.goalMet ? tr('สำเร็จ') : `เป้า ${day.goal.toLocaleString()} ก้าว`}
+            <b>{day.steps.toLocaleString()} {tr('ก้าว')}</b> · {day.goalMet ? tr('สำเร็จ') : tr('เป้า {v0} ก้าว', { v0: day.goal.toLocaleString() })}
           </span>
         </div>
         <div ref={frameRef} className="completed-journey__frame">

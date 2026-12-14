@@ -110,7 +110,7 @@ export default function CrossPollinationGame({ finish }: QuestGameProps) {
         {customDomains.length > 0 && (
           <div className="qg-chips" style={{ marginTop: 10 }}>
             {customDomains.map((d) => (
-              <button key={d.id} type="button" className="qg-chip" onClick={() => removeSubject(d.id)} aria-label={`ลบวิชา ${d.label}`}>
+              <button key={d.id} type="button" className="qg-chip" onClick={() => removeSubject(d.id)} aria-label={tr('ลบวิชา {v0}', { v0: d.label })}>
                 {d.emoji} {d.label} ✕
               </button>
             ))}

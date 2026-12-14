@@ -53,7 +53,7 @@ export default function StatsOverlay({ todaySteps, dailyStepTarget, stretchStepT
             <span className="stats-overlay__tile-label">
               {todayDistance ? `≈ ${todayDistance}` : ''}
               {todayDistance && stretchStepTarget ? ' · ' : ''}
-              {stretchStepTarget ? `เป้าท้าทาย ${stretchStepTarget.toLocaleString()}` : ''}
+              {stretchStepTarget ? tr('เป้าท้าทาย {v0}', { v0: stretchStepTarget.toLocaleString() }) : ''}
             </span>
           )}
           {bonusLabel && <span className="stats-overlay__tile-label">🎁 {bonusLabel}</span>}

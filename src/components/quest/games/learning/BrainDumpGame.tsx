@@ -57,7 +57,7 @@ const MIN_WORDS = 25
 function formatDuration(sec: number): string {
   const m = Math.floor(sec / 60)
   const s = sec % 60
-  return m > 0 ? `${m} นาที ${s} วิ` : `${s} วินาที`
+  return m > 0 ? tr('{v0} นาที {v1} วิ', { v0: m, v1: s }) : tr('{v0} วินาที', { v0: s })
 }
 
 export default function BrainDumpGame({ finish }: QuestGameProps) {
@@ -183,7 +183,7 @@ export default function BrainDumpGame({ finish }: QuestGameProps) {
             {recording ? '⏹' : '🎙️'}
           </button>
           <span className={`qg-tag${recording ? ' qg-tag--ok' : ''}`}>
-            {recording ? `กำลังฟัง... ${formatDuration(elapsed)}` : elapsed > 0 ? `อัดไว้แล้ว ${formatDuration(elapsed)} กดไมค์เพื่อพูดต่อ` : tr('กดไมค์เพื่อเริ่มพูด')}
+            {recording ? tr('กำลังฟัง... {v0}', { v0: formatDuration(elapsed) }) : elapsed > 0 ? tr('อัดไว้แล้ว {v0} กดไมค์เพื่อพูดต่อ', { v0: formatDuration(elapsed) }) : tr('กดไมค์เพื่อเริ่มพูด')}
           </span>
 
           {!supported && (
@@ -204,7 +204,7 @@ export default function BrainDumpGame({ finish }: QuestGameProps) {
 
           {!recording && (
             <button className="qg-btn" disabled={wordCount < MIN_WORDS} onClick={() => setStep('review')}>
-              {wordCount < MIN_WORDS ? `พูดอีกหน่อย (${wordCount}/${MIN_WORDS} คำ)` : tr('บันทึกเสร็จ ดูสิ่งที่พูด')}
+              {wordCount < MIN_WORDS ? tr('พูดอีกหน่อย ({v0}/{v1} คำ)', { v0: wordCount, v1: MIN_WORDS }) : tr('บันทึกเสร็จ ดูสิ่งที่พูด')}
             </button>
           )}
         </div>

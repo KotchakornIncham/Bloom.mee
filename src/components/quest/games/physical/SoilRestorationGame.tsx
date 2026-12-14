@@ -255,7 +255,7 @@ export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) 
           {CLIPS.map((c) => (
             <button key={c.key} className={`soil-setup__clip${clip === c.key ? ' is-active' : ''}`} onClick={() => setClip(c.key)}>
               <video src={`${CLIP_BASE}${c.key}.mp4#t=1`} poster={posterOf(`${CLIP_BASE}${c.key}.mp4`)} muted playsInline preload="metadata" />
-              <span>{c.label}</span>
+              <span>{tr(c.label)}</span>
             </button>
           ))}
         </div>
@@ -266,7 +266,7 @@ export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) 
         <div className="soil-setup__chips">
           {SOUNDS.map((s) => (
             <button key={s.key} className={`soil-setup__chip${sound === s.key ? ' is-active' : ''}`} onClick={() => setSound(s.key)}>
-              {s.label}
+              {tr(s.label)}
             </button>
           ))}
         </div>

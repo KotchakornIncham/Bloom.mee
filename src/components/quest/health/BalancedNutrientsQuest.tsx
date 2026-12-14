@@ -58,9 +58,9 @@ function shrinkPhoto(dataUrl: string, maxSide = 480): Promise<string> {
 /** ชื่อที่แสดงในรายการประวัติ — เมนูแรกที่เลือก (มีหลายเมนูต่อท้าย "และอีก n รายการ") */
 function mealTitle(m: MealLog): string {
   if (m.items && m.items.length > 0) {
-    return m.items.length > 1 ? `${m.items[0].name} และอีก ${m.items.length - 1} รายการ` : m.items[0].name
+    return m.items.length > 1 ? tr('{v0} และอีก {v1} รายการ', { v0: m.items[0].name, v1: m.items.length - 1 }) : m.items[0].name
   }
-  return m.description.split(',')[0].trim() || 'มื้ออาหาร'
+  return m.description.split(',')[0].trim() || tr('มื้ออาหาร')
 }
 
 function formatQty(q: number): string {
@@ -69,7 +69,7 @@ function formatQty(q: number): string {
 
 function formatTime(iso: string): string {
   const d = new Date(iso)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} น.`
+  return tr('{v0}:{v1} น.', { v0: String(d.getHours()).padStart(2, '0'), v1: String(d.getMinutes()).padStart(2, '0') })
 }
 
 /**
@@ -106,7 +106,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
 
   const config = (findQuestByCode(QUEST_CODE)?.config ?? {}) as BalancedNutrientsConfig
   const mealsGoal = config.mealsPerDayGoal ?? DEFAULT_MEALS_GOAL
-  const flavorText = config.flavorTextOnSubmit ?? 'จิบหยาดน้ำแห่งอรุณรุ่งเพื่อเติมพลังให้ผืนดิน'
+  const flavorText = tr(config.flavorTextOnSubmit ?? 'จิบหยาดน้ำแห่งอรุณรุ่งเพื่อเติมพลังให้ผืนดิน')
 
   // [ตามที่ระบุ] reuse BMI ที่คำนวณไว้แล้วจาก userData.bmi — ไม่คำนวณ BMI ซ้ำในไฟล์นี้
   const calorieTarget = useMemo(
@@ -188,8 +188,8 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
         setVerifying(false)
         setAnalysisError(
           analysis.foodDescription
-            ? `ไม่พบอาหารในรูป (AI เห็นว่า: ${analysis.foodDescription}) ลองถ่ายรูปมื้ออาหารใหม่อีกครั้ง`
-            : 'ไม่พบอาหารในรูป ลองถ่ายรูปมื้ออาหารใหม่อีกครั้ง',
+            ? tr('ไม่พบอาหารในรูป (AI เห็นว่า: {v0}) ลองถ่ายรูปมื้ออาหารใหม่อีกครั้ง', { v0: analysis.foodDescription })
+            : tr('ไม่พบอาหารในรูป ลองถ่ายรูปมื้ออาหารใหม่อีกครั้ง'),
         )
         return
       }
@@ -205,7 +205,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
         },
       ])
       setVerifying(false)
-      setToast(`${flavorText} AI เห็นว่า: ${analysis.foodDescription} (~${analysis.estimatedCalories.toLocaleString()} kcal)`)
+      setToast(tr('{v0} AI เห็นว่า: {v1} (~{v2} kcal)', { v0: flavorText, v1: analysis.foodDescription, v2: analysis.estimatedCalories.toLocaleString() }))
       playSfx('SPARKLE_CHIME', sfxOpts)
       window.setTimeout(() => setToast(null), 3200)
     } catch (err) {
@@ -365,7 +365,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
             ) : (
               <div className="balanced-nutrients__history-list">
                 {[...meals].reverse().map((m) => (
-                  <button key={m.id} className="balanced-nutrients__history-row" onClick={() => setViewingMeal(m)} aria-label={`ดูรายละเอียดมื้อเวลา ${formatTime(m.approvedAt)}`}>
+                  <button key={m.id} className="balanced-nutrients__history-row" onClick={() => setViewingMeal(m)} aria-label={tr('ดูรายละเอียดมื้อเวลา {v0}', { v0: formatTime(m.approvedAt) })}>
                     <img src={m.photo} alt="" />
                     <span className="balanced-nutrients__history-info">
                       <span className="balanced-nutrients__history-name">

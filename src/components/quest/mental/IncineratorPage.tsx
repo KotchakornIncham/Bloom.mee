@@ -202,7 +202,7 @@ export default function IncineratorPage({ onComplete, onFail, onClose }: Inciner
         duration: 0.9 + Math.random() * 0.6,
       })))
       
-      const randomAffirmation = AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)]
+      const randomAffirmation = tr(AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)])
       setSelectedAffirmation(randomAffirmation)
       
       setStage('burning')
@@ -357,8 +357,8 @@ export default function IncineratorPage({ onComplete, onFail, onClose }: Inciner
                   <span className="incinerator-chips-label">{tr('💡 คำพูดติดในหัวของคุณบ่อยๆ:')}</span>
                   <div className="incinerator-chips-list">
                     {PRESET_THOUGHTS.map((chipText) => (
-                      <button key={chipText} className="incinerator-chip" onClick={() => handleCrumple(chipText)}>
-                        {chipText}
+                      <button key={chipText} className="incinerator-chip" onClick={() => handleCrumple(tr(chipText))}>
+                        {tr(chipText)}
                       </button>
                     ))}
                   </div>

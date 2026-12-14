@@ -13,7 +13,9 @@ import { appStorage } from '../utils/testerSession'
   ข้อความที่มีตัวแปร: ใช้ {ชื่อ} ในคีย์ไทยและคำแปล แล้วส่ง vars เช่น p('ติดตาม {name}', { name })
 \*============================================================================*/
 
-export function localizePhrase(text: string | null | undefined, language: 'th' | 'en', vars?: Record<string, string | number>): string {
+export type PhraseVars = Record<string, string | number | null | undefined>
+
+export function localizePhrase(text: string | null | undefined, language: 'th' | 'en', vars?: PhraseVars): string {
   if (!text) return ''
   const base = language === 'en' ? (PHRASES_EN[text] ?? PHRASES_EN[text.trim()] ?? text) : text
   if (!vars) return base
@@ -38,6 +40,6 @@ export function currentLanguage(): 'th' | 'en' {
 /** [launch-run-2 งาน D-2] แปลแบบไม่ใช่ hook — ใช้ในหน้าเล่นเควส (ครอบข้อความ JSX อัตโนมัติด้วยสคริปต์)
  *  และฟังก์ชันระดับโมดูล อ่านภาษาตอน render: หน้าเควสเปิดใหม่หลังเปลี่ยนภาษาจะเป็นภาษาใหม่ทันที
  *  (ที่เปิดค้างอยู่ตอนสลับภาษาจะเปลี่ยนเมื่อ render ครั้งถัดไป) */
-export function tr(text: string | null | undefined, vars?: Record<string, string | number>): string {
+export function tr(text: string | null | undefined, vars?: PhraseVars): string {
   return localizePhrase(text, currentLanguage(), vars)
 }

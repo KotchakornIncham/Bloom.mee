@@ -916,7 +916,7 @@ export default function LearningQuestMap({
               {node.quest.isRepeatable && (
                 <span
                   className="learning-quest-map__node-repeat"
-                  title={node.quest.maxPerDay ? `เล่นซ้ำได้วันนี้ ${getTodayCompletionCount(node.quest.code)}/${node.quest.maxPerDay} ครั้ง` : tr('เล่นซ้ำได้หลายครั้งต่อวัน')}
+                  title={node.quest.maxPerDay ? tr('เล่นซ้ำได้วันนี้ {v0}/{v1} ครั้ง', { v0: getTodayCompletionCount(node.quest.code), v1: node.quest.maxPerDay }) : tr('เล่นซ้ำได้หลายครั้งต่อวัน')}
                 >
                   🔁
                 </span>

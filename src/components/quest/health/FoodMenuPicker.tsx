@@ -160,9 +160,9 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
                   <li key={l.item.name} className="food-picker__plate-line">
                     <span className="food-picker__plate-name">{l.item.name}</span>
                     <span className="food-picker__stepper">
-                      <button onClick={() => changeQty(l.item.name, -QTY_STEP)} aria-label={`ลด ${l.item.name}`}>−</button>
+                      <button onClick={() => changeQty(l.item.name, -QTY_STEP)} aria-label={tr('ลด {v0}', { v0: l.item.name })}>−</button>
                       <span>{fmtQty(l.qty)} {l.item.unit}</span>
-                      <button onClick={() => changeQty(l.item.name, QTY_STEP)} aria-label={`เพิ่ม ${l.item.name}`}>+</button>
+                      <button onClick={() => changeQty(l.item.name, QTY_STEP)} aria-label={tr('เพิ่ม {v0}', { v0: l.item.name })}>+</button>
                     </span>
                     <span className="food-picker__plate-kcal">{Math.round(l.item.kcal * l.qty).toLocaleString()}</span>
                   </li>
@@ -213,7 +213,7 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
             )
           })}
           {results.length === 0 && (
-            <p className="food-picker__empty">{query ? `ไม่พบ "${query}" ในรายการ` : tr('ยังไม่มีเมนูในหมวดนี้')}</p>
+            <p className="food-picker__empty">{query ? tr('ไม่พบ "{v0}" ในรายการ', { v0: query }) : tr('ยังไม่มีเมนูในหมวดนี้')}</p>
           )}
         </div>
 

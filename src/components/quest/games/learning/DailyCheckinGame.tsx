@@ -80,14 +80,14 @@ export default function DailyCheckinGame({ finish }: QuestGameProps) {
 
       {QUESTIONS.map((q, i) => (
         <div className="qg-card" key={q.key}>
-          <span className="qg-label">{i + 1}. {q.text}</span>
+          <span className="qg-label">{i + 1}. {tr(q.text)}</span>
           <div className="qg-stars">
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
                 className={star <= (scores[q.key] ?? 0) ? 'is-on' : ''}
                 onClick={() => setScore(q.key, star)}
-                aria-label={`${q.text} ให้ ${star} ดาว`}
+                aria-label={tr('{v0} ให้ {v1} ดาว', { v0: tr(q.text), v1: star })}
               >
                 ★
               </button>

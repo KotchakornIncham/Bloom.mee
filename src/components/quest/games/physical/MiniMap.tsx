@@ -207,7 +207,7 @@ export default function MiniMap({ mapDef, progressPct, steps, goalSteps, pan, sc
   return (
     <>
       <div ref={boxRef} className="mini-map" style={{ width: size }} onPointerDown={stop} onPointerMove={stop} onPointerUp={stop}>
-        <button type="button" className="mini-map__frame" onClick={() => setExpanded(true)} aria-label={`แผนที่ ${mapDef.name} — แตะเพื่อขยาย`}>
+        <button type="button" className="mini-map__frame" onClick={() => setExpanded(true)} aria-label={tr('แผนที่ {v0} — แตะเพื่อขยาย', { v0: mapDef.name })}>
           <MiniCanvas mapDef={mapDef} progressPct={progressPct} size={size} view={view} />
         </button>
         <div className="mini-map__bar">
@@ -217,7 +217,7 @@ export default function MiniMap({ mapDef, progressPct, steps, goalSteps, pan, sc
         </div>
       </div>
       {expanded && createPortal(
-        <div className="mini-map-expanded" role="dialog" aria-modal="true" aria-label={`แผนที่ ${mapDef.name}`} onClick={() => setExpanded(false)}>
+        <div className="mini-map-expanded" role="dialog" aria-modal="true" aria-label={tr('แผนที่ {v0}', { v0: mapDef.name })} onClick={() => setExpanded(false)}>
           <button type="button" className="mini-map-expanded__map" onClick={() => setExpanded(false)} aria-label={tr('ย่อแผนที่')}>
             <MiniCanvas mapDef={mapDef} progressPct={progressPct} size={bigSize} view={null} />
           </button>

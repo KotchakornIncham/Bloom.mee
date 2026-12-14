@@ -163,10 +163,10 @@ export default function DeepRootGame({ finish, strictMode, skip }: QuestGameProp
     <div className="qg qg-center">
       <div className="qg-row" style={{ justifyContent: 'center', flexWrap: 'wrap', gap: 6 }}>
         <span className={`qg-tag${phase === 'break' ? ' qg-tag--ok' : ''}`}>
-          {phase === 'idle' && `พร้อมเริ่ม: จดจ่อ ${FOCUS_MINUTES} นาที + พัก ${BREAK_MINUTES} นาที = 1 รอบ`}
+          {phase === 'idle' && tr('พร้อมเริ่ม: จดจ่อ {v0} นาที + พัก {v1} นาที = 1 รอบ', { v0: FOCUS_MINUTES, v1: BREAK_MINUTES })}
           {phase === 'focus' && tr('🌿 กำลังหยั่งราก ห้ามวอกแวก')}
-          {phase === 'break' && `☕ ช่วงพักสมอง ${BREAK_MINUTES} นาที ห้ามเล่นมือถือ`}
-          {phase === 'done' && `✅ จบรอบที่ ${round} แล้ว!`}
+          {phase === 'break' && tr('☕ ช่วงพักสมอง {v0} นาที ห้ามเล่นมือถือ', { v0: BREAK_MINUTES })}
+          {phase === 'done' && tr('✅ จบรอบที่ {v0} แล้ว!', { v0: round })}
         </span>
         <span className="qg-tag">{tr('รอบที่')} {round}/{MAX_ROUNDS_PER_DAY} {tr('ของวันนี้')}</span>
       </div>
@@ -199,7 +199,7 @@ export default function DeepRootGame({ finish, strictMode, skip }: QuestGameProp
                 ? tr('รอบสุดท้ายของวันนี้ จบโดยไม่กดข้าม รับรางวัลพิเศษ!')
                 : round === MAX_ROUNDS_PER_DAY
                   ? tr('รอบสุดท้ายของวันนี้ (มีรอบที่กดข้ามไปแล้ว จึงไม่มีรางวัลพิเศษวันนี้)')
-                  : `ทำต่อให้ครบ ${MAX_ROUNDS_PER_DAY} รอบโดยไม่กดข้าม รับรางวัลพิเศษ`}
+                  : tr('ทำต่อให้ครบ {v0} รอบโดยไม่กดข้าม รับรางวัลพิเศษ', { v0: MAX_ROUNDS_PER_DAY })}
           </p>
           <button className="qg-btn" onClick={start}>{tr('เริ่มจดจ่อรอบที่')} {round}</button>
         </>
@@ -213,7 +213,7 @@ export default function DeepRootGame({ finish, strictMode, skip }: QuestGameProp
           {!earnsThreeRoundBonus && (
             <p className="qg-hint">
               {round === 1 ? tr('ปลดล็อก "เทกระเป๋าความจำผ่านเสียง" แล้ว ') : ''}
-              {round < MAX_ROUNDS_PER_DAY ? `เหลืออีก ${MAX_ROUNDS_PER_DAY - round} รอบของวันนี้ กลับมาเล่นต่อได้เลย` : tr('ครบรอบของวันนี้แล้ว')}
+              {round < MAX_ROUNDS_PER_DAY ? tr('เหลืออีก {v0} รอบของวันนี้ กลับมาเล่นต่อได้เลย', { v0: MAX_ROUNDS_PER_DAY - round }) : tr('ครบรอบของวันนี้แล้ว')}
             </p>
           )}
           {earnsThreeRoundBonus && bonus === undefined && <p className="qg-hint">{tr('กำลังเปิดรางวัลพิเศษ…')}</p>}
@@ -240,7 +240,7 @@ export default function DeepRootGame({ finish, strictMode, skip }: QuestGameProp
         <button className="qg-btn qg-btn--ghost" onClick={handleSkip} disabled={!canSkip}>
           {canSkip
             ? tr('ข้ามตัวจับเวลา (ได้รางวัลครึ่งเดียว ไม่มีรางวัลโบนัส)')
-            : `ข้ามได้หลังจดจ่อครบ ${MIN_FOCUS_FOR_SKIP_MINUTES} นาที (อีก ${mmss(skipUnlockIn)})`}
+            : tr('ข้ามได้หลังจดจ่อครบ {v0} นาที (อีก {v1})', { v0: MIN_FOCUS_FOR_SKIP_MINUTES, v1: mmss(skipUnlockIn) })}
         </button>
       )}
     </div>

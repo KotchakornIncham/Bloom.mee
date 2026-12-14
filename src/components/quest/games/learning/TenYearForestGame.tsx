@@ -75,10 +75,10 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
   const entryFor = (key: string): DayEntry => {
     const switches = completedOn(questLogs, 'know-cross-pollination', key)
       .map((l) => ({ from: str(l.payload?.fromLabel) ?? domainLabel(str(l.payload?.fromDomain)), to: str(l.payload?.toLabel) ?? domainLabel(str(l.payload?.toDomain)) }))
-    const category = switches.length ? [...new Set(switches.flatMap((s) => [s.from, s.to]))].join(' · ') : 'ทั่วไป'
+    const category = switches.length ? [...new Set(switches.flatMap((s) => [s.from, s.to]))].join(' · ') : tr('ทั่วไป')
     return {
       goals: completedOn(questLogs, 'know-active-focus', key)
-        .map((l) => ({ skill: str(l.payload?.skill) ?? 'ตั้งเป้าหมายการเรียน', improvement: str(l.payload?.improvement) })),
+        .map((l) => ({ skill: str(l.payload?.skill) ?? tr('ตั้งเป้าหมายการเรียน'), improvement: str(l.payload?.improvement) })),
       notes: dumps.filter((b) => dayKey(b.createdAt) === key).map((b) => ({
         topics: b.topics, category,
         content: b.transcript.length > 160 ? `${b.transcript.slice(0, 160)}…` : b.transcript,
@@ -129,7 +129,7 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
   const goals = useMemo(() => {
     const list = questLogs
       .filter((l) => l.quest?.code === 'know-active-focus' && l.status === 'COMPLETED' && l.completedAt)
-      .map((l) => ({ id: l.id, at: l.completedAt as string, skill: str(l.payload?.skill) ?? 'ตั้งเป้าหมายการเรียน', improvement: str(l.payload?.improvement) }))
+      .map((l) => ({ id: l.id, at: l.completedAt as string, skill: str(l.payload?.skill) ?? tr('ตั้งเป้าหมายการเรียน'), improvement: str(l.payload?.improvement) }))
       .sort((a, b) => a.at.localeCompare(b.at))
     return list.map((g, i) => {
       const next = list[i + 1]?.at
@@ -168,8 +168,8 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
             {claimedToday
               ? tr('กลับมารับใหม่พรุ่งนี้ อย่าให้ streak ขาดนะ')
               : streakReady
-                ? `ต่อเนื่องมาแล้ว ${userData.streak} วัน รับรางวัลได้วันละครั้ง`
-                : `ตอนนี้ ${userData.streak}/${TEN_YEAR_FOREST_STREAK_DAYS} วัน ครบแล้วรับรางวัลได้ทุกวัน`}
+                ? tr('ต่อเนื่องมาแล้ว {v0} วัน รับรางวัลได้วันละครั้ง', { v0: userData.streak })
+                : tr('ตอนนี้ {v0}/{v1} วัน ครบแล้วรับรางวัลได้ทุกวัน', { v0: userData.streak, v1: TEN_YEAR_FOREST_STREAK_DAYS })}
           </small>
           {!streakReady && (
             <div className="tyf-reward__track" aria-hidden="true">
@@ -207,7 +207,7 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
           <button type="button" onClick={() => shiftMonth(1)} aria-label={tr('เดือนถัดไป')}>›</button>
         </div>
         <div className="tyf-cal__grid" role="grid">
-          {WEEKDAYS.map((w) => <span key={w} className="tyf-cal__wd">{w}</span>)}
+          {WEEKDAYS.map((w) => <span key={w} className="tyf-cal__wd">{tr(w)}</span>)}
           {cells.map((key, i) => {
             if (!key) return <span key={`e${i}`} />
             const k = marks.get(key)
@@ -271,7 +271,7 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
                   <div key={capsule.id} className="tyf-row">
                     <span>{state === 'done' ? '✅' : state === 'missed' ? '⚠️' : '📅'}</span>
                     <span>
-                      <b>{state === 'planned' ? `นัดทบทวน ${formatTime(capsule.at)}` : tr('ทบทวน')}</b> {capsule.goal ?? (capsule.topics.join(', ') || tr('เนื้อหาที่นัดไว้'))}
+                      <b>{state === 'planned' ? tr('นัดทบทวน {v0}', { v0: formatTime(capsule.at) }) : tr('ทบทวน')}</b> {capsule.goal ?? (capsule.topics.join(', ') || tr('เนื้อหาที่นัดไว้'))}
                       {' · '}{state === 'done' ? tr('ทบทวนจริงแล้ว') : state === 'missed' ? tr('ถึงกำหนดแต่ยังไม่ได้ทบทวน') : tr('รออยู่')}
                     </span>
                   </div>
@@ -325,7 +325,7 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
                                 {n.transcript && <span className="tyf-quote">“{n.transcript.length > 240 ? `${n.transcript.slice(0, 240)}…` : n.transcript}”</span>}
                                 {n.topics.length > 0 && (
                                   <span className={`tyf-truth${n.recalledTopics.length < n.topics.length ? ' tyf-truth--warn' : ''}`}>
-                                    {tr('จำได้จริง')} {n.recalledTopics.length}/{n.topics.length} {tr('หัวข้อ')}{n.missedTopics.length ? ` · ลืม: ${n.missedTopics.join(', ')}` : ''}
+                                    {tr('จำได้จริง')} {n.recalledTopics.length}/{n.topics.length} {tr('หัวข้อ')}{n.missedTopics.length ? tr(' · ลืม: {v0}', { v0: n.missedTopics.join(', ') }) : ''}
                                   </span>
                                 )}
                               </span>
