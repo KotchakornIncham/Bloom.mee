@@ -53,6 +53,24 @@ describe('tester session', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  it('startDemo (ปุ่มลองเล่นแบบทดลอง): ไม่ต้องกรอกอะไร ไม่ยิง API แม้ live ไม่เขียน localStorage', async () => {
+    const user = await import('../user.api')
+    const { isTesterSession } = await import('../../../utils/testerSession')
+    window.localStorage.setItem('bloom:auth-token', 'real-user-token')
+
+    const demo = await user.startDemo()
+    expect(isTesterSession()).toBe(true)
+    expect(demo.mbtiType).toBeNull() // ต้องผ่านหน้าเลือก MBTI ก่อน
+    await user.updateMbti('INTP')
+    await user.logout()
+
+    expect(fetch).not.toHaveBeenCalled()
+    // token ของบัญชีจริงที่ค้างในเครื่องไม่ถูกแตะ และข้อมูลทดลองหายหมดหลังออก
+    expect(window.localStorage.getItem('bloom:auth-token')).toBe('real-user-token')
+    expect(window.localStorage.length).toBe(1)
+    expect(window.sessionStorage.getItem('bloom:mock-db')).toBeNull()
+  })
+
   it('ออกจากระบบ → ข้อมูลทดสอบของแท็บนี้ถูกล้าง กลับมาเป็นผู้ใช้ปกติ', async () => {
     const user = await import('../user.api')
     const { TESTER_EMAIL, TESTER_PASSWORD, isTesterSession } = await import('../../../utils/testerSession')

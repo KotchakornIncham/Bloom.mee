@@ -487,4 +487,13 @@ export const en: Record<TranslationKey, string> = {
   'server.failed': "Can't reach the server right now. Check your connection and try again.",
   'server.retry': "Try again",
   'server.dismiss': "Dismiss",
+
+  // ── Demo mode (Login button + DemoModeBanner) ──
+  'demo.or': "or",
+  'demo.start': "Try the demo",
+  'demo.starting': "Starting demo…",
+  'demo.hint': "No sign-up needed. Uses sample data in this tab only — nothing is saved.",
+  'demo.startFailed': "Couldn't start the demo. Please try again.",
+  'demo.banner': "Demo mode — your data is not saved",
+  'demo.exit': "Exit to log in",
 }

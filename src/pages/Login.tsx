@@ -1,5 +1,6 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useLocation, useNavigate, Link } from 'react-router-dom'
+import { isTesterSession } from '../utils/testerSession'
 import { useAppContext } from '../context/AppContext'
 import PasswordInput from '../components/ui/PasswordInput'
 import AuthLayout from '../components/auth/AuthLayout'
@@ -11,7 +12,6 @@ import {
 import { ApiError } from '../services/http'
 import { BADGE_ICONS } from '../config/iconAssets'
 import { useLanguage } from '../context/LanguageContext'
-import { TESTER_EMAIL, TESTER_PASSWORD } from '../utils/testerSession'
 import { isPasswordResetEnabled } from '../config/features'
 
 /**
@@ -42,10 +42,17 @@ const LOCKOUT_MS = 3000
 export default function Login() {
   const { t } = useLanguage()
   const navigate = useNavigate()
-  const { loginWithUsername } = useAppContext()
-  // [ช่วงทดสอบ UI] กรอกบัญชีทดสอบไว้ให้ — กด "เข้าสู่ระบบ" ได้ทันที (ข้อมูลแยกต่อแท็บ ดู utils/testerSession.ts)
-  const [username, setUsername] = useState(TESTER_EMAIL)
-  const [password, setPassword] = useState(TESTER_PASSWORD)
+  const { loginWithUsername, startDemo, setLoggedIn } = useAppContext()
+  const location = useLocation()
+  // มาจากปุ่ม "ออกไปเข้าสู่ระบบ" ของแถบโหมดทดลอง → ออกจากโหมดทดลอง (ล้างข้อมูลทดลองของแท็บนี้)
+  const exitDemo = (location.state as { exitDemo?: boolean } | null)?.exitDemo === true
+  useEffect(() => {
+    if (exitDemo && isTesterSession()) setLoggedIn(false, false)
+  }, [exitDemo, setLoggedIn])
+  // [D-05] ไม่กรอกบัญชีใดไว้ล่วงหน้า — คนที่อยากลองใช้ปุ่ม "ลองเล่นแบบทดลอง" ด้านล่างแทน
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [isStartingDemo, setIsStartingDemo] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLocked, setIsLocked] = useState(false)
@@ -74,7 +81,21 @@ export default function Login() {
     }
   }
 
-  const disabled = isSubmitting || isLocked
+  /** โหมดทดลอง: ข้อมูลจำลองในแท็บนี้ ไม่เรียก backend ไม่บันทึกอะไรจริง (ดู userApi.startDemo) */
+  const handleStartDemo = async () => {
+    if (isStartingDemo || isSubmitting) return
+    setErrorMessage(null)
+    setIsStartingDemo(true)
+    try {
+      const user = await startDemo()
+      navigate(user.mbtiType ? '/dashboard' : '/mbti')
+    } catch {
+      setErrorMessage(t('demo.startFailed'))
+      setIsStartingDemo(false)
+    }
+  }
+
+  const disabled = isSubmitting || isLocked || isStartingDemo
 
   return (
     <AuthLayout title={t('auth.login')} subtitle={t('auth.loginSubtitle')} logoFallback="🔑" maxWidth={400} videoSrc={VIDEO_SRC} footer={<AppFeaturesFooter />}>
@@ -117,6 +138,23 @@ export default function Login() {
         <button type="submit" disabled={disabled} {...authPrimaryButtonHandlers} style={authPrimaryButtonStyle(disabled)}>
           {isLocked ? t('auth.lockedRetry') : isSubmitting ? t('auth.loggingIn') : t('auth.login')}
         </button>
+
+        <div role="separator" style={{ ...authMutedTextStyle, fontSize: 12 }}>{t('demo.or')}</div>
+        <button
+          type="button"
+          data-testid="demo-start"
+          onClick={handleStartDemo}
+          disabled={isStartingDemo || isSubmitting}
+          aria-describedby="demo-hint"
+          style={{
+            minHeight: 44, borderRadius: 12, cursor: isStartingDemo ? 'wait' : 'pointer', fontWeight: 700, fontSize: 15,
+            background: 'transparent', color: 'var(--lb-card-text, #2f4a36)', border: '1.5px dashed currentColor',
+            opacity: isStartingDemo || isSubmitting ? 0.6 : 1,
+          }}
+        >
+          {isStartingDemo ? t('demo.starting') : t('demo.start')}
+        </button>
+        <div id="demo-hint" style={{ ...authMutedTextStyle, fontSize: 12, marginTop: -6 }}>{t('demo.hint')}</div>
 
         <div style={authMutedTextStyle}>
           {t('auth.noAccount')} <Link to="/register" style={authLinkStyle}>{t('auth.register')}</Link>

@@ -10,6 +10,7 @@ import RouteFallback from './components/common/RouteFallback'
 import RequireSession from './components/common/RequireSession'
 import RouteEffects from './components/common/RouteEffects'
 import ServerWakeBanner from './components/common/ServerWakeBanner'
+import DemoModeBanner from './components/common/DemoModeBanner'
 import { ApiError, isRetryable } from './services/http'
 
 /*============================================================================*\
@@ -89,6 +90,7 @@ export default function App() {
             <LazyMotion features={domAnimation}>
               <ErrorBoundary scope="แอปพลิเคชัน">
                 <ServerWakeBanner />
+                <DemoModeBanner />
                 <RouteEffects />
                 <Suspense fallback={<RouteFallback />}>
                   <Routes>

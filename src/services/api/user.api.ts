@@ -58,6 +58,13 @@ async function enterTesterSession(seed: Partial<UserData>, fresh: boolean): Prom
   return db.user
 }
 
+/** ปุ่ม "ลองเล่นแบบทดลอง" ในหน้า Login — เข้าโหมดทดลองโดยไม่ต้องกรอกอะไร
+ *  ใช้ tester session เดิม: ข้อมูลจำลองใน sessionStorage ของแท็บนี้เท่านั้น ไม่ยิง API ไม่ว่า
+ *  VITE_API_MODE จะเป็นอะไร ไม่มีบัญชีร่วมบน backend และไม่มีรหัสผ่าน/token จริงใน bundle */
+export async function startDemo(): Promise<UserData> {
+  return enterTesterSession({}, false)
+}
+
 export async function login(payload: LoginPayload): Promise<UserData> {
   if (isTesterCredentials(payload.username, payload.password)) return enterTesterSession({}, false)
   endTesterSession() // บัญชีจริงล็อกอินในแท็บที่เคยเป็น tester → ล้างข้อมูลทดสอบ กลับไปใช้ localStorage

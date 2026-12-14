@@ -487,6 +487,15 @@ export const th = {
   'server.failed': "ตอนนี้เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง",
   'server.retry': "ลองใหม่",
   'server.dismiss': "ปิดข้อความ",
+
+  // ── โหมดทดลอง (ปุ่มในหน้า Login + DemoModeBanner) ──
+  'demo.or': "หรือ",
+  'demo.start': "ลองเล่นแบบทดลอง",
+  'demo.starting': "กำลังเปิดโหมดทดลอง…",
+  'demo.hint': "ไม่ต้องสมัคร ใช้ข้อมูลจำลองในแท็บนี้ ข้อมูลไม่ถูกบันทึก",
+  'demo.startFailed': "เปิดโหมดทดลองไม่สำเร็จ ลองอีกครั้ง",
+  'demo.banner': "โหมดทดลอง ข้อมูลไม่ถูกบันทึก",
+  'demo.exit': "ออกไปเข้าสู่ระบบ",
 } as const
 
 export type TranslationKey = keyof typeof th

@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test'
 
-/*  บัญชีทดสอบ + ทัวร์สอนใช้งาน: ล็อกอินด้วยค่าที่กรอกไว้ให้ → ทัวร์หน้า MBTI → เลือก MBTI →
-    ทัวร์หน้า Home (ย้อนกลับ/ถัดไป/ข้าม) → ข้อมูลทั้งหมดอยู่ใน sessionStorage ไม่แตะ localStorage */
-test('tester@bloom.me: กรอกไว้ให้ ล็อกอินได้ทันที ทัวร์เด้งเอง และข้อมูลไม่ลง localStorage', async ({ page }) => {
+/*  โหมดทดลอง + ทัวร์สอนใช้งาน: กดปุ่ม "ลองเล่นแบบทดลอง" (ช่องล็อกอินว่าง ไม่กรอกบัญชีไว้ให้แล้ว — D-05)
+    → ทัวร์หน้า MBTI → เลือก MBTI → ทัวร์หน้า Home (ย้อนกลับ/ถัดไป/ข้าม) → ข้อมูลทั้งหมดอยู่ใน sessionStorage */
+test('โหมดทดลอง: ช่องล็อกอินว่าง ปุ่มทดลองเข้าได้ทันที ทัวร์เด้งเอง และข้อมูลไม่ลง localStorage', async ({ page }) => {
   await page.goto('/login')
-  await expect(page.locator('input').first()).toHaveValue('tester@bloom.me')
+  await expect(page.locator('input').first()).toHaveValue('')
   // ค่าตั้งต้น (ภาษา/การตั้งค่า) ที่แอปเขียนลง localStorage ตั้งแต่ยังไม่ล็อกอิน — ไม่ใช่ข้อมูลของผู้ทดสอบ
   await page.waitForTimeout(1000)
   const localBefore = await page.evaluate(() => Object.fromEntries(Object.entries(localStorage)))
-  await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click()
+  await page.getByTestId('demo-start').click()
 
   // บัญชีทดสอบใหม่ยังไม่มี MBTI → ไปหน้าเลือก MBTI และทัวร์หน้านี้เด้งเอง
   await expect(page).toHaveURL(/\/mbti$/)
@@ -84,7 +84,7 @@ test('ติดตามแล้วรดน้ำได้ทันที · �
   }
 
   await page.goto('/login')
-  await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click()
+  await page.getByTestId('demo-start').click()
   await expect(tour).toBeVisible({ timeout: 15_000 }); await skipTours()
   await page.locator('.mbti-select-card').first().click()
   await expect(tour).toBeVisible({ timeout: 60_000 }); await skipTours()

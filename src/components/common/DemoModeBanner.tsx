@@ -1,0 +1,56 @@
+import { useNavigate } from 'react-router-dom'
+import { useUser } from '../../context/UserContext'
+import { useLanguage } from '../../context/LanguageContext'
+import { isTesterSession } from '../../utils/testerSession'
+
+/*============================================================================*\
+  DemoModeBanner — แถบแจ้ง "โหมดทดลอง ข้อมูลไม่ถูกบันทึก" + ปุ่มออกไปหน้าเข้าสู่ระบบ
+  ────────────────────────────────────────────────────────────────────────────
+  แสดงตลอดเวลาที่อยู่ในโหมดทดลอง (tester session: ข้อมูลจำลองใน sessionStorage ของแท็บนี้
+  ไม่เรียก backend) — เข้าได้จากปุ่ม "ลองเล่นแบบทดลอง" ในหน้า Login
+  isTesterSession() อ่านจาก sessionStorage ทุก render; render ใหม่เมื่อ isLoggedIn เปลี่ยน
+  (เข้า/ออกโหมดทดลองเปลี่ยน isLoggedIn เสมอ) จึงไม่ต้อง subscribe เพิ่ม
+  เป็นแคปซูลเล็กบรรทัดเดียวล่างกลางจอ (บังพื้นที่น้อยที่สุด) อ่านง่ายบนจอ 360px
+\*============================================================================*/
+
+export default function DemoModeBanner() {
+  const { isLoggedIn } = useUser()
+  const { t } = useLanguage()
+  const navigate = useNavigate()
+
+  if (!isLoggedIn || !isTesterSession()) return null
+
+  const exit = () => {
+    // ย้ายไปหน้า Login ก่อน แล้วให้หน้า Login เป็นคนออกจากโหมดทดลองตอน mount (state.exitDemo)
+    // — ถ้าออกที่นี่ RequireSession ของ /dashboard จะเห็น isLoggedIn=false ก่อน route เปลี่ยน
+    // แล้วพาไปหน้า "/" แทนหน้า Login
+    navigate('/login', { replace: true, state: { exitDemo: true } })
+  }
+
+  return (
+    <div
+      role="status"
+      data-testid="demo-banner"
+      style={{
+        // ล่างกลางจอ เหนือแถบเมนูล่างของหน้า Home (ด้านบนมีแถบเลเวล/เหรียญ — วางบนแล้วบังบนจอ 360px)
+        position: 'fixed', bottom: 'calc(96px + env(safe-area-inset-bottom))', left: '50%', transform: 'translateX(-50%)',
+        whiteSpace: 'nowrap',
+        zIndex: 9999, display: 'flex', alignItems: 'center', gap: 8, maxWidth: 'calc(100vw - 16px)',
+        padding: '4px 6px 4px 12px', borderRadius: 999, background: 'rgba(122, 74, 20, 0.92)', color: '#fff',
+        fontSize: 12, lineHeight: 1.3, boxShadow: '0 2px 8px rgba(0,0,0,0.25)', pointerEvents: 'auto',
+      }}
+    >
+      <span>🧪 {t('demo.banner')}</span>
+      <button
+        type="button"
+        onClick={exit}
+        style={{
+          border: '1px solid rgba(255,255,255,0.85)', background: 'transparent', color: '#fff', borderRadius: 999,
+          padding: '3px 10px', fontSize: 12, cursor: 'pointer', minHeight: 28, whiteSpace: 'nowrap',
+        }}
+      >
+        {t('demo.exit')}
+      </button>
+    </div>
+  )
+}

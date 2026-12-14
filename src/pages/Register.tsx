@@ -11,7 +11,7 @@ import {
 import { ApiError } from '../services/http'
 import { validatePasswordStrength } from '../utils/mockAuth'
 import { USERNAME_MAX_LENGTH, validateUsername } from '../utils/usernameRules'
-import { TESTER_REGISTER_DEFAULTS, isTesterCredentials } from '../utils/testerSession'
+import { isTesterCredentials } from '../utils/testerSession'
 import type { Gender } from '../types'
 import { BADGE_ICONS } from '../config/iconAssets'
 import { useLanguage } from '../context/LanguageContext'
@@ -38,21 +38,20 @@ export default function Register() {
   const navigate = useNavigate()
   const { registerUser } = useAppContext()
 
-  // [ช่วงทดสอบ UI] กรอกบัญชีทดสอบไว้ให้ครบทุกช่อง — กด "สมัครสมาชิก" ได้ทันที
-  // บัญชีนี้ไม่ถูกสร้างจริง เริ่มเกมใหม่ในแท็บนี้แล้วไปหน้าเลือก MBTI (ดู utils/testerSession.ts)
-  const [email, setEmail] = useState(TESTER_REGISTER_DEFAULTS.email)
-  const [username, setUsername] = useState(TESTER_REGISTER_DEFAULTS.username)
-  const [password, setPassword] = useState(TESTER_REGISTER_DEFAULTS.password)
-  const [birthDate, setBirthDate] = useState(TESTER_REGISTER_DEFAULTS.birthDate)
+  // [D-05] ไม่กรอกบัญชีทดสอบไว้ล่วงหน้าอีกต่อไป — อยากลองเล่นให้ใช้ปุ่ม "ลองเล่นแบบทดลอง" ในหน้า Login
+  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [birthDate, setBirthDate] = useState('')
   /** [ใหม่] เพศ — ต้องเลือกตั้งแต่สมัคร (บังคับกรอก ดู <select required> ด้านล่าง) ใช้คำนวณ
    *  ชุดภาพ "รูปร่างของคุณ" ตั้งแต่เข้าเกมครั้งแรก ไม่ต้องรอไปตั้งทีหลังในหน้าตั้งค่าโปรไฟล์
    *  (ดู getBodyTypeImagePath ใน bodyTypeAssets.ts) — ค่าเริ่มต้นเป็นสตริงว่าง (ไม่ใช่ Gender
    *  ที่ถูกต้อง) ตั้งใจให้ browser validation บล็อกการ submit จนกว่าจะเลือกจริง ไม่ปล่อยผ่าน
    *  ด้วยค่า default เงียบๆ แบบที่ทำในหน้าตั้งค่าโปรไฟล์ (ที่นั่น fallback ได้เพราะเป็น user
    *  เดิมที่มีบัญชีอยู่แล้ว แต่ตรงนี้คือจุดตั้งค่าครั้งแรก) */
-  const [gender, setGender] = useState<'' | Gender>(TESTER_REGISTER_DEFAULTS.gender)
-  const [height, setHeight] = useState(TESTER_REGISTER_DEFAULTS.height)
-  const [weight, setWeight] = useState(TESTER_REGISTER_DEFAULTS.weight)
+  const [gender, setGender] = useState<'' | Gender>('')
+  const [height, setHeight] = useState('')
+  const [weight, setWeight] = useState('')
   const [emailError, setEmailError] = useState<ReactNode>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [usernameError, setUsernameError] = useState<string | null>(null)

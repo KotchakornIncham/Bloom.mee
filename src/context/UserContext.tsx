@@ -56,6 +56,8 @@ interface UserContextValue {
   /** คืน Promise เพื่อให้หน้า Login จับ error ได้เอง (เช่น รหัสผ่านผิด) แล้วโชว์ข้อความใต้ฟอร์ม */
   /** ช่อง username รับได้ทั้งชื่อผู้ใช้และอีเมล — คืนโปรไฟล์ให้หน้า Login ตัดสินว่าต้องไปเลือก MBTI ก่อนไหม */
   loginWithUsername: (username: string, password: string) => Promise<UserData>
+  /** เข้าโหมดทดลอง (ข้อมูลจำลองในแท็บนี้ ไม่เรียก backend) — ดู userApi.startDemo */
+  startDemo: () => Promise<UserData>
   /** คืน Promise เพื่อให้หน้า Register จับ error ได้เอง (เช่น อีเมลซ้ำ) แล้วโชว์ข้อความใต้ฟอร์ม */
   registerUser: (data: { email: string; username: string; password: string; birthDate: string; gender: Gender; height: number; weight: number }) => Promise<void>
   /** [เพิ่มรอบนี้ — ข้อ 4] เปลี่ยนรหัสผ่านจากหน้าตั้งค่า ต้องกรอกรหัสเดิมให้ถูกก่อน */
@@ -161,6 +163,16 @@ export function UserProvider({ children }: { children: ReactNode }) {
     },
   })
 
+  const demoMutation = useMutation({
+    mutationFn: userApi.startDemo,
+    onMutate: () => { queryClient.clear() }, // ไม่ให้แคชของบัญชีจริงที่ค้างในแท็บนี้ปนกับข้อมูลทดลอง
+    onSuccess: (nextUser) => {
+      queryClient.setQueryData(queryKeys.me, nextUser)
+      setIsLoggedIn(true)
+      setIsGuest(false)
+    },
+  })
+
   const registerMutation = useMutation({
     mutationFn: (data: { email: string; username: string; password: string; birthDate: string; gender: Gender; height: number; weight: number }) =>
       userApi.register(data),
@@ -232,6 +244,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const loginWithUsername = useCallback(
     (username: string, password: string) => loginMutation.mutateAsync({ username, password }),
     [loginMutation])
+  const startDemo = useCallback(() => demoMutation.mutateAsync(), [demoMutation])
   const registerUser = useCallback(
     (data: { email: string; username: string; password: string; birthDate: string; gender: Gender; height: number; weight: number }) =>
       registerMutation.mutateAsync(data).then(() => {}),
@@ -284,13 +297,13 @@ export function UserProvider({ children }: { children: ReactNode }) {
     userData, treeStats, inventoryData, placedItems,
     isLoggedIn, isGuest, isLoadingUser,
     streakCelebrationDays, setStreakCelebrationDays,
-    setMbtiType, setLoggedIn, loginWithUsername, registerUser, changePassword, deleteAccount,
+    setMbtiType, setLoggedIn, loginWithUsername, startDemo, registerUser, changePassword, deleteAccount,
     requestPasswordReset, resetPassword,
     handleBuy, handleEquip, handleClaimStreakReward, applyUserPatch, mergeUserPatch, updateProfile,
   }), [
     userData, treeStats, inventoryData, placedItems,
     isLoggedIn, isGuest, isLoadingUser, streakCelebrationDays,
-    setMbtiType, setLoggedIn, loginWithUsername, registerUser, changePassword, deleteAccount,
+    setMbtiType, setLoggedIn, loginWithUsername, startDemo, registerUser, changePassword, deleteAccount,
     requestPasswordReset, resetPassword,
     handleBuy, handleEquip, handleClaimStreakReward, applyUserPatch, mergeUserPatch, updateProfile,
   ])
