@@ -26,7 +26,10 @@ export default defineConfig({
     { name: 'phone-360', use: { ...devices['Galaxy S9+'], viewport: { width: 360, height: 740 }, channel: 'chrome' } },
   ],
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
+    // LIVE_PREVIEW=1 → ทดสอบกับ production build (ไม่มี StrictMode รัน effect ซ้ำแบบ dev) ใช้ตอนนับคำขอ
+    command: process.env.LIVE_PREVIEW
+      ? `npx vite build && npx vite preview --port ${PORT} --strictPort`
+      : `npx vite --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/login`,
     reuseExistingServer: false,
     timeout: 120_000,

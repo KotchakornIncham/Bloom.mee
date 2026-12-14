@@ -291,12 +291,27 @@ export async function deleteAccount(password?: string): Promise<void> {
   setAuthToken(null)
 }
 
+/** [launch-run-2 งาน C] คำขอ GET /users/me ที่กำลังวิ่งอยู่ (ต่อ token) — ผู้เรียกพร้อมกันหลายจุด
+ *  (query `me` ของ UserContext + getCachedMe ของฟีด/ทริป ตอนเปิดหน้า Home) ใช้คำตอบเดียวกัน
+ *  แทนการยิงซ้ำคนละคำขอ */
+let inflightMe: { token: string | null; promise: Promise<UserData> } | null = null
+
 export async function getMe(): Promise<UserData> {
   if (isMockMode()) { await mockDelay(120); return getDb().user }
   const token = getAuthToken()
-  const user = toUserData(await http.get<Record<string, unknown>>('/users/me'))
-  cachedMe = { token, user }
-  return user
+  if (inflightMe && inflightMe.token === token) return inflightMe.promise
+  const promise = http.get<Record<string, unknown>>('/users/me').then((raw) => {
+    const user = toUserData(raw)
+    if (getAuthToken() === token) cachedMe = { token, user }
+    return user
+  })
+  const entry = { token, promise }
+  inflightMe = entry
+  try {
+    return await promise
+  } finally {
+    if (inflightMe === entry) inflightMe = null
+  }
 }
 
 /** โหมด live: โปรไฟล์ล่าสุดที่ดึงมาแล้ว — ใช้แปลงข้อมูลที่ต้องรู้ "เราเป็นใคร" (เช่น ชื่อผู้โพสต์
@@ -311,6 +326,7 @@ export async function getCachedMe(): Promise<UserData> {
 
 export function clearCachedMe() {
   cachedMe = null
+  inflightMe = null
 }
 
 export async function updateMbti(mbtiType: MbtiType): Promise<UserData> {
