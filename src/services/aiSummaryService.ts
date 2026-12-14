@@ -1,4 +1,5 @@
 import type { MoodEntryData } from '../types'
+import { isAiFoodVisionEnabled } from '../config/features'
 
 /**
  * aiSummaryService.ts
@@ -159,7 +160,12 @@ export interface FoodPhotoAnalysis {
   foodDescription: string
 }
 
-const AI_VISION_API_KEY = import.meta.env.VITE_AI_VISION_API_KEY as string | undefined
+// [D-04] อ่านคีย์ผ่าน flag ในนิพจน์เดียว: Vite แทนค่าทั้งสองเป็นสตริงตอน build แล้วตัวย่อโค้ดตัด
+// กิ่งที่ไม่ใช้ทิ้ง → flag ปิด (ค่าเริ่มต้น) คีย์จะไม่อยู่ใน dist แม้มีคนตั้ง VITE_AI_VISION_API_KEY ไว้
+// (ห้ามเปลี่ยนเป็นเรียกฟังก์ชัน/ตัวแปรกลาง ไม่งั้นตัวย่อโค้ดตัดกิ่งไม่ได้และคีย์จะหลุดเข้า bundle)
+const AI_VISION_API_KEY = (import.meta.env.VITE_ENABLE_AI_FOOD_VISION === 'true'
+  ? import.meta.env.VITE_AI_VISION_API_KEY
+  : undefined) as string | undefined
 const AI_VISION_MODEL = (import.meta.env.VITE_AI_VISION_MODEL as string | undefined)?.trim() || 'gpt-4o-mini'
 const AI_VISION_ENDPOINT = 'https://api.openai.com/v1/chat/completions'
 
@@ -173,6 +179,7 @@ const FOOD_ANALYSIS_SYSTEM_PROMPT =
 /** true = มี OpenAI API key ตั้งค่าไว้ใน .env แล้ว (แค่ "พร้อมลอง" ไม่ได้แปลว่า key ยังใช้ได้จริง
  * หรือไม่หมดโควต้า) */
 export function isFoodPhotoAnalysisConfigured(): boolean {
+  if (!isAiFoodVisionEnabled()) return false
   return typeof AI_VISION_API_KEY === 'string' && AI_VISION_API_KEY.trim().length > 0
 }
 
