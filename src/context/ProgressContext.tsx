@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   DEFAULT_JOURNAL_ENTRIES,
@@ -223,13 +223,23 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     },
   })
 
+  /* [launch-run-2 งาน F2] กดรับรางวัลรัวๆ (ดับเบิลคลิก/แตะสองที) เดิมยิง POST /quest-logs/complete ซ้ำ —
+     เควสที่เล่นซ้ำได้ต่อวัน (maxPerDay เช่น ดื่มน้ำ) จะถูกนับ 2 ครั้ง ตอนนี้ระหว่างที่คำขอของเควสเดิมยังไม่จบ
+     การกดซ้ำได้ผลลัพธ์ (promise) เดิมกลับไป ไม่ยิงคำขอใหม่และไม่เล่นเอฟเฟกต์ซ้ำ */
+  const inFlightQuests = useRef(new Map<string, Promise<boolean>>())
+
   const handleToggleQuest = useCallback((questCode: string, payload?: Record<string, unknown>) => {
+    const pending = inFlightQuests.current.get(questCode)
+    if (pending) return pending
     const def = findQuestByCode(questCode)
     const category: QuestCategory = def?.category ?? 'KNOWLEDGE'
     const alreadyDone = questLogs.some((l) => l.quest?.code === questCode && l.status === 'COMPLETED')
 
     // mutateAsync + catch = พฤติกรรมเดียวกับ mutate() (onError ยังทำงาน) แต่ผู้เรียกรู้ผลได้ถ้าต้องการ
-    const result = completeQuestMutation.mutateAsync({ questCode, payload }).then(() => true, () => false)
+    const result = completeQuestMutation.mutateAsync({ questCode, payload })
+      .then(() => true, () => false)
+      .finally(() => { inFlightQuests.current.delete(questCode) })
+    inFlightQuests.current.set(questCode, result)
 
     // "แรงสั่นสะเทือนแห่งการเติบโต" ยิงทันทีโดยไม่รอเซิร์ฟเวอร์ — ผู้ใช้ต้องเห็นต้นไม้
     // ตอบสนองในเสี้ยววินาทีที่กด ไม่ใช่หลังเน็ตตอบกลับ (ถ้าคำขอล้มเหลว ตัวเลขจะถูก
