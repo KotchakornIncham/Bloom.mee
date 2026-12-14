@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { MBTI_TREE_THEME, DEFAULT_USER_DATA, type MbtiType, type UserData, type Gender } from '../../types'
 import type { AppSettings } from '../../context/AppContext'
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
@@ -671,13 +672,15 @@ const SETTINGS_HERO_BG = 'linear-gradient(135deg, color-mix(in srgb, var(--g400)
  *  เพราะเนื้อหาเป็นฟอร์ม/รายการตั้งค่า ไม่ใช่กริดการ์ดสินค้า กว้างเกินไปจะยืดฟอร์มจนอ่านยาก
  *  แต่ section ต่างๆ เรียงเป็นกริด 2 คอลัมน์ (ดู .settings-grid) เพื่อใช้พื้นที่ที่กว้างขึ้นจริง
  *  ไม่ใช่แค่เพิ่มระยะขอบว่างๆ */
-export function Overlay({ children, onClose }: { children: ReactNode; onClose: () => void; accent?: string }) {
+export function Overlay({ children, onClose, label }: { children: ReactNode; onClose: () => void; accent?: string; label?: string }) {
   const { t } = useLanguage()
   useLockBodyScroll()
   useEscapeKey(onClose)
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(rootRef)
   return (
     // [แก้ตามที่ระบุ] ทั้งหน้าตั้งค่าใช้ฟอนต์เดียวกับกระดานจัดอันดับ (--font-display) — ปุ่ม/ช่องกรอกสืบทอดด้วย
-    <div className="settings-root" style={{ position: 'fixed', inset: 0, zIndex: 500, background: 'var(--bg)', overflowY: 'auto', fontFamily: 'var(--font-display)' }}>
+    <div ref={rootRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={label ?? t('settings.title')} className="settings-root" style={{ position: 'fixed', inset: 0, zIndex: 500, background: 'var(--bg)', overflowY: 'auto', fontFamily: 'var(--font-display)' }}>
       {/* ปุ่มปิด (กากบาท) ลอยมุมขวาบน — แบบเดียวกับหน้าโปรไฟล์ (ProfilePage.tsx) */}
       <button
         onClick={onClose}

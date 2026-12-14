@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useRef, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import type { PostItData } from '../../types'
 import { loadPostItArchive } from '../../utils/postitArchive'
@@ -32,6 +33,8 @@ interface Row {
  */
 export default function PostItHistoryModal({ userId, onTreePostIts, onClose }: PostItHistoryModalProps) {
   useEscapeKey(onClose)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(dialogRef)
   const { t, language } = useLanguage()
   const monthNames = useMemo(() => postItMonthNames(language), [language])
   const [monthFilter, setMonthFilter] = useState<number | 'all'>('all')
@@ -62,7 +65,7 @@ export default function PostItHistoryModal({ userId, onTreePostIts, onClose }: P
   })
 
   return createPortal(
-    <div className="postit-history" role="dialog" aria-label={t('profile.history.postit')}>
+    <div className="postit-history" role="dialog" ref={dialogRef} tabIndex={-1} aria-modal="true" aria-label={t('profile.history.postit')}>
       <button className="postit-history__close" onClick={onClose} title={t('common.close')} aria-label={t('common.close')}>
         <img src={BADGE_ICONS.close} alt="" />
       </button>

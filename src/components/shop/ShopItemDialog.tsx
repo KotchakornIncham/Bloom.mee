@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { BADGE_ICONS, ITEM_ICONS } from '../../config/iconAssets'
 import { EXCHANGE_REQUIREMENTS, tierLabel } from '../../config/exchangeItems'
 import { usePhrase } from '../../i18n/phrases'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import './ShopItemDialog.css'
 import { useCatalogName } from '../../i18n/catalogNames'
 
@@ -56,6 +57,8 @@ export default function ShopItemDialog({ item, coins, tokensOwned, onBuy, onExch
   const [error, setError] = useState<string | null>(null)
   const [revealText, setRevealText] = useState(false)
   useEscapeKey(onClose)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(dialogRef)
 
   // ฉากยินดีด้วย: ไอเทมลอยขึ้นก่อน แล้วค่อยขึ้นข้อความ + ปุ่มตกลง
   useEffect(() => {
@@ -86,7 +89,7 @@ export default function ShopItemDialog({ item, coins, tokensOwned, onBuy, onExch
   const tokenLabel = req ? p('การ์ดแลกซื้อ{name}', { name: itemName }) : ''
 
   return createPortal(
-    <div className="shop-dialog" role="dialog" aria-modal="true" aria-labelledby="shop-dialog-title" onClick={stage === 'celebrate' ? undefined : onClose}>
+    <div className="shop-dialog" role="dialog" aria-modal="true" ref={dialogRef} tabIndex={-1} aria-labelledby="shop-dialog-title" onClick={stage === 'celebrate' ? undefined : onClose}>
       <div className={`shop-dialog__card shop-dialog__card--${stage}`} onClick={(e) => e.stopPropagation()}>
         {stage === 'detail' && (
           <>

@@ -1,9 +1,11 @@
-import { useState, useEffect, type CSSProperties } from 'react'
+import { useRef, useState, useEffect, type CSSProperties } from 'react'
 import { type InventoryItem } from '../../types'
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useAudio } from '../../context/AudioContext'
 import { BADGE_ICONS } from '../../config/iconAssets'
+import { usePhrase } from '../../i18n/phrases'
 
 const C_1 = 'rgba(0,0,0,.75)'
 const C_2 = 'rgba(244,196,48,.4)'
@@ -59,8 +61,11 @@ interface StreakCelebrationProps {
 }
 
 export default function StreakCelebration({ days, inventoryData = [], canClaim = true, onClaim = () => {}, onClose = () => {} }: StreakCelebrationProps) {
+  const p = usePhrase()
   useLockBodyScroll()
   useEscapeKey(onClose)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(dialogRef)
   const { playGameSound } = useAudio()
   const reward = REWARDS[days] ?? FALLBACK_REWARD
   const [chestOpen, setChestOpen] = useState(false)
@@ -82,7 +87,7 @@ export default function StreakCelebration({ days, inventoryData = [], canClaim =
   }
 
   return (
-    <div data-tour-block style={{
+    <div data-tour-block ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={p('ยอดเยี่ยมมาก! 🎉')} style={{
       position: 'fixed', inset: 0, zIndex: 900,
       background: BG_1,
       backdropFilter: 'blur(8px)',
@@ -140,17 +145,17 @@ export default function StreakCelebration({ days, inventoryData = [], canClaim =
         {/* Streak badge */}
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: BG_3, border: `1.5px solid ${BORDER_4}`, borderRadius: 99, padding: '6px 18px', marginBottom: 20 }}>
           <img src={BADGE_ICONS.streak} className="icon-img" style={{ fontSize: 20 }} alt="" />
-          <span style={{ fontFamily: 'Fredoka One', fontSize: 16, color: 'var(--coin)' }}>{days} วัน Streak!</span>
+          <span style={{ fontFamily: 'Fredoka One', fontSize: 16, color: 'var(--coin)' }}>{p('{n} วัน Streak!', { n: days })}</span>
         </div>
 
         {/* Title */}
         <h2 style={{ fontFamily: 'Fredoka One', fontSize: 28, color: TEXT_5, marginBottom: 8, lineHeight: 1.3 }}>
-          ยอดเยี่ยมมาก! 🎉
+          {p('ยอดเยี่ยมมาก! 🎉')}
         </h2>
         <p style={{ fontSize: 14, color: 'var(--g300)', lineHeight: 1.6, marginBottom: 28 }}>
-          คุณรดน้ำต้นไม้แห่งความพยายาม<br />
-          มาครบ <strong style={{ color: 'var(--coin)' }}>{days} วัน</strong> แล้ว ต้นไม้ของคุณ<br />
-          เติบโตอย่างน่าภาคภูมิใจมาก!
+          {p('คุณรดน้ำต้นไม้แห่งความพยายาม')}<br />
+          {p('มาครบ')} <strong style={{ color: 'var(--coin)' }}>{p('{n} วัน', { n: days })}</strong> {p('แล้ว ต้นไม้ของคุณ')}<br />
+          {p('เติบโตอย่างน่าภาคภูมิใจมาก!')}
         </p>
 
         {/* Treasure chest */}
@@ -175,8 +180,8 @@ export default function StreakCelebration({ days, inventoryData = [], canClaim =
           <div style={{ animation: 'slideUp .5s .3s ease both' }}>
             {/* การ์ดรางวัล (มงกุฎทอง/ผีเสื้อเรืองแสง) — โหมด live รับไม่ได้ (backend ยังไม่มีรางวัลนี้) จึงไม่โชว์ทั้งการ์ด */}
             {canClaim && <div data-testid="streak-reward-card" style={{ background: BG_7, border: `1.5px solid ${BORDER_8}`, borderRadius: 20, padding: '16px 20px', marginBottom: 24 }}>
-              <div style={{ fontFamily: 'Fredoka One', fontSize: 22, color: 'var(--coin)', marginBottom: 4 }}>{reward.emoji} {reward.label}</div>
-              <div style={{ fontSize: 13, color: 'var(--g300)' }}>{reward.desc}</div>
+              <div style={{ fontFamily: 'Fredoka One', fontSize: 22, color: 'var(--coin)', marginBottom: 4 }}>{reward.emoji} {p(reward.label)}</div>
+              <div style={{ fontSize: 13, color: 'var(--g300)' }}>{p(reward.desc)}</div>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: BG_9, borderRadius: 99, padding: '4px 12px', marginTop: 8 }}>
                 <span style={{ fontSize: 11, color: 'var(--coin)', fontWeight: 800 }}>✦ EXCLUSIVE</span>
               </div>
@@ -196,14 +201,14 @@ export default function StreakCelebration({ days, inventoryData = [], canClaim =
                 boxShadow: claimed ? 'none' : `0 6px 20px ${C_12}`,
                 transition: 'all .2s', marginBottom: 12,
               }}>
-              {claimed ? '✓ รับไอเทมแล้ว' : '🎁 รับไอเทม'}
+              {claimed ? p('✓ รับไอเทมแล้ว') : p('🎁 รับไอเทม')}
             </button>}
 
             <button
               type="button"
               onClick={onClose}
               style={{ width: '100%', padding: '10px', border: '1.5px solid var(--glass-w-15)', borderRadius: 'var(--r-pill)', background: 'transparent', color: 'var(--glass-w-50)', fontFamily: 'Nunito', fontSize: 14, cursor: 'pointer' }}>
-              ปิด
+              {p('ปิด')}
             </button>
           </div>
         )}

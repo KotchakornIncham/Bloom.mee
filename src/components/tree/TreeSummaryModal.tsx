@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { MBTI_TREE_THEME, type MbtiType } from '../../types'
 import { getMbtiDescription } from '../../config/mbtiDescriptions'
 import { speciesOf } from './procedural/species'
@@ -5,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext'
 import { usePhrase } from '../../i18n/phrases'
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import '../common/InfoPopup.css'
 import './TreeSummaryModal.css'
 import '../leaderboard/leaderboardRow.css'
@@ -27,6 +29,8 @@ interface TreeSummaryModalProps {
 export default function TreeSummaryModal({ open, onClose, mbtiType, username }: TreeSummaryModalProps) {
   useLockBodyScroll()
   useEscapeKey(onClose)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(dialogRef, open)
   const { language } = useLanguage()
   const p = usePhrase()
 
@@ -47,7 +51,7 @@ export default function TreeSummaryModal({ open, onClose, mbtiType, username }: 
         onClick={onClose}
       />
 
-      <div className="tree-mbti-panel" style={{ zIndex: 400 }}>
+      <div className="tree-mbti-panel" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={p('ข้อมูล MBTI')} style={{ zIndex: 400 }}>
         <div className="info-popup">
           <div className="lb-banner tree-mbti-panel__banner">{p('ข้อมูล MBTI')}</div>
           <div className="info-popup__inner">

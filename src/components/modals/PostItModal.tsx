@@ -20,7 +20,7 @@ const DEFAULT_POSTIT: Pick<PostItData, 'content' | 'color'> = { content: '', col
 export default function PostItModal({ postIt = DEFAULT_POSTIT, onClose = () => {}, onKeep }: PostItModalProps) {
   const { t, language } = useLanguage()
   return (
-    <Overlay onClose={onClose}>
+    <Overlay onClose={onClose} label={t('postit.title')}>
       <div style={{ textAlign: 'center', marginBottom: 16 }}>
         <div style={{ fontSize: 36, marginBottom: 4 }}>📌</div>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--text)' }}>{t('postit.title')}</div>

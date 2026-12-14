@@ -1,18 +1,20 @@
 import { useRef, useState } from 'react'
 import { usePosts } from '../../context/PostContext'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import { MOOD_TYPE_INFO } from '../../config/moodTypes'
 import { MAX_POST_IMAGES, type MoodTypeValue } from '../../types'
 import { resizeImageFile } from '../../utils/imageResize'
 import '../leaderboard/leaderboardRow.css'
+import { usePhrase } from '../../i18n/phrases'
 
 /*============================================================================*\
   ComposeStoryModal — สร้างสตอรี่ใหม่ (ปุ่ม + ลอยมุมขวาล่าง / แถวชวนโพสต์บนสุดของฟีด)
   ────────────────────────────────────────────────────────────────────────────
   [แก้ตามที่ระบุ] หน้าเต็มจอในกรอบสตอรี่ — เรียงจากบนลงล่าง:
     1) รูปที่แนบ (สูงสุด 20 รูปเหมือน IG — แตะ ✕ ลบทีละรูป, ช่อง + เพิ่มรูป)
-    2) กรอบข้อความ "มีอะไรมาเล่าสู่กันฟังไหม?"
+    2) กรอบข้อความ p('มีอะไรมาเล่าสู่กันฟังไหม?')
     3) ความรู้สึก (ไม่บังคับ แตะซ้ำเพื่อยกเลิก)
     4) แฮชแท็ก #
     5) โพสต์แบบระบุตัวตน / ไม่ระบุตัวตน
@@ -27,7 +29,10 @@ function normalizeTag(raw: string): string {
 }
 
 export default function ComposeStoryModal({ onClose }: { onClose: () => void }) {
+  const p = usePhrase()
   useEscapeKey(onClose)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(dialogRef)
   const { createPost } = usePosts()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -79,11 +84,11 @@ export default function ComposeStoryModal({ onClose }: { onClose: () => void }) 
   }
 
   return (
-    <div className="story-compose-page" role="dialog" aria-label="สร้างสตอรี่ใหม่">
+    <div className="story-compose-page" role="dialog" ref={dialogRef} tabIndex={-1} aria-modal="true" aria-label={p('สร้างสตอรี่ใหม่')}>
       <div className="story-compose-page__inner">
         <div className="story-compose-page__top">
-          <div className="lb-banner story-compose-page__banner">สร้างสตอรี่ใหม่</div>
-          <button className="story-compose-page__close" onClick={onClose} title="ปิด" aria-label="ปิด">
+          <div className="lb-banner story-compose-page__banner">{p('สร้างสตอรี่ใหม่')}</div>
+          <button className="story-compose-page__close" onClick={onClose} title={p('ปิด')} aria-label={p('ปิด')}>
             <img src={BADGE_ICONS.close} alt="" />
           </button>
         </div>
@@ -92,20 +97,20 @@ export default function ComposeStoryModal({ onClose }: { onClose: () => void }) 
           {/* 1) รูปที่แนบ — ขึ้นบนสุด */}
           <div className="story-compose-page__section">
             <div className="story-compose-page__row">
-              <span className="story-compose-page__label">รูปภาพ</span>
+              <span className="story-compose-page__label">{p('รูปภาพ')}</span>
               <span className="story-compose-page__count">{images.length}/{MAX_POST_IMAGES}</span>
             </div>
             <div className="story-compose-images">
               {images.map((src, i) => (
                 <div key={i} className="story-compose-images__item">
-                  <img src={src} alt={`รูปที่ ${i + 1}`} />
+                  <img src={src} alt={p('รูปที่ {n}', { n: i + 1 })} />
                   <span className="story-compose-images__index">{i + 1}</span>
                   <button
                     type="button"
                     className="story-compose-images__remove"
                     onClick={() => setImages((prev) => prev.filter((_, j) => j !== i))}
-                    title="ลบรูปนี้"
-                    aria-label={`ลบรูปที่ ${i + 1}`}
+                    title={p('ลบรูปนี้')}
+                    aria-label={p('ลบรูปที่ {n}', { n: i + 1 })}
                   >
                     ✕
                   </button>
@@ -117,10 +122,10 @@ export default function ComposeStoryModal({ onClose }: { onClose: () => void }) 
                   className="story-compose-images__add"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={loadingImages}
-                  aria-label="เพิ่มรูป"
+                  aria-label={p('เพิ่มรูป')}
                 >
                   <span className="story-compose-images__plus" aria-hidden="true">{loadingImages ? '⏳' : '+'}</span>
-                  <span>{images.length === 0 ? 'แนบรูป' : 'เพิ่มรูป'}</span>
+                  <span>{images.length === 0 ? p('แนบรูป') : p('เพิ่มรูป')}</span>
                 </button>
               )}
             </div>
@@ -132,12 +137,12 @@ export default function ComposeStoryModal({ onClose }: { onClose: () => void }) 
             className="story-compose-page__text"
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="มีอะไรมาเล่าสู่กันฟังไหม?"
+            placeholder={p('มีอะไรมาเล่าสู่กันฟังไหม?')}
           />
 
           {/* 3) ความรู้สึก */}
           <div className="story-compose-page__section">
-            <span className="story-compose-page__label">ตอนนี้คุณรู้สึกอย่างไร</span>
+            <span className="story-compose-page__label">{p('ตอนนี้คุณรู้สึกอย่างไร')}</span>
             <div className="story-compose-page__moods">
               {MOODS.map((m) => (
                 <button
@@ -146,7 +151,7 @@ export default function ComposeStoryModal({ onClose }: { onClose: () => void }) 
                   onClick={() => setMood((cur) => (cur === m.value ? null : m.value))}
                   aria-pressed={mood === m.value}
                 >
-                  <span aria-hidden="true">{m.emoji}</span> {m.label}
+                  <span aria-hidden="true">{m.emoji}</span> {p(m.label)}
                 </button>
               ))}
             </div>
@@ -154,10 +159,10 @@ export default function ComposeStoryModal({ onClose }: { onClose: () => void }) 
 
           {/* 4) แฮชแท็ก */}
           <div className="story-compose-page__section">
-            <span className="story-compose-page__label">แฮชแท็ก <small className="story-compose-tags__count">{tags.length}/{MAX_TAGS}</small></span>
+            <span className="story-compose-page__label">{p('แฮชแท็ก')} <small className="story-compose-tags__count">{tags.length}/{MAX_TAGS}</small></span>
             <div className="story-compose-tags">
               {tags.map((tag) => (
-                <button key={tag} type="button" className="story-tag story-tag--removable" onClick={() => setTags((prev) => prev.filter((t) => t !== tag))} title="แตะเพื่อลบ">
+                <button key={tag} type="button" className="story-tag story-tag--removable" onClick={() => setTags((prev) => prev.filter((t) => t !== tag))} title={p('แตะเพื่อลบ')}>
                   #{tag} <span aria-hidden="true">✕</span>
                 </button>
               ))}
@@ -173,8 +178,8 @@ export default function ComposeStoryModal({ onClose }: { onClose: () => void }) 
                     }}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(tagInput) } }}
                     onBlur={() => addTag(tagInput)}
-                    placeholder="พิมพ์แล้วกด Enter"
-                    aria-label="เพิ่มแฮชแท็ก"
+                    placeholder={p('พิมพ์แล้วกด Enter')}
+                    aria-label={p('เพิ่มแฮชแท็ก')}
                   />
                 </div>
               )}
@@ -183,20 +188,20 @@ export default function ComposeStoryModal({ onClose }: { onClose: () => void }) 
 
           {/* 5) ระบุตัวตน / ไม่ระบุตัวตน */}
           <div className="story-compose-page__row">
-            <span className="story-compose-page__label">{isAnonymous ? 'โพสต์แบบไม่ระบุตัวตน' : 'โพสต์แบบระบุตัวตน'}</span>
+            <span className="story-compose-page__label">{isAnonymous ? p('โพสต์แบบไม่ระบุตัวตน') : p('โพสต์แบบระบุตัวตน')}</span>
             <button
               className={`story-compose-page__toggle story-compose-page__switch${isAnonymous ? ' is-on' : ''}`}
               onClick={() => setIsAnonymous((v) => !v)}
               aria-pressed={isAnonymous}
             >
-              {isAnonymous ? '🕶️ ไม่ระบุตัวตน' : '🙂 ระบุตัวตน'}
+              {isAnonymous ? p('🕶️ ไม่ระบุตัวตน') : p('🙂 ระบุตัวตน')}
             </button>
           </div>
         </div>
 
         <div className="story-compose-page__actions">
-          <button className="lb-btn lb-btn--ghost" onClick={onClose}>ยกเลิก</button>
-          <button className="lb-btn" onClick={handleSubmit} disabled={!canPost || loadingImages}>โพสต์</button>
+          <button className="lb-btn lb-btn--ghost" onClick={onClose}>{p('ยกเลิก')}</button>
+          <button className="lb-btn" onClick={handleSubmit} disabled={!canPost || loadingImages}>{p('โพสต์')}</button>
         </div>
       </div>
     </div>

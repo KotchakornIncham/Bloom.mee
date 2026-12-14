@@ -1,6 +1,7 @@
-import { useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import type { MoodCategory, MoodTypeValue } from '../../types'
 import { MOOD_TYPE_INFO, MOOD_CATEGORY_SUBTYPES, LEGACY_KEY_TO_CATEGORY } from '../../config/moodTypes'
 import { BADGE_ICONS } from '../../config/iconAssets'
@@ -86,6 +87,8 @@ const FLOATING_DECOR = [
 export default function MoodCheckIn({ onSubmit = () => {}, onSkip = () => {}, checkinStatus, wateredToday = false }: MoodCheckInProps) {
   useLockBodyScroll()
   useEscapeKey(onSkip)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(dialogRef)
   const { t, tv } = useLanguage()
   const [text, setText] = useState('')
   const [mood, setMood] = useState<MoodKey | null>(null)
@@ -176,7 +179,7 @@ export default function MoodCheckIn({ onSubmit = () => {}, onSkip = () => {}, ch
       ))}
 
       {/* กรอบนอก (ขอบทอง + ป้าย) — ส่วนเนื้อหาข้างในเลื่อนได้เอง ป้าย/กากบาทจึงอยู่นิ่งไม่เลื่อนตาม */}
-      <div className="mood-checkin-frame" role="dialog" aria-label={t('checkin.banner')}>
+      <div className="mood-checkin-frame" role="dialog" ref={dialogRef} tabIndex={-1} aria-modal="true" aria-label={t('checkin.banner')}>
         <div className="lb-banner mood-checkin-banner">{t('checkin.banner')}</div>
         <button type="button" className="mood-checkin-close" onClick={onSkip} disabled={isSubmitting} title={t('common.close')} aria-label={t('common.close')}>
           <img src={BADGE_ICONS.close} className="icon-img" alt="" />

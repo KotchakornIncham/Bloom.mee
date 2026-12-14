@@ -9,10 +9,11 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 vi.mock('../../../context/AudioContext', () => ({ useAudio: () => ({ playGameSound: vi.fn() }) }))
 
 import StreakCelebration from '../StreakCelebration'
+import { LanguageProvider } from '../../../context/LanguageContext'
 
 async function renderOpened(props: Parameters<typeof StreakCelebration>[0]) {
   vi.useFakeTimers()
-  render(<StreakCelebration {...props} />)
+  render(<LanguageProvider><StreakCelebration {...props} /></LanguageProvider>)
   // หีบเปิดหลัง 600ms ถึงจะเห็นข้อมูลรางวัลและปุ่ม
   await act(async () => { vi.advanceTimersByTime(700) })
   vi.useRealTimers()

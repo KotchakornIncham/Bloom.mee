@@ -7,6 +7,7 @@ import { RANK_CATEGORIES, type LeaderboardPlayer, type RankCategory } from '../.
 import { useLeaderboard } from '../../hooks/useLeaderboard'
 import { BADGE_ICONS, RANK_CATEGORY_ICONS } from '../../config/iconAssets'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
 import { useLanguage } from '../../context/LanguageContext'
 import { myRankFrom } from '../../utils/leaderboardRank'
@@ -36,6 +37,8 @@ export default function LeaderboardFullscreen({ initialCategory, me, myId, onClo
   const [cat, setCat] = useState<RankCategory>(initialCategory)
   const players = useLeaderboard(cat)
   useEscapeKey(onClose)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(dialogRef)
   useLockBodyScroll()
 
   // แถวของเราจาก backend (id จริง) ถูกตัดออก — ใช้แถว "me" ที่ใส่เองแทน ไม่งั้นชื่อเราขึ้นสองแถว
@@ -56,7 +59,7 @@ export default function LeaderboardFullscreen({ initialCategory, me, myId, onClo
   }, [cat])
 
   return createPortal(
-    <div className="lb-full" role="dialog" aria-modal="true" aria-label={t('lb.title')} onClick={onClose}>
+    <div className="lb-full" role="dialog" aria-modal="true" ref={dialogRef} tabIndex={-1} aria-label={t('lb.title')} onClick={onClose}>
       <div className="lb-full__box lb-frame" onClick={(e) => e.stopPropagation()}>
         <div className="lb-frame__banner">
           <img src={BADGE_ICONS.trophy} className="icon-img" alt="" /> {t('lb.title')}

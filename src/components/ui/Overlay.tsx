@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { backdropEnter, modalEnter } from '../../config/motion'
 import './ui.css'
 
@@ -42,30 +43,8 @@ export default function Overlay({
   useEscapeKey(onClose, open)
 
   // focus trap — วนโฟกัสอยู่ในโมดัลเท่านั้น และคืนโฟกัสให้ปุ่มเดิมเมื่อปิด
-  useEffect(() => {
-    if (!open) return
-    const previouslyFocused = document.activeElement as HTMLElement | null
-    const panel = panelRef.current
-    panel?.focus()
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || !panel) return
-      const focusables = panel.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
-      )
-      if (focusables.length === 0) return
-      const first = focusables[0]
-      const last = focusables[focusables.length - 1]
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
-    }
-
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      previouslyFocused?.focus?.()
-    }
-  }, [open])
+  // (แยกเป็น hooks/useFocusTrap.ts ให้ป็อปอัพอื่นที่ไม่ได้ใช้ Overlay ใช้ร่วมกัน — เป็นสแตก ชั้นบนสุดคุม Tab)
+  useFocusTrap(panelRef, open)
 
   return (
     <AnimatePresence>
