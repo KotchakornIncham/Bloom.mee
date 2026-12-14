@@ -3,6 +3,7 @@ import { BADGE_ICONS, ITEM_ICONS } from '../../../../config/iconAssets'
 import { describeStepChest, type StepChestReward, SPECIAL_DUST_ICON, DOUBLE_CARD_ICON } from '../../../../config/stepChest'
 import { playSfx } from '../../../../utils/audioPlayer'
 import './DiaryRewardScroll.css'
+import { formatDate, currentDateLanguage } from '../../../../utils/dateFormat'
 
 /*============================================================================*\
   DiaryRewardScroll — หน้ารางวัลประจำวันของเควสก้าวเพื่อสุขภาพ แบบ "กระดาษไดอะรี่ของฉัน"
@@ -47,7 +48,7 @@ export default function DiaryRewardScroll(props: DiaryRewardScrollProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- เล่นเสียงคลี่กระดาษครั้งเดียวตอนเปิด
   }, [])
 
-  const today = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const today = formatDate(new Date(), currentDateLanguage(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   const lines: { key: string; icon: React.ReactNode; text: React.ReactNode; highlight?: boolean }[] = [
     { key: 'steps', icon: '🦶', text: <>เดินได้ <b>{steps.toLocaleString()}</b> / {goal.toLocaleString()} ก้าว {reachedGoal ? ' ถึงเป้าแล้ว!' : ''}</> },

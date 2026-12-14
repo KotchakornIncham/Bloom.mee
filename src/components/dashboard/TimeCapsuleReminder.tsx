@@ -5,6 +5,7 @@ import {
 } from '../../utils/timeCapsules'
 import { uiSounds } from '../../utils/uiSounds'
 import '../shop/ShopItemDialog.css'
+import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
 
 /*============================================================================*\
   TimeCapsuleReminder — ป็อปอัพ "ถึงเวลาเปิดแคปซูลเวลา" (นัดทบทวนจากเควสแคปซูลเวลา)
@@ -15,7 +16,7 @@ const CHECK_EVERY_MS = 60_000
 const SNOOZE_MINUTES = 60
 
 function formatAt(iso: string): string {
-  return new Date(iso).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  return formatDate(new Date(iso), currentDateLanguage(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
 
 export default function TimeCapsuleReminder({ userId, enabled }: { userId: string; enabled: boolean }) {

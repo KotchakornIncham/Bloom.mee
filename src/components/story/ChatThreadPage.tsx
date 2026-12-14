@@ -7,6 +7,7 @@ import { sendChatMessage, useChatThreads } from '../../utils/chatStore'
 import PostPreviewMini from './PostPreviewMini'
 import { ShareIcon } from './storyIcons'
 import { WaterStreakBadge } from '../friends/FriendWater'
+import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
 
 /*============================================================================*\
   ChatThreadPage — [ใหม่ตามที่ระบุ] ห้องแชทกับเพื่อน 1 คน (แสดงแทนที่หน้าฟีด)
@@ -65,7 +66,7 @@ export default function ChatThreadPage({ friendId, friendName, onBack, onOpenPos
               ) : (
                 <div className="story-chat__bubble">{m.text}</div>
               )}
-              <span className="story-chat__time">{new Date(m.createdAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>
+              <span className="story-chat__time">{formatDate(new Date(m.createdAt), currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })}</span>
             </div>
           )
         })}

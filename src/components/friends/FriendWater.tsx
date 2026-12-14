@@ -5,6 +5,7 @@ import { useFriendWater } from '../../hooks/useFriendWater'
 import type { FriendWaterSummary, WaterStatus } from '../../utils/friendWater'
 import './FriendWater.css'
 import PageTour from '../tour/PageTour'
+import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
 
 /*============================================================================*\
   FriendWater — [ใหม่ตามที่ระบุ] รดน้ำต้นไม้ให้เพื่อน (คล้ายระบบเติมไฟ — กติกาที่ utils/friendWater.ts)
@@ -221,7 +222,7 @@ export function WaterStreakBadge({ friendId, friendName, onWater }: { friendId: 
   const streak = summary?.streak ?? 0
   const needsRecover = status === 'broken'
   const since = summary?.streakStartedOn
-    ? new Date(`${summary.streakStartedOn}T12:00:00+07:00`).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })
+    ? formatDate(new Date(`${summary.streakStartedOn}T12:00:00+07:00`), currentDateLanguage(), { day: 'numeric', month: 'short', year: 'numeric' })
     : null
 
   return (

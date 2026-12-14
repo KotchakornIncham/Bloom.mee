@@ -50,6 +50,7 @@ import { appStorage } from '../../../../utils/testerSession'
 import '../games.css'
 import './StepJourneyGame.css'
 import '../../../leaderboard/leaderboardRow.css'
+import { formatDate, currentDateLanguage } from '../../../../utils/dateFormat'
 
 const PANEL_OPEN_KEY = 'bloom.stepJourney.panelOpen'
 
@@ -450,7 +451,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
     : isCountingMotion
       ? 'กำลังนับก้าว เดินได้เลย แผนที่จะขยับเอง'
       : lastSync
-        ? `ซิงค์ล่าสุด ${lastSync.at.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} · +${lastSync.added.toLocaleString()} ก้าว`
+        ? `ซิงค์ล่าสุด ${formatDate(lastSync.at, currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })} · +${lastSync.added.toLocaleString()} ก้าว`
         : 'ยังไม่ได้ซิงค์ก้าวรอบนี้'
 
   if (loading) return <div className="step-journey-game"><GameLoadingScreen loading progress={loadPct} hint="กำลังเตรียมเส้นทางของคุณ…" /></div>

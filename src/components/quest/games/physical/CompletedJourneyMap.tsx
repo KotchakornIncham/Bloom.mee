@@ -8,13 +8,14 @@ import MapPathRenderer from './MapPathRenderer'
 import CatCompanion from './CatCompanion'
 import '../../../shop/ShopItemDialog.css'
 import './CompletedJourneyMap.css'
+import { formatDate, currentDateLanguage, bangkokDay } from '../../../../utils/dateFormat'
 
 /*============================================================================*\
   CompletedJourneyMap — ดูแผนที่ทริปที่เดินสำเร็จของ "วันนั้น" (เส้นทางเต็ม + ตัวละครที่ปลายทาง) เปิดจากสถานะ "✅ … ก้าว · สำเร็จ" ในรายการเควส / ปฏิทินโปรไฟล์
 \*============================================================================*/
 
 function formatDay(date: string): string {
-  return new Date(`${date}T00:00:00`).toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  return formatDate(bangkokDay(date), currentDateLanguage(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export default function CompletedJourneyMap({ day, onClose }: { day: StepDayRecord; onClose: () => void }) {

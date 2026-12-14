@@ -8,6 +8,8 @@ import { playSfx, stopSfx } from '../../../../utils/audioPlayer'
 import type { ParchmentTheme } from './ParchmentJournalEditor'
 import { BADGE_ICONS } from '../../../../config/iconAssets'
 import '../../../leaderboard/leaderboardRow.css'
+import { formatPostItDate, postItMonthNames, postItYearLabel } from '../../../../utils/postitDate'
+import { currentDateLanguage } from '../../../../utils/dateFormat'
 
 const C_1 = '#C7A34F'
 const C_2 = '#F3E6C8'
@@ -30,11 +32,10 @@ const THEME_ACCENT: Record<ParchmentTheme, { gold: string; paper: string; ink: s
   golden: { gold: C_4, paper: C_5, ink: C_6 },
 }
 
-const MONTHS_TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
 
+/* [launch-run-2 งาน F3] ไทย พ.ศ. / อังกฤษ ค.ศ. ตามภาษาที่เลือก (เดิมไทยตายตัว) */
 function formatDate(iso: string): string {
-  const d = new Date(iso)
-  return `${d.getDate()} ${MONTHS_TH[d.getMonth()]} ${d.getFullYear() + 543}`
+  return formatPostItDate(iso, currentDateLanguage())
 }
 function formatTime(iso: string): string {
   const d = new Date(iso)
@@ -96,11 +97,11 @@ export default function JournalHistoryModal({ theme, title, entries, onClose }: 
               <div className="journal-history__filters">
                 <select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="journal-history__select" aria-label="เดือน">
                   <option value="all">ทุกเดือน</option>
-                  {MONTHS_TH.map((m, i) => <option key={m} value={i}>{m}</option>)}
+                  {postItMonthNames(currentDateLanguage()).map((m, i) => <option key={m} value={i}>{m}</option>)}
                 </select>
                 <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="journal-history__select" aria-label="ปี">
                   <option value="all">ทุกปี</option>
-                  {availableYears.map((y) => <option key={y} value={y}>{y + 543}</option>)}
+                  {availableYears.map((y) => <option key={y} value={y}>{postItYearLabel(y, currentDateLanguage())}</option>)}
                 </select>
               </div>
 

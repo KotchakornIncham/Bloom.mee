@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { QuestGameProps } from '../../../../types.mental'
 import { useAppContext } from '../../../../context/AppContext'
 import '../games.css'
+import { formatDate, currentDateLanguage } from '../../../../utils/dateFormat'
 
 /*  ความสำเร็จ Strategic Delay (กลยุทธ์รอคอย)
     ทฤษฎี: Spacing Effect (Cepeda et al., 2008)
@@ -12,7 +13,7 @@ import '../games.css'
 function addDays(days: number): string {
   const d = new Date()
   d.setDate(d.getDate() + days)
-  return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })
+  return formatDate(d, currentDateLanguage(), { day: 'numeric', month: 'short', year: '2-digit' })
 }
 
 export default function StrategicDelayGame({ finish }: QuestGameProps) {

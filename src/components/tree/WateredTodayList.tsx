@@ -3,6 +3,7 @@ import { getWateredMeToday } from '../../services/api/friendWater.api'
 import { queryKeys } from '../../services/queryKeys'
 import { useLanguage } from '../../context/LanguageContext'
 import { WaterDrop } from '../friends/FriendWater'
+import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
 
 /** [ใหม่ตามที่ระบุ] แผงข้อมูลต้นไม้: วันนี้ใครรดน้ำให้เราบ้าง (ชื่อ + เวลา) */
 export default function WateredTodayList() {
@@ -21,7 +22,7 @@ export default function WateredTodayList() {
               <WaterDrop status="full" size={16} />
               <span style={{ flex: 1, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.username}</span>
               <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                {new Date(w.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}
+                {formatDate(new Date(w.at), currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })}
               </span>
             </li>
           ))}

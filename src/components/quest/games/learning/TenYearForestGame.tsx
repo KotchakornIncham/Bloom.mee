@@ -12,6 +12,7 @@ import { domainLabel } from '../../../../config/learningDomains'
 import { isQuestDoneNow } from '../../../../utils/questCompletion'
 import '../games.css'
 import './TenYearForest.css'
+import { formatDate, currentDateLanguage, bangkokDay } from '../../../../utils/dateFormat'
 
 /*  ป่าแห่งสิบปี (Ten-Year Forest) → "ปฏิทินการเรียนรู้" ของแต่ละคน
     ─────────────────────────────────────────────────────────────
@@ -33,8 +34,8 @@ const dayKey = (iso: string | Date) => {
   const d = new Date(iso)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
-const formatDayLong = (key: string) => new Date(`${key}T00:00:00`).toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-const formatTime = (iso: string) => new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+const formatDayLong = (key: string) => formatDate(bangkokDay(key), currentDateLanguage(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const formatTime = (iso: string) => formatDate(new Date(iso), currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
 
 interface DayEntry {
@@ -201,7 +202,7 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
       <div className="qg-card tyf-cal">
         <div className="tyf-cal__head">
           <button type="button" onClick={() => shiftMonth(-1)} aria-label="เดือนก่อน">‹</button>
-          <span>{new Date(month.y, month.m, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}</span>
+          <span>{formatDate(new Date(Date.UTC(month.y, month.m, 15)), currentDateLanguage(), { month: 'long', year: 'numeric' })}</span>
           <button type="button" onClick={() => shiftMonth(1)} aria-label="เดือนถัดไป">›</button>
         </div>
         <div className="tyf-cal__grid" role="grid">
@@ -308,7 +309,7 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
                       {/* กดชื่อเป้าหมาย → รายละเอียดที่บันทึกเสียง + หมวด/วิชา */}
                       <button type="button" className="tyf-goal__head" onClick={() => setOpenGoal(open ? null : g.id)} aria-expanded={open}>
                         <span className="tyf-goal__name">{g.skill}</span>
-                        <span className="tyf-goal__date">{new Date(g.at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} {open ? '▴' : '▾'}</span>
+                        <span className="tyf-goal__date">{formatDate(new Date(g.at), currentDateLanguage(), { day: 'numeric', month: 'short' })} {open ? '▴' : '▾'}</span>
                       </button>
                       {open && (
                         <div className="tyf-day__body">

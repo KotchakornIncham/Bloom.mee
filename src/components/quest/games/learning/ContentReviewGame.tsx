@@ -4,6 +4,7 @@ import type { QuestGameProps } from '../../../../types.mental'
 import { useAppContext } from '../../../../context/AppContext'
 import { addTimeCapsules } from '../../../../utils/timeCapsules'
 import '../games.css'
+import { formatDate, currentDateLanguage } from '../../../../utils/dateFormat'
 
 /*============================================================================*\
   ContentReviewGame — [ไฟล์ใหม่ตามที่ระบุ] แทนที่ StrategicDelayGame.tsx เดิม
@@ -37,7 +38,7 @@ function isoDateDaysFromNow(days: number): string {
 }
 
 function formatThaiDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })
+  return formatDate(new Date(iso), currentDateLanguage(), { day: 'numeric', month: 'short', year: '2-digit' })
 }
 
 export default function ContentReviewGame({ finish }: QuestGameProps) {
