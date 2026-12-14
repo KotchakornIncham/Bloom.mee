@@ -57,6 +57,8 @@ interface MoodCheckInProps {
   onSkip?: () => void
   /** รอบเช็คอินเช้า/เย็นปัจจุบัน (ProgressContext.moodCheckinStatus) — ไม่ส่ง = ไม่แสดงแถบรอบ */
   checkinStatus?: MoodCheckinStatus
+  /** [launch-run-2 งาน E] วันนี้รดน้ำต้นไม้ไปแล้ว (EXP รดน้ำได้วันละครั้ง) — แจ้งให้รู้ก่อนเช็คอินรอบนี้ */
+  wateredToday?: boolean
 }
 
 // อิโมจิลอยตัวเบาๆ ในพื้นหลัง (ตกแต่งล้วนๆ ไม่โต้ตอบ) — ตำแหน่ง/จังหวะ/ขนาดสุ่มไว้ล่วงหน้า
@@ -81,7 +83,7 @@ const FLOATING_DECOR = [
  *  - [แก้ตามที่ระบุ] AI วิเคราะห์แล้วแสดงอารมณ์ที่ได้ไว้ใต้ปุ่มวิเคราะห์ (ไม่เด้งป็อปอัปทับการ์ดแล้ว)
  *    ผู้ใช้เลือก/แก้อารมณ์ต่อในกริดด้านล่าง แล้วค่อยกดรดน้ำต้นไม้ที่ปุ่มท้ายการ์ด
  */
-export default function MoodCheckIn({ onSubmit = () => {}, onSkip = () => {}, checkinStatus }: MoodCheckInProps) {
+export default function MoodCheckIn({ onSubmit = () => {}, onSkip = () => {}, checkinStatus, wateredToday = false }: MoodCheckInProps) {
   useLockBodyScroll()
   useEscapeKey(onSkip)
   const { t, tv } = useLanguage()
@@ -199,6 +201,9 @@ export default function MoodCheckIn({ onSubmit = () => {}, onSkip = () => {}, ch
                 </p>
               )
             })()}
+            {wateredToday && (
+              <p className="mood-checkin-hint" data-testid="checkin-watered-today" style={{ marginTop: 4 }}>{t('checkin.wateredToday')}</p>
+            )}
           </div>
 
           {/* Journal input */}

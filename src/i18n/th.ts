@@ -508,6 +508,7 @@ export const th = {
   'quests.showSide': "แสดงเควสเสริม",
   'quests.hideSide': "ซ่อนเควสเสริม",
   'treeStats.viewMyTree': "ดูต้นไม้ของฉัน",
+  'checkin.wateredToday': "💧 วันนี้รดน้ำต้นไม้แล้ว (ได้ EXP รดน้ำวันละครั้ง) เช็คอินรอบนี้ยังบันทึกอารมณ์ได้ตามปกติ",
 } as const
 
 export type TranslationKey = keyof typeof th

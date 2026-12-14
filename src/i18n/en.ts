@@ -508,4 +508,5 @@ export const en: Record<TranslationKey, string> = {
   'quests.showSide': "Show side quests",
   'quests.hideSide': "Hide side quests",
   'treeStats.viewMyTree': "View my tree",
+  'checkin.wateredToday': "💧 Your tree is already watered today (watering EXP is once a day). This check-in still saves your mood.",
 }

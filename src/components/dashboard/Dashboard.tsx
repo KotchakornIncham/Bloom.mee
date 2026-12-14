@@ -79,6 +79,7 @@ import { computeCalorieTarget, getOverCalorieStreak, getVisibleRocks, MEALS_CHAN
 import { posterOf } from '../../utils/videoPoster'
 import PageTour from '../tour/PageTour'
 import UserAvatar from '../ui/UserAvatar'
+import { hasWateredToday } from '../../services/api/mental.api'
 const TreeSummaryModal = lazy(() => import('../tree/TreeSummaryModal'))
 // [ใหม่ — ฟีเจอร์สตอรี่] เดิมปุ่มนี้ชื่อ "โพสต์" (📝) เป็น placeholder ล้วนๆ (setInfoAlert
 // เฉยๆ) ตอนนี้เปลี่ยนเป็น "สตอรี่" เปิดหน้า Feed/Search/Activity/Profile ภายในตัวเองจริง
@@ -1112,6 +1113,7 @@ export default function Dashboard() {
               {/* [แก้ตามที่ระบุ] กด "รดน้ำต้นไม้" หลังเช็คอินเสร็จ → บัวรดน้ำขึ้นมารดน้ำต้นไม้ทันที */}
               <MoodCheckIn
                 checkinStatus={moodCheckinStatus}
+                wateredToday={hasWateredToday(userData.id)}
                 onSubmit={async (mood, subMood, text) => { await handleMoodSubmit(mood, subMood, text); setWateringKey((k) => k + 1) }}
                 onSkip={() => closeModal('moodCheckin')}
               />

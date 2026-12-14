@@ -433,12 +433,12 @@ export function MentalProvider({ children }: { children: ReactNode }) {
     }
     // โหมด live: เช็คอินอารมณ์ = "รดน้ำต้นไม้ประจำวัน" → POST /tree/water (ได้ EXP + นับ streak
     // วันละครั้งตามเวลาไทย ซ้ำในวันเดียวกัน backend ปฏิเสธเอง) โหมด mock คืน null ไม่มีผล
-    mentalApi.waterTree()
+    mentalApi.waterTree(userData.id)
       // รวมกับข้อมูลล่าสุดในแคช ไม่ใช่ userData ตอนกด (กันค่า coins/stack ย้อนกลับชั่วคราว — audit #16)
       .then((res) => { if (res) mergeUserPatch(res.user) })
       .catch(() => { /* รดน้ำไม่สำเร็จ ไม่กระทบการเช็คอิน */ })
     closeModal('moodCheckin')
-  }, [submitMoodPotion, recordMoodEntry, closeModal, mergeUserPatch, postIts.length])
+  }, [submitMoodPotion, recordMoodEntry, closeModal, mergeUserPatch, postIts.length, userData.id])
 
   /* ── ตัวจุดชนวนตามรอบ: ถึงกำหนดตรวจประจำเดือนแล้วให้เด้งตอนเปิดแอป ──
      [หมายเหตุ react-hooks/set-state-in-effect] ที่นี่ "sync" กับนาฬิกาจริงของเครื่อง
