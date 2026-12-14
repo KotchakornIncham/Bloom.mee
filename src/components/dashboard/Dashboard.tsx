@@ -378,17 +378,22 @@ export default function Dashboard() {
      localStorage (client state ล้วนๆ ไม่ใช่ข้อมูล backend — ตรงตาม convention ของ
      usePersistentState) เทียบกับอันดับปัจจุบันที่ LeaderboardPanel คำนวณจริงแล้วส่งขึ้นมา
      ผ่าน onMyRankChange ทุกครั้งที่ leaderboard คำนวณใหม่ (ดู handleMyRankChange ด้านล่าง) */
-  const [lastKnownRank, setLastKnownRank] = usePersistentState<number | null>('last-known-rank', null)
+  /* [launch-run-2] เก็บคู่กับ userId — เดิมเก็บแค่ตัวเลข สลับบัญชีในเครื่องเดียวกันแล้วเอาอันดับของอีกคนมาเทียบ
+     (ค่าเก่าที่เป็นตัวเลขล้วนถือว่า "ยังไม่มีข้อมูล" ไม่เด้ง popup) */
+  const [lastKnownRankRaw, setLastKnownRank] = usePersistentState<{ userId: string; rank: number } | number | null>('last-known-rank', null)
+  const lastKnownRank = lastKnownRankRaw && typeof lastKnownRankRaw === 'object' && lastKnownRankRaw.userId === userData.id
+    ? lastKnownRankRaw.rank : null
   const [rankUpInfo, setRankUpInfo] = useState<{ from: number; to: number } | null>(null)
 
   const handleMyRankChange = (rank: number) => {
+    if (!userData.id) return
     // อันดับดีขึ้น (เลขน้อยลง) เทียบกับครั้งก่อน และไม่ใช่ครั้งแรกที่ยังไม่เคยมีข้อมูลเก่า
     // (lastKnownRank === null) → เปิด popup แจ้ง
     if (lastKnownRank !== null && rank < lastKnownRank) {
       setRankUpInfo({ from: lastKnownRank, to: rank })
     }
     if (rank !== lastKnownRank) {
-      setLastKnownRank(rank)
+      setLastKnownRank({ userId: userData.id, rank })
     }
   }
 

@@ -3,7 +3,7 @@ import { MBTI_TREE_THEME, type MbtiType } from '../../types';
 import MiniTree from '../tree/MiniTree';
 import UserAvatar from '../ui/UserAvatar'
 import { RANK_CATEGORIES, type LeaderboardPlayer, type RankCategory } from '../../config/leaderboardData';
-import { useLeaderboard } from '../../hooks/useLeaderboard';
+import { useLeaderboard, useLeaderboardReady } from '../../hooks/useLeaderboard';
 import { BADGE_ICONS, RANK_CATEGORY_ICONS } from '../../config/iconAssets';
 import './leaderboardRow.css';
 import LeaderboardFullscreen from './LeaderboardFullscreen';
@@ -66,6 +66,7 @@ export default function LeaderboardPanel({
   // รายชื่อจาก backend จริง (GET /users/leaderboard) ในโหมด live / รายชื่อจำลองในโหมด mock
   const players = useLeaderboard(cat);
   const overallPlayers = useLeaderboard('level');
+  const overallReady = useLeaderboardReady('level');
   const sorted = [...players].sort(
     (a, b) => b[cat] - a[cat]
   );
@@ -88,8 +89,10 @@ export default function LeaderboardPanel({
   const myRankOverall = computeMyRank('level');
 
   useEffect(() => {
+    // รอข้อมูลจริงก่อน — ระหว่างโหลดรายชื่อว่างทำให้ได้ #1 ปลอม (ป๊อปอัพเลื่อนอันดับเด้งผิด)
+    if (!overallReady) return;
     onMyRankChange?.(myRankOverall);
-  }, [myRankOverall, onMyRankChange]);
+  }, [overallReady, myRankOverall, onMyRankChange]);
 
   /* [ย่อขนาด + กรอบใหม่ — Part D] กรอบเขียวเข้มขอบทอง + ป้ายหัวข้อแบบม้วนกระดาษลอยทับขอบบน
      + แผ่นเนื้อหาสีครีมขอบบาง + ป้ายชื่อ "อันดับของฉัน" แยกเป็นแถบล่าง (สไตล์อยู่ใน

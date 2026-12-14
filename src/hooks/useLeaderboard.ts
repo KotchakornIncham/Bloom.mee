@@ -14,3 +14,14 @@ export function useLeaderboard(category: RankCategory): LeaderboardPlayer[] {
   })
   return data ?? (!isMockMode() ? [] : MOCK_LEADERBOARD_PLAYERS)
 }
+
+/** [launch-run-2] ข้อมูลจริงของกระดานมาถึงแล้วหรือยัง — ระหว่างโหลด useLeaderboard คืน [] ซึ่งทำให้
+ *  คำนวณอันดับตัวเองได้ #1 ชั่วคราว (เคยทำให้ป๊อปอัพ "เลื่อนอันดับ" เด้งผิดหลังรีเฟรช) */
+export function useLeaderboardReady(category: RankCategory): boolean {
+  const { data } = useQuery({
+    queryKey: [...queryKeys.leaderboard, category],
+    queryFn: () => getLeaderboard(category),
+    staleTime: 60_000,
+  })
+  return data !== undefined || isMockMode()
+}
