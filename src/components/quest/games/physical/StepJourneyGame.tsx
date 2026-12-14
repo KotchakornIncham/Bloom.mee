@@ -51,6 +51,7 @@ import '../games.css'
 import './StepJourneyGame.css'
 import '../../../leaderboard/leaderboardRow.css'
 import { formatDate, currentDateLanguage } from '../../../../utils/dateFormat'
+import { tr } from '../../../../i18n/phrases'
 
 const PANEL_OPEN_KEY = 'bloom.stepJourney.panelOpen'
 
@@ -454,14 +455,14 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
         ? `ซิงค์ล่าสุด ${formatDate(lastSync.at, currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })} · +${lastSync.added.toLocaleString()} ก้าว`
         : 'ยังไม่ได้ซิงค์ก้าวรอบนี้'
 
-  if (loading) return <div className="step-journey-game"><GameLoadingScreen loading progress={loadPct} hint="กำลังเตรียมเส้นทางของคุณ…" /></div>
+  if (loading) return <div className="step-journey-game"><GameLoadingScreen loading progress={loadPct} hint={tr('กำลังเตรียมเส้นทางของคุณ…')} /></div>
 
   if (!journey && completedToday) return <CompletedTripView day={completedToday} onClose={exit} />
 
   if (!journey || (!visualMapDef && !showSummary)) {
     return (
       <div className="step-journey-game step-journey-game--center">
-        {failedNotice && <div className="qg-tag qg-tag--warn step-journey-game__failed-notice">เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ ลองเลือกจุดหมายอีกครั้ง</div>}
+        {failedNotice && <div className="qg-tag qg-tag--warn step-journey-game__failed-notice">{tr('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ ลองเลือกจุดหมายอีกครั้ง')}</div>}
         {lockedNotice && <div className="qg-tag qg-tag--warn step-journey-game__failed-notice">{lockedNotice}</div>}
         <DestinationPicker onPicked={handlePickDestination} playerLevel={userData.level ?? 1} />
       </div>
@@ -477,7 +478,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
       onPointerUp={handlers.onPointerUp}
       onPointerCancel={handlers.onPointerUp}
     >
-      <GameLoadingScreen loading={!artReady} progress={loadPct} hint="กำลังวาดแผนที่…" />
+      <GameLoadingScreen loading={!artReady} progress={loadPct} hint={tr('กำลังวาดแผนที่…')} />
       {reachedGoal && <MapStars />}
       <div
         className="step-journey-game__map-canvas"
@@ -509,8 +510,8 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
       {showChestPrompt && (
         // ถึงเป้าแล้ว — ชวนแตะหีบที่เส้นชัย (ปุ่มนี้เปิดหีบได้เช่นกัน)
         <div ref={chestPromptRef} className="sjg-chest-prompt" role="status">
-          <span>🎉 ถึงเส้นชัยแล้ว! แตะหีบสมบัติเพื่อเปิด</span>
-          <button type="button" onClick={() => { void chest.open() }}>🎁 เปิดหีบ</button>
+          <span>{tr('🎉 ถึงเส้นชัยแล้ว! แตะหีบสมบัติเพื่อเปิด')}</span>
+          <button type="button" onClick={() => { void chest.open() }}>{tr('🎁 เปิดหีบ')}</button>
         </div>
       )}
 
@@ -525,13 +526,13 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
       {confirmReset && createPortal(
         <div className="sjg-confirm" role="dialog" aria-modal="true" aria-labelledby="sjg-confirm-text" onClick={() => setConfirmReset(false)}>
           <div className="sjg-confirm__card lb-card" onClick={(e) => e.stopPropagation()}>
-            <div className="lb-banner sjg-confirm__banner">เปลี่ยนจุดหมาย</div>
+            <div className="lb-banner sjg-confirm__banner">{tr('เปลี่ยนจุดหมาย')}</div>
             <div className="sjg-confirm__icon" aria-hidden="true">🗺️</div>
-            <p id="sjg-confirm-text" className="sjg-confirm__text">ต้องการยกเลิกทริปนี้และเลือกจุดหมายใหม่หรือไม่?</p>
-            <p className="sjg-confirm__sub">ความคืบหน้าของทริปนี้จะหายไป</p>
+            <p id="sjg-confirm-text" className="sjg-confirm__text">{tr('ต้องการยกเลิกทริปนี้และเลือกจุดหมายใหม่หรือไม่?')}</p>
+            <p className="sjg-confirm__sub">{tr('ความคืบหน้าของทริปนี้จะหายไป')}</p>
             <div className="sjg-confirm__actions">
-              <button className="lb-btn lb-btn--ghost" onClick={() => setConfirmReset(false)}>เดินทางต่อ</button>
-              <button className="lb-btn" onClick={handleAbandon}>เริ่มใหม่</button>
+              <button className="lb-btn lb-btn--ghost" onClick={() => setConfirmReset(false)}>{tr('เดินทางต่อ')}</button>
+              <button className="lb-btn" onClick={handleAbandon}>{tr('เริ่มใหม่')}</button>
             </div>
           </div>
         </div>,
@@ -561,8 +562,8 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
           onClick={togglePanel}
           aria-expanded={panelOpen}
           aria-controls="step-journey-side-panel"
-          aria-label={panelOpen ? 'ซ่อนข้อมูลการเดินทาง' : 'แสดงข้อมูลการเดินทาง'}
-          title={panelOpen ? 'ซ่อนข้อมูลการเดินทาง' : 'แสดงข้อมูลการเดินทาง'}
+          aria-label={panelOpen ? tr('ซ่อนข้อมูลการเดินทาง') : tr('แสดงข้อมูลการเดินทาง')}
+          title={panelOpen ? tr('ซ่อนข้อมูลการเดินทาง') : tr('แสดงข้อมูลการเดินทาง')}
         >
           {/* [แก้ตามที่ระบุ] กลับไปใช้รูปนกฮูกเดิม (OwlAvatar.webp) */}
           <img src={OWL_AVATAR_ICON} alt="" className="step-journey-game__panel-toggle-img" />
@@ -588,7 +589,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
           />
 
           <div className="step-journey-game__controls">
-            <span className="sjg-sync-label">อัปเดตก้าววันนี้</span>
+            <span className="sjg-sync-label">{tr('อัปเดตก้าววันนี้')}</span>
             {dataSource !== 'manual' && (
               <button
                 type="button"
@@ -598,7 +599,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
                 aria-busy={isSyncing}
               >
                 <span className="sjg-sync-main__icon" aria-hidden="true">{isSyncing ? '⏳' : isCountingMotion ? '⏹️' : '🔄'}</span>
-                <span>{isCountingMotion ? 'หยุดนับก้าว' : SYNC_LABEL[dataSource]}</span>
+                <span>{isCountingMotion ? tr('หยุดนับก้าว') : SYNC_LABEL[dataSource]}</span>
               </button>
             )}
             <p className="sjg-sync-status" role="status">{syncStatusText}</p>
@@ -612,11 +613,11 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
                 onBlur={commitManualSteps}
                 onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
                 placeholder={`ก้าววันนี้ เช่น ${dailyStepTarget}`}
-                aria-label="จำนวนก้าวรวมของวันนี้"
+                aria-label={tr('จำนวนก้าวรวมของวันนี้')}
                 enterKeyHint="done"
                 className="qg-input step-journey-game__step-input"
               />
-              <button type="button" className="sjg-manual-save" onClick={commitManualSteps}>บันทึก</button>
+              <button type="button" className="sjg-manual-save" onClick={commitManualSteps}>{tr('บันทึก')}</button>
             </div>
             {syncError && <p className="qg-tag qg-tag--danger step-journey-game__sync-error">⚠️ {syncError}</p>}
           </div>
@@ -627,7 +628,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
             onClick={() => setConfirmReset(true)}
             disabled={tripActualSteps > 0}
           >
-            {tripActualSteps > 0 ? 'เปลี่ยนแผนที่ได้เฉพาะก่อนเริ่มนับก้าว' : 'เปลี่ยนแผนที่วันนี้'}
+            {tripActualSteps > 0 ? tr('เปลี่ยนแผนที่ได้เฉพาะก่อนเริ่มนับก้าว') : tr('เปลี่ยนแผนที่วันนี้')}
           </button>
         </div>
       )}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTypewriter } from '../../../../hooks/useTypewriter'
 import { playSfx, stopSfx } from '../../../../utils/audioPlayer'
+import { tr } from '../../../../i18n/phrases'
 
 const C_1 = '#2D2013'
 const C_2 = '#C7A34F'
@@ -87,7 +88,7 @@ export default function ParchmentJournalEditor({
               : <div style={{ fontSize: 48, marginBottom: 12 }}>{theme === 'golden' ? '🛡️' : '📖'}</div>}
             <p className="parchment-editor__ask-text">{askQuestion}</p>
             <button className="lb-btn lb-btn--wide" onClick={() => setStage('writing')}>
-              เริ่มเขียน
+              {tr('เริ่มเขียน')}
             </button>
           </motion.div>
         )}
@@ -116,21 +117,21 @@ export default function ParchmentJournalEditor({
               onClick={handleSubmit}
               disabled={!text.trim() || stage === 'reflecting'}
             >
-              {stage === 'reflecting' ? 'กำลังอ่าน...' : submitLabel}
+              {stage === 'reflecting' ? tr('กำลังอ่าน...') : submitLabel}
             </button>
           </motion.div>
         )}
 
         {stage === 'done' && (
           <motion.div key="done" className="parchment-editor__reflection lb-card" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="parchment-editor__reflection-title">เสียงสะท้อนกลับมา</div>
+            <div className="parchment-editor__reflection-title">{tr('เสียงสะท้อนกลับมา')}</div>
             <p className="parchment-editor__reflection-text">
               {displayedText}
               {!isDone && <span className="parchment-editor__reflection-caret">▍</span>}
             </p>
             {isDone && (
               <button className="lb-btn lb-btn--wide" style={{ marginTop: 16 }} onClick={handleClaim}>
-                รับพลัง
+                {tr('รับพลัง')}
               </button>
             )}
           </motion.div>

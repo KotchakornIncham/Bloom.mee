@@ -6,6 +6,7 @@ import { REST_LOG_CHANGED_EVENT, activeRest, loadRestSessions, restTotals, compl
 import { isQuestDoneNow } from '../../../../utils/questCompletion'
 import '../games.css'
 import './RestReminder.css'
+import { tr } from '../../../../i18n/phrases'
 
 /*  ผู้พิทักษ์การพักผ่อน (Guardian of Rest)
     ─────────────────────────────────────────────────────────────
@@ -49,26 +50,26 @@ export default function GuardianOfRestGame({ exit, finish }: QuestGameProps) {
 
         {active && (
           <>
-            <div className="rest-timer__phase">กำลังพักผ่อน…</div>
+            <div className="rest-timer__phase">{tr('กำลังพักผ่อน…')}</div>
             <div className="rest-timer__clock" role="timer" aria-live="off">{mmss(remaining)}</div>
           </>
         )}
 
         <div className="rest-timer__total">
-          <span>เวลาพักผ่อนที่ทำได้วันนี้</span>
-          <strong>{todayMinutes} นาที</strong>
+          <span>{tr('เวลาพักผ่อนที่ทำได้วันนี้')}</span>
+          <strong>{todayMinutes} {tr('นาที')}</strong>
         </div>
-        {totalMinutes > todayMinutes && <p className="qg-hint">สะสมทั้งหมด {totalMinutes} นาที</p>}
+        {totalMinutes > todayMinutes && <p className="qg-hint">{tr('สะสมทั้งหมด')} {totalMinutes} {tr('นาที')}</p>}
       </div>
 
       {restDone && !claimedToday && (
-        <button className="qg-btn" onClick={() => finish({ restMinutes: todayMinutes })}>พักครบ 15 นาทีแล้ว รับรางวัล</button>
+        <button className="qg-btn" onClick={() => finish({ restMinutes: todayMinutes })}>{tr('พักครบ 15 นาทีแล้ว รับรางวัล')}</button>
       )}
       {!restDone && !claimedToday && (
-        <p className="qg-hint">{active ? 'พักให้ครบเวลาก่อนนะ แล้วกลับมารับรางวัลที่นี่' : 'จดจ่อในโหมดจดจ่อให้ครบ 90 นาที ระบบจะเริ่มจับเวลาพัก 15 นาทีให้เอง'}</p>
+        <p className="qg-hint">{active ? tr('พักให้ครบเวลาก่อนนะ แล้วกลับมารับรางวัลที่นี่') : tr('จดจ่อในโหมดจดจ่อให้ครบ 90 นาที ระบบจะเริ่มจับเวลาพัก 15 นาทีให้เอง')}</p>
       )}
-      {claimedToday && <p className="qg-hint">รับรางวัลการพักผ่อนของวันนี้แล้ว 🦉</p>}
-      <button className="qg-btn qg-btn--ghost" onClick={exit}>ปิดหน้านี้</button>
+      {claimedToday && <p className="qg-hint">{tr('รับรางวัลการพักผ่อนของวันนี้แล้ว 🦉')}</p>}
+      <button className="qg-btn qg-btn--ghost" onClick={exit}>{tr('ปิดหน้านี้')}</button>
     </div>
   )
 }

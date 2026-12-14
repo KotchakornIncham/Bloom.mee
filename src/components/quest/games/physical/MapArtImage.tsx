@@ -4,6 +4,7 @@ import { cachedMapArt, renderMapArt, type MapArtResult } from './mapgen/renderMa
 import { artIdOf } from './mapgen/prepareArt'
 import { generatedArtSize } from './mapArtLoader'
 import './MapArtImage.css'
+import { tr } from '../../../../i18n/phrases'
 
 /** ภาพพื้นหลังของแผนที่ — ภาพวาด (artAsset → <img>) หรือภาพที่วาดด้วยโค้ด (generated → <canvas>
  *  คัดลอกจากภาพที่วาดไว้ครั้งเดียวในแคช) · ระหว่างวาดแสดงพื้นรอแบบเบาๆ (ไม่ใช่จอว่าง)
@@ -40,8 +41,8 @@ export default function MapArtImage({ mapDef, className, variant = 'scene', onEr
   }
   if (!art) {
     return (
-      <div className={`${className ?? ''} map-art-image__pending`} role="img" aria-label="กำลังวาดแผนที่">
-        <span className="map-art-image__pending-label">กำลังวาดแผนที่…</span>
+      <div className={`${className ?? ''} map-art-image__pending`} role="img" aria-label={tr('กำลังวาดแผนที่')}>
+        <span className="map-art-image__pending-label">{tr('กำลังวาดแผนที่…')}</span>
       </div>
     )
   }

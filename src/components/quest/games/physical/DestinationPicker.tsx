@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { isMapUnlocked, JOURNEY_MAPS } from '../../../../config/journeyMaps'
 import MapArtImage from './MapArtImage'
 import './DestinationPicker.css'
+import { tr } from '../../../../i18n/phrases'
 
 interface DestinationPickerProps {
   onPicked: (mapId: string) => void
@@ -55,8 +56,8 @@ export default function DestinationPicker({ onPicked, playerLevel }: Destination
   return (
     <div className="destination-picker">
       <div className="destination-picker__header">
-        <h2>เลือกแผนที่เดินวันนี้</h2>
-        <p>1 วัน = 1 ทริป เดินให้ถึงเป้าก้าววันนี้ เปิดกล่องสมบัติระหว่างทาง แล้วรับรางวัลประจำวัน</p>
+        <h2>{tr('เลือกแผนที่เดินวันนี้')}</h2>
+        <p>{tr('1 วัน = 1 ทริป เดินให้ถึงเป้าก้าววันนี้ เปิดกล่องสมบัติระหว่างทาง แล้วรับรางวัลประจำวัน')}</p>
       </div>
       
       <div 
@@ -83,12 +84,12 @@ export default function DestinationPicker({ onPicked, playerLevel }: Destination
                 {locked && (
                   <div className="destination-picker__lock">
                     <span className="destination-picker__lock-icon" aria-hidden="true">🔒</span>
-                    <span>ปลดล็อกที่ Lv.{m.unlockLevel}</span>
+                    <span>{tr('ปลดล็อกที่ Lv.')}{m.unlockLevel}</span>
                   </div>
                 )}
               </div>
               <div className="destination-picker__info">
-                <span className="destination-picker__order">แผนที่ {m.order}</span>
+                <span className="destination-picker__order">{tr('แผนที่')} {m.order}</span>
                 <span className="destination-picker__name">{m.name}</span>
               </div>
             </button>

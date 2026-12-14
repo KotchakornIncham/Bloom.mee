@@ -13,6 +13,7 @@ import type { PendingScreening, ScreeningAnswer } from '../../../types.mental'
 import './ScreeningPage.css'
 import { BADGE_ICONS } from '../../../config/iconAssets'
 import PageTour from '../../tour/PageTour'
+import { tr } from '../../../i18n/phrases'
 
 const C_1 = '#9B8FD8'
 
@@ -87,21 +88,21 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
       <PageTour tourId="screening" />
 
       {stage !== 'result' && (
-        <button className="screening__close" onClick={onDismiss} title="ปิด"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+        <button className="screening__close" onClick={onDismiss} title={tr('ปิด')}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
       )}
 
       {/* ── เกริ่นนำ ── */}
       {stage === 'intro' && (
         <div className="screening__card">
           <div className="screening__icon">🌙</div>
-          <h1>ขอชวนสำรวจใจสักครู่</h1>
+          <h1>{tr('ขอชวนสำรวจใจสักครู่')}</h1>
           <p className="screening__reason">{pending.reason}</p>
           <div className="screening__notice">
-            <p>คำถาม 5 ข้อ ถามถึงความรู้สึกใน <strong>2 สัปดาห์ที่ผ่านมา</strong></p>
-            <p>ไม่มีคำตอบถูกหรือผิด และไม่มีใครเห็นคำตอบของคุณนอกจากตัวคุณเอง</p>
+            <p>{tr('คำถาม 5 ข้อ ถามถึงความรู้สึกใน')} <strong>{tr('2 สัปดาห์ที่ผ่านมา')}</strong></p>
+            <p>{tr('ไม่มีคำตอบถูกหรือผิด และไม่มีใครเห็นคำตอบของคุณนอกจากตัวคุณเอง')}</p>
           </div>
-          <button className="screening__cta" onClick={() => setStage('quiz')}>เริ่มตอบคำถาม</button>
-          <button className="screening__skip" onClick={onDismiss}>ขอข้ามไว้ก่อน</button>
+          <button className="screening__cta" onClick={() => setStage('quiz')}>{tr('เริ่มตอบคำถาม')}</button>
+          <button className="screening__skip" onClick={onDismiss}>{tr('ขอข้ามไว้ก่อน')}</button>
         </div>
       )}
 
@@ -109,7 +110,7 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
       {stage === 'quiz' && (
         <div className="screening__card">
           <div className="screening__progress"><div style={{ width: `${progress}%` }} /></div>
-          <div className="screening__step">ข้อ {index + 1} จาก {SCREENING_QUESTIONS.length}</div>
+          <div className="screening__step">{tr('ข้อ')} {index + 1} {tr('จาก')} {SCREENING_QUESTIONS.length}</div>
           <h2 className="screening__question">{current.text}</h2>
           <p className="screening__hint">{current.hint}</p>
 
@@ -127,7 +128,7 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
           </div>
 
           {index > 0 && (
-            <button className="screening__skip" onClick={() => setIndex((i) => i - 1)}>ย้อนกลับข้อก่อนหน้า</button>
+            <button className="screening__skip" onClick={() => setIndex((i) => i - 1)}>{tr('ย้อนกลับข้อก่อนหน้า')}</button>
           )}
         </div>
       )}
@@ -137,14 +138,14 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
         <div className="screening__card screening__card--result">
           <div className="screening__icon">{plan.emoji}</div>
           <div className="screening__score">
-            <strong>{total}</strong><span>/ 15 คะแนน</span>
+            <strong>{total}</strong><span>{tr('/ 15 คะแนน')}</span>
           </div>
           <div className="screening__risk-badge">{plan.headline}</div>
 
           {/* [แก้ตามที่ระบุ] มาตรวัดความเสี่ยงภาวะซึมเศร้า — คะแนนอยู่ช่วงไหน (ต่ำ 0-4 / ปานกลาง 5-9 / สูง 10-15) */}
           <div className="screening__meter" aria-label={`ความเสี่ยงภาวะซึมเศร้า ${RISK_LABEL[risk]} คะแนน ${total} จาก 15`}>
             <div className="screening__meter-title">
-              ความเสี่ยงภาวะซึมเศร้า: <strong>{RISK_LABEL[risk]}</strong>
+              {tr('ความเสี่ยงภาวะซึมเศร้า:')} <strong>{RISK_LABEL[risk]}</strong>
             </div>
             <div className="screening__meter-bar">
               <span className="screening__meter-zone screening__meter-zone--low" />
@@ -153,7 +154,7 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
               <span className="screening__meter-marker" style={{ left: `${(total / 15) * 100}%` }} />
             </div>
             <div className="screening__meter-labels">
-              <span>ต่ำ</span><span>ปานกลาง</span><span>สูง</span>
+              <span>{tr('ต่ำ')}</span><span>{tr('ปานกลาง')}</span><span>{tr('สูง')}</span>
             </div>
           </div>
 
@@ -161,7 +162,7 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
 
           {/* [แก้ตามที่ระบุ] สรุปคำตอบทั้ง 5 ข้อ */}
           <div className="screening__summary">
-            <div className="screening__summary-title">สรุปคำตอบของคุณ</div>
+            <div className="screening__summary-title">{tr('สรุปคำตอบของคุณ')}</div>
             <ul>
               {SCREENING_QUESTIONS.map((q) => {
                 const score = answers.find((a) => a.question === q.no)?.score ?? 0
@@ -176,7 +177,7 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
           </div>
 
           <div className="screening__tree-status">
-            <span>สถานะต้นไม้ของคุณตอนนี้</span>
+            <span>{tr('สถานะต้นไม้ของคุณตอนนี้')}</span>
             <strong>{plan.treeStatus}</strong>
           </div>
 
@@ -186,20 +187,20 @@ export default function ScreeningPage({ pending, onFinished, onOpenSafetyNet, on
 
           {risk === 'HIGH' && (
             <button className="screening__cta screening__cta--urgent" onClick={onOpenSafetyNet}>
-              เปิดกล่องพยาบาล · สายด่วน 1323
+              {tr('เปิดกล่องพยาบาล · สายด่วน 1323')}
             </button>
           )}
           {risk === 'MODERATE' && (
             <button className="screening__cta" onClick={onStartCalmingQuest}>
-              ไปทำเควสทอดสมอใจ (ฝึกหายใจ)
+              {tr('ไปทำเควสทอดสมอใจ (ฝึกหายใจ)')}
             </button>
           )}
           <button className={risk === 'LOW' ? 'screening__cta' : 'screening__skip'} onClick={onFinished}>
-            {risk === 'LOW' ? 'กลับไปดูแลต้นไม้ต่อ' : 'ไว้ทีหลัง กลับหน้าหลัก'}
+            {risk === 'LOW' ? tr('กลับไปดูแลต้นไม้ต่อ') : tr('ไว้ทีหลัง กลับหน้าหลัก')}
           </button>
 
           <p className="screening__disclaimer">
-            แบบประเมินนี้เป็นเครื่องมือคัดกรองเบื้องต้น ไม่ใช่การวินิจฉัยทางการแพทย์
+            {tr('แบบประเมินนี้เป็นเครื่องมือคัดกรองเบื้องต้น ไม่ใช่การวินิจฉัยทางการแพทย์')}
           </p>
         </div>
       )}

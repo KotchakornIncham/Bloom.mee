@@ -13,6 +13,7 @@ import { isQuestDoneNow } from '../../../../utils/questCompletion'
 import '../games.css'
 import './TenYearForest.css'
 import { formatDate, currentDateLanguage, bangkokDay } from '../../../../utils/dateFormat'
+import { tr } from '../../../../i18n/phrases'
 
 /*  ป่าแห่งสิบปี (Ten-Year Forest) → "ปฏิทินการเรียนรู้" ของแต่ละคน
     ─────────────────────────────────────────────────────────────
@@ -162,10 +163,10 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
       {/* [แก้ตามที่ระบุ] รางวัลรายวันของป่าแห่งสิบปี — streak ครบ 21 วันขึ้นไป กดรับได้วันละครั้ง */}
       <div className={`qg-card tyf-reward${streakReady && !claimedToday ? ' tyf-reward--ready' : ''}`}>
         <div className="tyf-reward__text">
-          <b><img src={streakReady ? BADGE_ICONS.tree : BADGE_ICONS.seed} className="icon-img" alt="" /> {claimedToday ? 'รับรางวัลวันนี้แล้ว' : streakReady ? 'รางวัลป่าแห่งสิบปีพร้อมแล้ว!' : 'เข้าแอปต่อเนื่องให้ครบ 21 วัน'}</b>
+          <b><img src={streakReady ? BADGE_ICONS.tree : BADGE_ICONS.seed} className="icon-img" alt="" /> {claimedToday ? tr('รับรางวัลวันนี้แล้ว') : streakReady ? tr('รางวัลป่าแห่งสิบปีพร้อมแล้ว!') : tr('เข้าแอปต่อเนื่องให้ครบ 21 วัน')}</b>
           <small>
             {claimedToday
-              ? 'กลับมารับใหม่พรุ่งนี้ อย่าให้ streak ขาดนะ'
+              ? tr('กลับมารับใหม่พรุ่งนี้ อย่าให้ streak ขาดนะ')
               : streakReady
                 ? `ต่อเนื่องมาแล้ว ${userData.streak} วัน รับรางวัลได้วันละครั้ง`
                 : `ตอนนี้ ${userData.streak}/${TEN_YEAR_FOREST_STREAK_DAYS} วัน ครบแล้วรับรางวัลได้ทุกวัน`}
@@ -178,32 +179,32 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
         </div>
         {streakReady && !claimedToday && (
           <button type="button" className="qg-btn tyf-reward__btn" onClick={() => finish({ streakDays: userData.streak })}>
-            รับรางวัล
+            {tr('รับรางวัล')}
           </button>
         )}
       </div>
 
       <div className="qg-stat-grid">
-        <div className="qg-stat"><strong>{userData.streak}</strong><span>วันต่อเนื่อง</span></div>
-        <div className="qg-stat"><strong>{[...marks.values()].filter((s) => s.has('learn')).length}</strong><span>วันที่เรียนรู้</span></div>
-        <div className="qg-stat"><strong>{reviewed}/{dueReviews}</strong><span>ทบทวนจริง</span></div>
+        <div className="qg-stat"><strong>{userData.streak}</strong><span>{tr('วันต่อเนื่อง')}</span></div>
+        <div className="qg-stat"><strong>{[...marks.values()].filter((s) => s.has('learn')).length}</strong><span>{tr('วันที่เรียนรู้')}</span></div>
+        <div className="qg-stat"><strong>{reviewed}/{dueReviews}</strong><span>{tr('ทบทวนจริง')}</span></div>
       </div>
 
       {/* [เพิ่มตามที่ระบุ] เป้าหมาย / สิ่งที่จะทบทวน — กดแล้วขึ้นป็อปอัป */}
       <div className="tyf-shortcuts">
         <button type="button" className="tyf-shortcut" onClick={() => setPanel('goals')}>
-          <span aria-hidden="true">🎯</span><b>เป้าหมาย</b><small>{goals.length} เป้า</small>
+          <span aria-hidden="true">🎯</span><b>{tr('เป้าหมาย')}</b><small>{goals.length} {tr('เป้า')}</small>
         </button>
         <button type="button" className="tyf-shortcut" onClick={() => setPanel('reviews')}>
-          <span aria-hidden="true">📅</span><b>สิ่งที่จะทบทวน</b><small>{capsules.filter((c) => !c.doneAt).length} รายการรอทบทวน</small>
+          <span aria-hidden="true">📅</span><b>{tr('สิ่งที่จะทบทวน')}</b><small>{capsules.filter((c) => !c.doneAt).length} {tr('รายการรอทบทวน')}</small>
         </button>
       </div>
 
       <div className="qg-card tyf-cal">
         <div className="tyf-cal__head">
-          <button type="button" onClick={() => shiftMonth(-1)} aria-label="เดือนก่อน">‹</button>
+          <button type="button" onClick={() => shiftMonth(-1)} aria-label={tr('เดือนก่อน')}>‹</button>
           <span>{formatDate(new Date(Date.UTC(month.y, month.m, 15)), currentDateLanguage(), { month: 'long', year: 'numeric' })}</span>
-          <button type="button" onClick={() => shiftMonth(1)} aria-label="เดือนถัดไป">›</button>
+          <button type="button" onClick={() => shiftMonth(1)} aria-label={tr('เดือนถัดไป')}>›</button>
         </div>
         <div className="tyf-cal__grid" role="grid">
           {WEEKDAYS.map((w) => <span key={w} className="tyf-cal__wd">{w}</span>)}
@@ -232,46 +233,46 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
           })}
         </div>
         <div className="tyf-cal__legend">
-          <span><i className="tyf-dot tyf-dot--learn" /> เรียนรู้</span>
-          <span><i className="tyf-dot tyf-dot--review" /> ทบทวน</span>
-          <span><i className="tyf-dot tyf-dot--plan" /> แพลนทบทวน</span>
+          <span><i className="tyf-dot tyf-dot--learn" /> {tr('เรียนรู้')}</span>
+          <span><i className="tyf-dot tyf-dot--review" /> {tr('ทบทวน')}</span>
+          <span><i className="tyf-dot tyf-dot--plan" /> {tr('แพลนทบทวน')}</span>
         </div>
       </div>
 
       {selected && entry && createPortal(
         <div className="tyf-popup" role="dialog" aria-modal="true" aria-labelledby="tyf-popup-date" onClick={() => setSelected(null)}>
           <div className="tyf-popup__card" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="tyf-popup__close" onClick={() => setSelected(null)} aria-label="ปิด">
+            <button type="button" className="tyf-popup__close" onClick={() => setSelected(null)} aria-label={tr('ปิด')}>
               <img src={BADGE_ICONS.close} className="icon-img" alt="" />
             </button>
             <div id="tyf-popup-date" className="tyf-day__date">{formatDayLong(selected)}</div>
             {empty ? (
-              <p className="qg-hint">{selected > todayKey ? 'ยังไม่มีแพลนทบทวนในวันนี้' : 'วันนี้ยังไม่มีบันทึกการเรียนรู้'}</p>
+              <p className="qg-hint">{selected > todayKey ? tr('ยังไม่มีแพลนทบทวนในวันนี้') : tr('วันนี้ยังไม่มีบันทึกการเรียนรู้')}</p>
             ) : (
               <div className="tyf-day__body">
                 {entry.goals.map((g, i) => (
-                  <div key={`g${i}`} className="tyf-row"><span>🎯</span><span><b>เป้าหมาย:</b> {g.skill}{g.improvement ? ` - ${g.improvement}` : ''}</span></div>
+                  <div key={`g${i}`} className="tyf-row"><span>🎯</span><span><b>{tr('เป้าหมาย:')}</b> {g.skill}{g.improvement ? ` - ${g.improvement}` : ''}</span></div>
                 ))}
                 {entry.notes.map((n, i) => (
                   <div key={`n${i}`} className="tyf-row tyf-row--note">
                     <span>🧠</span>
                     <span>
-                      <b>บันทึกความรู้</b> · หมวด {n.category}<br />
-                      หัวข้อ: {n.topics.join(', ') || '-'}<br />
+                      <b>{tr('บันทึกความรู้')}</b> {tr('· หมวด')} {n.category}<br />
+                      {tr('หัวข้อ:')} {n.topics.join(', ') || '-'}<br />
                       {n.content && <span className="tyf-quote">“{n.content}”</span>}
-                      {n.total > 0 && <span className={`tyf-truth${n.recalled < n.total ? ' tyf-truth--warn' : ''}`}>จำได้จริง {n.recalled}/{n.total} หัวข้อ</span>}
+                      {n.total > 0 && <span className={`tyf-truth${n.recalled < n.total ? ' tyf-truth--warn' : ''}`}>{tr('จำได้จริง')} {n.recalled}/{n.total} {tr('หัวข้อ')}</span>}
                     </span>
                   </div>
                 ))}
                 {entry.switches.map((s, i) => (
-                  <div key={`s${i}`} className="tyf-row"><span>🔀</span><span>สลับวิชา {s.from} → {s.to}</span></div>
+                  <div key={`s${i}`} className="tyf-row"><span>🔀</span><span>{tr('สลับวิชา')} {s.from} → {s.to}</span></div>
                 ))}
                 {entry.reviews.map(({ capsule, state }) => (
                   <div key={capsule.id} className="tyf-row">
                     <span>{state === 'done' ? '✅' : state === 'missed' ? '⚠️' : '📅'}</span>
                     <span>
-                      <b>{state === 'planned' ? `นัดทบทวน ${formatTime(capsule.at)}` : 'ทบทวน'}</b> {capsule.goal ?? (capsule.topics.join(', ') || 'เนื้อหาที่นัดไว้')}
-                      {' · '}{state === 'done' ? 'ทบทวนจริงแล้ว' : state === 'missed' ? 'ถึงกำหนดแต่ยังไม่ได้ทบทวน' : 'รออยู่'}
+                      <b>{state === 'planned' ? `นัดทบทวน ${formatTime(capsule.at)}` : tr('ทบทวน')}</b> {capsule.goal ?? (capsule.topics.join(', ') || tr('เนื้อหาที่นัดไว้'))}
+                      {' · '}{state === 'done' ? tr('ทบทวนจริงแล้ว') : state === 'missed' ? tr('ถึงกำหนดแต่ยังไม่ได้ทบทวน') : tr('รออยู่')}
                     </span>
                   </div>
                 ))}
@@ -279,12 +280,12 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
                   // กระจกแห่งความจริง — ความรู้สึกที่ตอบตรงๆ หลังเรียน ไม่ใช่แค่ "ทำเควสแล้ว"
                   <div className="tyf-row tyf-row--mirror">
                     <span>🪞</span>
-                    <span><b>กระจกแห่งความจริง:</b> {entry.feelings.map((f) => `${f.quest} ${REACTION_EMOJI[f.reaction]}`).join(' · ')}</span>
+                    <span><b>{tr('กระจกแห่งความจริง:')}</b> {entry.feelings.map((f) => `${f.quest} ${REACTION_EMOJI[f.reaction]}`).join(' · ')}</span>
                   </div>
                 )}
               </div>
             )}
-            <button type="button" className="tyf-popup__ok" onClick={() => setSelected(null)}>ปิด</button>
+            <button type="button" className="tyf-popup__ok" onClick={() => setSelected(null)}>{tr('ปิด')}</button>
           </div>
         </div>,
         document.body,
@@ -293,13 +294,13 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
       {panel && createPortal(
         <div className="tyf-popup" role="dialog" aria-modal="true" aria-labelledby="tyf-panel-title" onClick={closePanel}>
           <div className="tyf-popup__card" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="tyf-popup__close" onClick={closePanel} aria-label="ปิด">
+            <button type="button" className="tyf-popup__close" onClick={closePanel} aria-label={tr('ปิด')}>
               <img src={BADGE_ICONS.close} className="icon-img" alt="" />
             </button>
-            <div id="tyf-panel-title" className="tyf-day__date">{panel === 'goals' ? '🎯 เป้าหมายของฉัน' : '📅 สิ่งที่จะทบทวน'}</div>
+            <div id="tyf-panel-title" className="tyf-day__date">{panel === 'goals' ? tr('🎯 เป้าหมายของฉัน') : tr('📅 สิ่งที่จะทบทวน')}</div>
 
             {panel === 'goals' && (goals.length === 0 ? (
-              <p className="qg-hint">ยังไม่มีเป้าหมาย ตั้งเป้าในเควส "เพ่งสมาธิ / ตั้งเป้าหมาย"</p>
+              <p className="qg-hint">{tr('ยังไม่มีเป้าหมาย ตั้งเป้าในเควส "เพ่งสมาธิ / ตั้งเป้าหมาย"')}</p>
             ) : (
               <div className="tyf-list">
                 {goals.map((g) => {
@@ -313,25 +314,25 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
                       </button>
                       {open && (
                         <div className="tyf-day__body">
-                          {g.improvement && <div className="tyf-row"><span>✨</span><span><b>อยากพัฒนา:</b> {g.improvement}</span></div>}
-                          {g.notes.length === 0 && <div className="tyf-row"><span>🎙️</span><span>ยังไม่มีบันทึกเสียงหลังตั้งเป้านี้</span></div>}
+                          {g.improvement && <div className="tyf-row"><span>✨</span><span><b>{tr('อยากพัฒนา:')}</b> {g.improvement}</span></div>}
+                          {g.notes.length === 0 && <div className="tyf-row"><span>🎙️</span><span>{tr('ยังไม่มีบันทึกเสียงหลังตั้งเป้านี้')}</span></div>}
                           {g.notes.map((n) => (
                             <div key={n.id} className="tyf-row tyf-row--note">
                               <span>🎙️</span>
                               <span>
-                                <b>บันทึกเสียง</b> · {formatTime(n.createdAt)} · {Math.round(n.durationSec / 60) || 1} นาที<br />
-                                หัวข้อ: {n.topics.join(', ') || '-'}<br />
+                                <b>{tr('บันทึกเสียง')}</b> · {formatTime(n.createdAt)} · {Math.round(n.durationSec / 60) || 1} {tr('นาที')}<br />
+                                {tr('หัวข้อ:')} {n.topics.join(', ') || '-'}<br />
                                 {n.transcript && <span className="tyf-quote">“{n.transcript.length > 240 ? `${n.transcript.slice(0, 240)}…` : n.transcript}”</span>}
                                 {n.topics.length > 0 && (
                                   <span className={`tyf-truth${n.recalledTopics.length < n.topics.length ? ' tyf-truth--warn' : ''}`}>
-                                    จำได้จริง {n.recalledTopics.length}/{n.topics.length} หัวข้อ{n.missedTopics.length ? ` · ลืม: ${n.missedTopics.join(', ')}` : ''}
+                                    {tr('จำได้จริง')} {n.recalledTopics.length}/{n.topics.length} {tr('หัวข้อ')}{n.missedTopics.length ? ` · ลืม: ${n.missedTopics.join(', ')}` : ''}
                                   </span>
                                 )}
                               </span>
                             </div>
                           ))}
                           {g.subjects.length > 0 && (
-                            <div className="tyf-row"><span>🔀</span><span><b>หมวด/วิชา:</b> {g.subjects.map((x) => `${x.from} → ${x.to}`).join(' · ')}</span></div>
+                            <div className="tyf-row"><span>🔀</span><span><b>{tr('หมวด/วิชา:')}</b> {g.subjects.map((x) => `${x.from} → ${x.to}`).join(' · ')}</span></div>
                           )}
                         </div>
                       )}
@@ -342,7 +343,7 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
             ))}
 
             {panel === 'reviews' && (reviewSets.length === 0 ? (
-              <p className="qg-hint">ยังไม่มีนัดทบทวน ตั้งได้ในเควส "แคปซูลเวลา"</p>
+              <p className="qg-hint">{tr('ยังไม่มีนัดทบทวน ตั้งได้ในเควส "แคปซูลเวลา"')}</p>
             ) : (
               <div className="tyf-list">
                 {reviewSets.map((set) => {
@@ -350,8 +351,8 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
                   return (
                     <div key={set.createdAt} className="tyf-review">
                       <div className="tyf-review__what">
-                        <b>{first.goal ?? 'เนื้อหาที่นัดทบทวน'}</b>
-                        {first.topics.length > 0 && <span> · หัวข้อ: {first.topics.join(', ')}</span>}
+                        <b>{first.goal ?? tr('เนื้อหาที่นัดทบทวน')}</b>
+                        {first.topics.length > 0 && <span> {tr('· หัวข้อ:')} {first.topics.join(', ')}</span>}
                       </div>
                       {/* ด่านทบทวนตามลำดับ (ด่าน 1 → 2 → 3 ตามวันนัด) */}
                       <ol className="tyf-review__stages">
@@ -359,9 +360,9 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
                           const state = c.doneAt ? 'done' : new Date(c.at).getTime() <= now ? 'missed' : 'planned'
                           return (
                             <li key={c.id} className={`tyf-stage tyf-stage--${state}`}>
-                              <span className="tyf-stage__num">ด่าน {i + 1}</span>
+                              <span className="tyf-stage__num">{tr('ด่าน')} {i + 1}</span>
                               <span className="tyf-stage__when">{formatDayLong(dayKey(c.at))} {formatTime(c.at)}</span>
-                              <span className="tyf-stage__state">{state === 'done' ? '✅ ทบทวนแล้ว' : state === 'missed' ? '⚠️ ถึงกำหนดแล้ว' : '⏳ รออยู่'}</span>
+                              <span className="tyf-stage__state">{state === 'done' ? tr('✅ ทบทวนแล้ว') : state === 'missed' ? tr('⚠️ ถึงกำหนดแล้ว') : tr('⏳ รออยู่')}</span>
                             </li>
                           )
                         })}
@@ -372,14 +373,14 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
               </div>
             ))}
 
-            <button type="button" className="tyf-popup__ok" onClick={closePanel}>ปิด</button>
+            <button type="button" className="tyf-popup__ok" onClick={closePanel}>{tr('ปิด')}</button>
           </div>
         </div>,
         document.body,
       )}
 
       {/* เควส passive: หน้าข้อมูลอย่างเดียว ปิดด้วย exit (ไม่ให้รางวัลซ้ำ) */}
-      <button className="qg-btn qg-btn--ghost" onClick={exit}>ปิดหน้านี้</button>
+      <button className="qg-btn qg-btn--ghost" onClick={exit}>{tr('ปิดหน้านี้')}</button>
     </div>
   )
 }

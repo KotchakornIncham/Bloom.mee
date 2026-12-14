@@ -9,6 +9,7 @@ import CatCompanion from './CatCompanion'
 import '../../../shop/ShopItemDialog.css'
 import './CompletedJourneyMap.css'
 import { formatDate, currentDateLanguage, bangkokDay } from '../../../../utils/dateFormat'
+import { tr } from '../../../../i18n/phrases'
 
 /*============================================================================*\
   CompletedJourneyMap — ดูแผนที่ทริปที่เดินสำเร็จของ "วันนั้น" (เส้นทางเต็ม + ตัวละครที่ปลายทาง) เปิดจากสถานะ "✅ … ก้าว · สำเร็จ" ในรายการเควส / ปฏิทินโปรไฟล์
@@ -39,13 +40,13 @@ export default function CompletedJourneyMap({ day, onClose }: { day: StepDayReco
   return createPortal(
     <div className="shop-dialog" role="dialog" aria-modal="true" aria-labelledby="completed-journey-title" onClick={onClose}>
       <div className="shop-dialog__card completed-journey" onClick={(e) => e.stopPropagation()}>
-        <h2 id="completed-journey-title" className="shop-dialog__title">{mapDef?.name ?? 'ทริปการเดิน'}</h2>
+        <h2 id="completed-journey-title" className="shop-dialog__title">{mapDef?.name ?? tr('ทริปการเดิน')}</h2>
         <p className="shop-dialog__sub">{formatDay(day.date)}</p>
         <div className={`completed-journey__status${day.goalMet ? '' : ' completed-journey__status--partial'}`}>
           <span aria-hidden="true">{day.goalMet ? '✅' : '🦶'}</span>
           <span>
             {/* ก้าวจริงที่เดินได้ (ไม่ใช่ตัวเลขเป้า) */}
-            <b>{day.steps.toLocaleString()} ก้าว</b> · {day.goalMet ? 'สำเร็จ' : `เป้า ${day.goal.toLocaleString()} ก้าว`}
+            <b>{day.steps.toLocaleString()} {tr('ก้าว')}</b> · {day.goalMet ? tr('สำเร็จ') : `เป้า ${day.goal.toLocaleString()} ก้าว`}
           </span>
         </div>
         <div ref={frameRef} className="completed-journey__frame">
@@ -58,11 +59,11 @@ export default function CompletedJourneyMap({ day, onClose }: { day: StepDayReco
               <CatCompanion mapDef={mapDef} progressPct={routePct} />
             </div>
           ) : (
-            <p className="shop-dialog__hint">ไม่มีข้อมูลแผนที่ของวันนี้</p>
+            <p className="shop-dialog__hint">{tr('ไม่มีข้อมูลแผนที่ของวันนี้')}</p>
           )}
         </div>
         <div className="shop-dialog__actions">
-          <button type="button" className="soft-btn soft-btn--gold" onClick={onClose}>ปิด</button>
+          <button type="button" className="soft-btn soft-btn--gold" onClick={onClose}>{tr('ปิด')}</button>
         </div>
       </div>
     </div>,

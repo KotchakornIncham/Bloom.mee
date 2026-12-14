@@ -9,6 +9,7 @@ import type { QuestPlayPayload } from '../../../types.mental'
 import './MindfulAnchorPage.css'
 import { BADGE_ICONS, QUEST_ICONS } from '../../../config/iconAssets'
 import PageTour from '../../tour/PageTour'
+import { tr } from '../../../i18n/phrases'
 
 const C_1 = '#7FE7D9'
 const C_2 = 'rgba(127,231,217,.55)'
@@ -171,55 +172,54 @@ export default function MindfulAnchorPage({ onComplete, onClose }: MindfulAnchor
       </div>
 
       <PageTour tourId="quest:ment-mindful-anchor" />
-      <button onClick={requestClose} className="mindful-anchor__close" data-tour="quest-close" title="ปิด" aria-label="ปิดเควสทอดสมอใจ"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+      <button onClick={requestClose} className="mindful-anchor__close" data-tour="quest-close" title={tr('ปิด')} aria-label={tr('ปิดเควสทอดสมอใจ')}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
 
       {/* ── ฉากที่ 1: เกริ่นนำ อธิบายวิธีเล่นและทฤษฎี ── */}
       {stage === 'intro' && (
         <div className="mindful-anchor__panel">
           {/* [แก้ตามที่ระบุ] รูปของเควสแทนอีโมจิ ⚓ */}
           <img src={QUEST_ICONS['ment-mindful-anchor']} alt="" className="mindful-anchor__anchor-icon" />
-          <h1 className="mindful-anchor__title">ทอดสมอใจ</h1>
-          <p className="mindful-anchor__subtitle">The Mindful Anchor · จังหวะหายใจ 4-7-8</p>
+          <h1 className="mindful-anchor__title">{tr('ทอดสมอใจ')}</h1>
+          <p className="mindful-anchor__subtitle">{tr('The Mindful Anchor · จังหวะหายใจ 4-7-8')}</p>
 
           <div className="mindful-anchor__rhythm">
-            <div className="mindful-anchor__rhythm-item"><span>4</span>หายใจเข้า</div>
+            <div className="mindful-anchor__rhythm-item"><span>4</span>{tr('หายใจเข้า')}</div>
             <div className="mindful-anchor__rhythm-sep" />
-            <div className="mindful-anchor__rhythm-item"><span>7</span>กลั้นไว้</div>
+            <div className="mindful-anchor__rhythm-item"><span>7</span>{tr('กลั้นไว้')}</div>
             <div className="mindful-anchor__rhythm-sep" />
-            <div className="mindful-anchor__rhythm-item"><span>8</span>ผ่อนออก</div>
+            <div className="mindful-anchor__rhythm-item"><span>8</span>{tr('ผ่อนออก')}</div>
           </div>
 
           <p className="mindful-anchor__lead">
-            หายใจตามวงกลมไปเรื่อยๆ 2 นาที ขยายออกคือหายใจเข้า หุบเข้าคือผ่อนออก
-            ไม่ต้องพยายามทำให้ถูก แค่ตามจังหวะไปเท่าที่ไหว
+            {tr('หายใจตามวงกลมไปเรื่อยๆ 2 นาที ขยายออกคือหายใจเข้า หุบเข้าคือผ่อนออก ไม่ต้องพยายามทำให้ถูก แค่ตามจังหวะไปเท่าที่ไหว')}
           </p>
 
-          <div className="mindful-anchor__mode-switch" role="group" aria-label="เลือกภาพนำสายตา">
+          <div className="mindful-anchor__mode-switch" role="group" aria-label={tr('เลือกภาพนำสายตา')}>
             <button
               className={visualMode === 'circle' ? 'is-active' : ''}
               onClick={() => setVisualMode('circle')}
             >
-              ⭕ วงกลมเวทมนตร์
+              {tr('⭕ วงกลมเวทมนตร์')}
             </button>
             <button
               className={visualMode === 'leaves' ? 'is-active' : ''}
               onClick={() => setVisualMode('leaves')}
             >
-              🍃 ลมพัดใบไม้
+              {tr('🍃 ลมพัดใบไม้')}
             </button>
           </div>
 
           {isForced && (
             <div className="mindful-anchor__forced-note">
-              ตอนนี้ต้นไม้ของคุณกำลังขอเวลาพักฟื้น เควสนี้จึงต้องทำให้ครบ 2 นาทีก่อนนะ
+              {tr('ตอนนี้ต้นไม้ของคุณกำลังขอเวลาพักฟื้น เควสนี้จึงต้องทำให้ครบ 2 นาทีก่อนนะ')}
             </div>
           )}
 
           <button className="mindful-anchor__cta" onClick={() => { setCountdown(3); setStage('prepare') }}>
-            เริ่มทอดสมอ
+            {tr('เริ่มทอดสมอ')}
           </button>
           <p className="mindful-anchor__theory">
-            อ้างอิง Mindfulness-Based Stress Reduction (MBSR), Jon Kabat-Zinn, University of Massachusetts
+            {tr('อ้างอิง Mindfulness-Based Stress Reduction (MBSR), Jon Kabat-Zinn, University of Massachusetts')}
           </p>
         </div>
       )}
@@ -228,7 +228,7 @@ export default function MindfulAnchorPage({ onComplete, onClose }: MindfulAnchor
       {stage === 'prepare' && (
         <div className="mindful-anchor__prepare">
           <div className="mindful-anchor__prepare-count" key={countdown}>{countdown > 0 ? countdown : '···'}</div>
-          <p>นั่งสบายๆ วางไหล่ลง แล้วปล่อยลมหายใจออกให้หมดก่อน</p>
+          <p>{tr('นั่งสบายๆ วางไหล่ลง แล้วปล่อยลมหายใจออกให้หมดก่อน')}</p>
         </div>
       )}
 
@@ -237,7 +237,7 @@ export default function MindfulAnchorPage({ onComplete, onClose }: MindfulAnchor
         <div className="mindful-anchor__stage">
           <div className="mindful-anchor__timer">
             <span className="mindful-anchor__timer-value">{mm}:{ss}</span>
-            <span className="mindful-anchor__timer-label">เหลืออีก</span>
+            <span className="mindful-anchor__timer-label">{tr('เหลืออีก')}</span>
           </div>
 
           <BreathingVisual
@@ -255,19 +255,19 @@ export default function MindfulAnchorPage({ onComplete, onClose }: MindfulAnchor
           </div>
 
           <div className="mindful-anchor__meta">
-            <span>🌀 หายใจครบ {cycles} รอบ</span>
+            <span>{tr('🌀 หายใจครบ')} {cycles} {tr('รอบ')}</span>
             <button className="mindful-anchor__mode-toggle" onClick={() => setVisualMode((m) => (m === 'circle' ? 'leaves' : 'circle'))}>
-              {visualMode === 'circle' ? '🍃 เปลี่ยนเป็นลมพัดใบไม้' : '⭕ เปลี่ยนเป็นวงกลม'}
+              {visualMode === 'circle' ? tr('🍃 เปลี่ยนเป็นลมพัดใบไม้') : tr('⭕ เปลี่ยนเป็นวงกลม')}
             </button>
           </div>
 
           {autoPaused && (
-            <div className="mindful-anchor__paused">หยุดนับไว้ให้แล้ว กลับมาที่หน้าต่างนี้เมื่อพร้อมหายใจต่อ</div>
+            <div className="mindful-anchor__paused">{tr('หยุดนับไว้ให้แล้ว กลับมาที่หน้าต่างนี้เมื่อพร้อมหายใจต่อ')}</div>
           )}
 
           {!settings.strictMode && !isForced && (
             <button className="mindful-anchor__mode-toggle" onClick={handleSkipBreathing}>
-              ข้ามตัวจับเวลา (ได้รางวัลครึ่งเดียว)
+              {tr('ข้ามตัวจับเวลา (ได้รางวัลครึ่งเดียว)')}
             </button>
           )}
         </div>
@@ -276,21 +276,21 @@ export default function MindfulAnchorPage({ onComplete, onClose }: MindfulAnchor
       {/* ── ฉากที่ 4: จบเซสชัน ── */}
       {stage === 'complete' && (
         <div className="mindful-anchor__panel mindful-anchor__panel--done quest-done-card">
-          <div className="lb-banner quest-done-card__banner">ภารกิจสำเร็จ</div>
+          <div className="lb-banner quest-done-card__banner">{tr('ภารกิจสำเร็จ')}</div>
           <div className="mindful-anchor__done-glow" aria-hidden="true" />
           <div className="mindful-anchor__anchor-icon">🌿</div>
-          <h2 className="mindful-anchor__title">สมอลงแล้ว</h2>
+          <h2 className="mindful-anchor__title">{tr('สมอลงแล้ว')}</h2>
           <p className="mindful-anchor__lead">
             {wasSkipped
-              ? 'คุณข้ามตัวจับเวลากลางคัน ได้รับรางวัลครึ่งเดียว ใบไม้ยังได้รับการฟื้นฟูบ้าง'
-              : 'คุณอยู่กับลมหายใจครบ 2 นาที ระบบประสาทพาราซิมพาเทติกเริ่มทำงาน หัวใจเต้นช้าลง ใบไม้บนต้นไม้ของคุณกลับมาอวบอิ่มอีกครั้ง'}
+              ? tr('คุณข้ามตัวจับเวลากลางคัน ได้รับรางวัลครึ่งเดียว ใบไม้ยังได้รับการฟื้นฟูบ้าง')
+              : tr('คุณอยู่กับลมหายใจครบ 2 นาที ระบบประสาทพาราซิมพาเทติกเริ่มทำงาน หัวใจเต้นช้าลง ใบไม้บนต้นไม้ของคุณกลับมาอวบอิ่มอีกครั้ง')}
           </p>
           <div className="mindful-anchor__stats">
-            <div><strong>{cycles}</strong>รอบหายใจ</div>
-            <div><strong>{Math.round(elapsedMs / 1000)}</strong>วินาที</div>
-            <div><strong>4-7-8</strong>จังหวะ</div>
+            <div><strong>{cycles}</strong>{tr('รอบหายใจ')}</div>
+            <div><strong>{Math.round(elapsedMs / 1000)}</strong>{tr('วินาที')}</div>
+            <div><strong>4-7-8</strong>{tr('จังหวะ')}</div>
           </div>
-          <button className="lb-btn lb-btn--wide" onClick={handleClaim}>รับหยดน้ำเรืองแสง</button>
+          <button className="lb-btn lb-btn--wide" onClick={handleClaim}>{tr('รับหยดน้ำเรืองแสง')}</button>
         </div>
       )}
 
@@ -300,12 +300,11 @@ export default function MindfulAnchorPage({ onComplete, onClose }: MindfulAnchor
           <div className="mindful-anchor__confirm-card">
             <div className="mindful-anchor__confirm-icon">🥀</div>
             <p>
-              เหลืออีกแค่ {remainingSec} วินาทีเอง ถ้าออกตอนนี้เควสจะยังไม่นับว่าสำเร็จ
-              และใบไม้จะยังไม่ได้รับการฟื้นฟู
+              {tr('เหลืออีกแค่')} {remainingSec} {tr('วินาทีเอง ถ้าออกตอนนี้เควสจะยังไม่นับว่าสำเร็จ และใบไม้จะยังไม่ได้รับการฟื้นฟู')}
             </p>
             <div className="mindful-anchor__confirm-actions">
-              <button className="is-primary" onClick={() => setConfirmExit(false)}>หายใจต่อ</button>
-              <button onClick={onClose}>ออกก่อน</button>
+              <button className="is-primary" onClick={() => setConfirmExit(false)}>{tr('หายใจต่อ')}</button>
+              <button onClick={onClose}>{tr('ออกก่อน')}</button>
             </div>
           </div>
         </div>

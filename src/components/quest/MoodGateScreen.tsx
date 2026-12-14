@@ -2,6 +2,7 @@ import { useEscapeKey } from '../../hooks/useEscapeKey'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import '../leaderboard/leaderboardRow.css'
 import PageTour from '../tour/PageTour'
+import { tr } from '../../i18n/phrases'
 
 interface MoodGateScreenProps {
   title: string
@@ -37,7 +38,7 @@ export default function MoodGateScreen({ title, icon, iconImg, onRequestMoodChec
       <PageTour tourId="moodGate" />
       <button
         onClick={onClose}
-        title="ปิด"
+        title={tr('ปิด')}
         style={{
           position: 'absolute', top: 18, right: 18, width: 36, height: 36, borderRadius: 99,
           border: 'none', background: 'var(--glass-w-18)', color: 'var(--fixed-white)', cursor: 'pointer', fontSize: 15,
@@ -55,17 +56,17 @@ export default function MoodGateScreen({ title, icon, iconImg, onRequestMoodChec
           เพราะพื้นหลังการ์ดนี้ไม่เปลี่ยนตามธีมอยู่แล้ว */}
       {/* [แก้ตามที่ระบุ] ป็อปอัพแบบกระดานจัดอันดับ — พื้นเขียวไล่เฉด ขอบทอง ป้ายหัว */}
       <div className="mood-gate-card lb-card" style={{ position: 'relative', textAlign: 'center', maxWidth: 420, width: '100%', borderRadius: 22, padding: '40px 26px 26px', boxShadow: '0 4px 0 color-mix(in srgb, var(--lb-gold-edge) 60%, var(--g800)), 0 16px 36px var(--glass-b-30)' }}>
-        <div className="lb-banner" style={{ position: 'absolute', top: -17, left: '50%', transform: 'translateX(-50%)', fontSize: 15, whiteSpace: 'nowrap' }}>เช็คอินอารมณ์ก่อนนะ</div>
+        <div className="lb-banner" style={{ position: 'absolute', top: -17, left: '50%', transform: 'translateX(-50%)', fontSize: 15, whiteSpace: 'nowrap' }}>{tr('เช็คอินอารมณ์ก่อนนะ')}</div>
         <div className="mood-gate-icon" style={{ fontSize: 56, marginBottom: 8 }}>
           {iconImg ? <img src={iconImg} style={{ width: 56, height: 56, objectFit: 'contain' }} alt="" /> : icon}
         </div>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: 'var(--lb-card-text)', marginBottom: 8 }}>ก่อนเข้า {title}</div>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: 'var(--lb-card-text)', marginBottom: 8 }}>{tr('ก่อนเข้า')} {title}</div>
         <p style={{ fontFamily: 'var(--font-display)', fontSize: 14, color: 'var(--lb-card-text-sub)', lineHeight: 1.7, marginBottom: 22 }}>
-          ทุกวันต้องเช็คอินอารมณ์ก่อนนะ ความรู้สึกวันนี้ของคุณคือกุญแจสำคัญที่ทำให้ไพ่ทิพย์และสมุดบันทึกเข้าใจคุณได้ตรงจุด
+          {tr('ทุกวันต้องเช็คอินอารมณ์ก่อนนะ ความรู้สึกวันนี้ของคุณคือกุญแจสำคัญที่ทำให้ไพ่ทิพย์และสมุดบันทึกเข้าใจคุณได้ตรงจุด')}
         </p>
         <button className="lb-btn lb-btn--wide" onClick={onRequestMoodCheckin}>
           {/* [แก้ตามที่ระบุ] ไม่มีรูปหน้าตัวอักษร */}
-          ไปเช็คอินอารมณ์
+          {tr('ไปเช็คอินอารมณ์')}
         </button>
       </div>
 

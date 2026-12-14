@@ -4,6 +4,7 @@ import { BADGE_ICONS } from '../../../config/iconAssets'
 import type { MealItem } from '../../../utils/nutrition'
 import { appStorage } from '../../../utils/testerSession'
 import '../../leaderboard/leaderboardRow.css'
+import { tr } from '../../../i18n/phrases'
 
 /*============================================================================*\
   FoodMenuPicker — [ใช้งานฟรี ไม่เรียก AI] หลังถ่ายรูปมื้ออาหาร ให้ผู้ใช้บอกว่า "จานนี้มีอะไรบ้าง"
@@ -139,20 +140,20 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
   }
 
   return (
-    <div className="food-picker" role="dialog" aria-label="เลือกเมนูที่ทาน">
+    <div className="food-picker" role="dialog" aria-label={tr('เลือกเมนูที่ทาน')}>
       <div className="food-picker__card lb-card">
-        <div className="lb-banner food-picker__banner">เลือกเมนูที่ทาน</div>
-        <button className="food-picker__close" onClick={onBack} title="กลับไปหน้ารูป" aria-label="กลับไปหน้ารูป">
+        <div className="lb-banner food-picker__banner">{tr('เลือกเมนูที่ทาน')}</div>
+        <button className="food-picker__close" onClick={onBack} title={tr('กลับไปหน้ารูป')} aria-label={tr('กลับไปหน้ารูป')}>
           <img src={BADGE_ICONS.close} alt="" />
         </button>
 
         {/* ── จานนี้มีอะไรบ้าง ── */}
         <div className="food-picker__plate">
-          <img src={photo} alt="รูปมื้ออาหาร" className="food-picker__photo" />
+          <img src={photo} alt={tr('รูปมื้ออาหาร')} className="food-picker__photo" />
           <div className="food-picker__plate-body">
-            <div className="food-picker__section-title">จานนี้มี</div>
+            <div className="food-picker__section-title">{tr('จานนี้มี')}</div>
             {plate.length === 0 ? (
-              <p className="food-picker__plate-empty">แตะเมนูด้านล่างเพื่อเพิ่ม เลือกได้หลายอย่าง</p>
+              <p className="food-picker__plate-empty">{tr('แตะเมนูด้านล่างเพื่อเพิ่ม เลือกได้หลายอย่าง')}</p>
             ) : (
               <ul className="food-picker__plate-list">
                 {plate.map((l) => (
@@ -177,19 +178,19 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
             className="food-picker__field"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ค้นหาอาหาร/เครื่องดื่ม เช่น กะเพรา, ชาไทย, กาแฟ, น้ำพริก"
-            aria-label="ค้นหาเมนู"
+            placeholder={tr('ค้นหาอาหาร/เครื่องดื่ม เช่น กะเพรา, ชาไทย, กาแฟ, น้ำพริก')}
+            aria-label={tr('ค้นหาเมนู')}
           />
-          {query && <button className="food-picker__clear" onClick={() => setQuery('')} aria-label="ล้างคำค้นหา">ล้าง</button>}
+          {query && <button className="food-picker__clear" onClick={() => setQuery('')} aria-label={tr('ล้างคำค้นหา')}>{tr('ล้าง')}</button>}
         </div>
         {!query && (
           <div className="food-picker__cats" role="tablist">
             {frequentFoods.length > 0 && (
-              <button role="tab" aria-selected={tab === 'frequent'} className={`food-picker__chip${tab === 'frequent' ? ' is-active' : ''}`} onClick={() => setTab('frequent')}>ทานบ่อย</button>
+              <button role="tab" aria-selected={tab === 'frequent'} className={`food-picker__chip${tab === 'frequent' ? ' is-active' : ''}`} onClick={() => setTab('frequent')}>{tr('ทานบ่อย')}</button>
             )}
-            <button role="tab" aria-selected={tab === 'all'} className={`food-picker__chip${tab === 'all' ? ' is-active' : ''}`} onClick={() => setTab('all')}>ทั้งหมด</button>
+            <button role="tab" aria-selected={tab === 'all'} className={`food-picker__chip${tab === 'all' ? ' is-active' : ''}`} onClick={() => setTab('all')}>{tr('ทั้งหมด')}</button>
             {myFoods.length > 0 && (
-              <button role="tab" aria-selected={tab === 'mine'} className={`food-picker__chip${tab === 'mine' ? ' is-active' : ''}`} onClick={() => setTab('mine')}>เมนูของฉัน</button>
+              <button role="tab" aria-selected={tab === 'mine'} className={`food-picker__chip${tab === 'mine' ? ' is-active' : ''}`} onClick={() => setTab('mine')}>{tr('เมนูของฉัน')}</button>
             )}
             {CATEGORIES.map((c) => (
               <button key={c} role="tab" aria-selected={tab === c} className={`food-picker__chip${tab === c ? ' is-active' : ''}`} onClick={() => setTab(c)}>
@@ -212,44 +213,44 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
             )
           })}
           {results.length === 0 && (
-            <p className="food-picker__empty">{query ? `ไม่พบ "${query}" ในรายการ` : 'ยังไม่มีเมนูในหมวดนี้'}</p>
+            <p className="food-picker__empty">{query ? `ไม่พบ "${query}" ในรายการ` : tr('ยังไม่มีเมนูในหมวดนี้')}</p>
           )}
         </div>
 
         {/* ── เพิ่มเมนูเอง ── */}
         {customOpen ? (
           <div className="food-picker__custom">
-            <div className="food-picker__section-title">เพิ่มเมนูเอง</div>
-            <input className="food-picker__field" value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="ชื่อเมนู" aria-label="ชื่อเมนู" autoFocus />
+            <div className="food-picker__section-title">{tr('เพิ่มเมนูเอง')}</div>
+            <input className="food-picker__field" value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder={tr('ชื่อเมนู')} aria-label={tr('ชื่อเมนู')} autoFocus />
             <div className="food-picker__custom-row">
               <input
                 className="food-picker__field"
                 value={customKcal}
                 onChange={(e) => setCustomKcal(e.target.value.replace(/[^\d]/g, '').slice(0, 5))}
-                placeholder="แคลอรี่ (kcal)"
+                placeholder={tr('แคลอรี่ (kcal)')}
                 inputMode="numeric"
-                aria-label="แคลอรี่โดยประมาณ"
+                aria-label={tr('แคลอรี่โดยประมาณ')}
               />
-              <input className="food-picker__field food-picker__field--unit" value={customUnit} onChange={(e) => setCustomUnit(e.target.value.slice(0, 12))} placeholder="หน่วย" aria-label="หน่วย เช่น จาน ชาม แก้ว" />
+              <input className="food-picker__field food-picker__field--unit" value={customUnit} onChange={(e) => setCustomUnit(e.target.value.slice(0, 12))} placeholder={tr('หน่วย')} aria-label={tr('หน่วย เช่น จาน ชาม แก้ว')} />
             </div>
-            <p className="food-picker__custom-hint">ไม่แน่ใจแคลอรี่? จานข้าวทั่วไปประมาณ 450-650 · ก๋วยเตี๋ยวชามละ 300-400 · เครื่องดื่มหวานแก้วละ 200-300</p>
+            <p className="food-picker__custom-hint">{tr('ไม่แน่ใจแคลอรี่? จานข้าวทั่วไปประมาณ 450-650 · ก๋วยเตี๋ยวชามละ 300-400 · เครื่องดื่มหวานแก้วละ 200-300')}</p>
             <div className="food-picker__custom-actions">
-              <button className="food-picker__link" onClick={() => setCustomOpen(false)}>ยกเลิก</button>
-              <button className="lb-btn" onClick={handleAddCustom} disabled={!customValid}>เพิ่มลงจาน</button>
+              <button className="food-picker__link" onClick={() => setCustomOpen(false)}>{tr('ยกเลิก')}</button>
+              <button className="lb-btn" onClick={handleAddCustom} disabled={!customValid}>{tr('เพิ่มลงจาน')}</button>
             </div>
           </div>
         ) : (
-          <button className="food-picker__link" onClick={openCustom}>ไม่มีเมนูที่ทาน? เพิ่มเมนูเอง</button>
+          <button className="food-picker__link" onClick={openCustom}>{tr('ไม่มีเมนูที่ทาน? เพิ่มเมนูเอง')}</button>
         )}
 
         {/* ── สรุป + ปุ่ม (ติดด้านล่างการ์ด) ── */}
         <div className="food-picker__footer">
-          <div className="food-picker__total">รวม <strong>{totalKcal.toLocaleString()}</strong> kcal</div>
+          <div className="food-picker__total">{tr('รวม')} <strong>{totalKcal.toLocaleString()}</strong> kcal</div>
           <div className="food-picker__actions">
-            <button className="lb-btn lb-btn--ghost" onClick={onBack}>กลับไปหน้ารูป</button>
-            <button className="lb-btn" onClick={handleConfirm} disabled={plate.length === 0}>บันทึก</button>
+            <button className="lb-btn lb-btn--ghost" onClick={onBack}>{tr('กลับไปหน้ารูป')}</button>
+            <button className="lb-btn" onClick={handleConfirm} disabled={plate.length === 0}>{tr('บันทึก')}</button>
           </div>
-          <p className="food-picker__note">แคลอรี่เป็นค่าประมาณของจานทั่วไป ใช้ติดตามคร่าวๆ</p>
+          <p className="food-picker__note">{tr('แคลอรี่เป็นค่าประมาณของจานทั่วไป ใช้ติดตามคร่าวๆ')}</p>
         </div>
       </div>
     </div>

@@ -3,6 +3,7 @@ import type { QuestGameProps } from '../../../../types.mental'
 import { useAppContext } from '../../../../context/AppContext'
 import { BASE_DOMAINS, addCustomDomain, domainLabel, loadCustomDomains, removeCustomDomain } from '../../../../config/learningDomains'
 import '../games.css'
+import { tr } from '../../../../i18n/phrases'
 
 const C_1 = '#FFD9A8'
 const C_2 = '#FFD9A8'
@@ -50,23 +51,23 @@ export default function CrossPollinationGame({ finish }: QuestGameProps) {
   return (
     <div className="qg">
       <div className="qg-card">
-        <span className="qg-label">เรียนหัวข้อเดิมมาต่อเนื่องกี่ชั่วโมงแล้ว</span>
+        <span className="qg-label">{tr('เรียนหัวข้อเดิมมาต่อเนื่องกี่ชั่วโมงแล้ว')}</span>
         <div className="qg-chips">
           {[1, 2, 3, 4].map((h) => (
             <button key={h} className={`qg-chip${hours === h ? ' is-active' : ''}`} onClick={() => setHours(h)}>
-              {h} ชม.
+              {h} {tr('ชม.')}
             </button>
           ))}
         </div>
         {hours < 2 && (
           <p className="qg-hint" style={{ marginTop: 10, color: TEXT_1 }}>
-            ยังไม่ถึง 2 ชั่วโมง สลับตอนนี้อาจตัดจังหวะที่กำลังลื่นไหลอยู่ ทำต่อไปก่อนได้ แล้วค่อยกลับมา
+            {tr('ยังไม่ถึง 2 ชั่วโมง สลับตอนนี้อาจตัดจังหวะที่กำลังลื่นไหลอยู่ ทำต่อไปก่อนได้ แล้วค่อยกลับมา')}
           </p>
         )}
       </div>
 
       <div className="qg-card">
-        <span className="qg-label">ชั่วโมงที่ผ่านมาเรียนหมวดไหน</span>
+        <span className="qg-label">{tr('ชั่วโมงที่ผ่านมาเรียนหมวดไหน')}</span>
         <div className="qg-chips">
           {domains.map((d) => (
             <button key={d.id} className={`qg-chip${from === d.id ? ' is-active' : ''}`} onClick={() => setFrom(d.id)}>
@@ -77,7 +78,7 @@ export default function CrossPollinationGame({ finish }: QuestGameProps) {
       </div>
 
       <div className="qg-card">
-        <span className="qg-label">ชั่วโมงต่อไปจะสลับไปหมวดไหน</span>
+        <span className="qg-label">{tr('ชั่วโมงต่อไปจะสลับไปหมวดไหน')}</span>
         <div className="qg-chips">
           {domains.map((d) => (
             <button key={d.id} className={`qg-chip${to === d.id ? ' is-active' : ''}`} onClick={() => setTo(d.id)}>
@@ -87,24 +88,24 @@ export default function CrossPollinationGame({ finish }: QuestGameProps) {
         </div>
         {sameDomain && (
           <p className="qg-hint" style={{ marginTop: 10, color: TEXT_2 }}>
-            หมวดเดิมไม่นับเป็นการสลับ Interleaving ต้องข้ามศาสตร์ สมองถึงจะได้ฝึกแยกแยะคอนเซปต์
+            {tr('หมวดเดิมไม่นับเป็นการสลับ Interleaving ต้องข้ามศาสตร์ สมองถึงจะได้ฝึกแยกแยะคอนเซปต์')}
           </p>
         )}
       </div>
 
       <div className="qg-card">
-        <span className="qg-label">เพิ่มชื่อวิชาเอง</span>
+        <span className="qg-label">{tr('เพิ่มชื่อวิชาเอง')}</span>
         <div style={{ display: 'flex', gap: 8 }}>
           <input
             className="qg-input"
             value={newSubject}
             maxLength={40}
-            placeholder="เช่น ฟิสิกส์ ม.5, เปียโน, การตลาด"
+            placeholder={tr('เช่น ฟิสิกส์ ม.5, เปียโน, การตลาด')}
             onChange={(e) => setNewSubject(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') addSubject() }}
-            aria-label="ชื่อวิชาที่ต้องการเพิ่ม"
+            aria-label={tr('ชื่อวิชาที่ต้องการเพิ่ม')}
           />
-          <button type="button" className="qg-chip is-active" style={{ flexShrink: 0 }} onClick={addSubject} disabled={!newSubject.trim()}>+ เพิ่ม</button>
+          <button type="button" className="qg-chip is-active" style={{ flexShrink: 0 }} onClick={addSubject} disabled={!newSubject.trim()}>{tr('+ เพิ่ม')}</button>
         </div>
         {customDomains.length > 0 && (
           <div className="qg-chips" style={{ marginTop: 10 }}>
@@ -115,10 +116,10 @@ export default function CrossPollinationGame({ finish }: QuestGameProps) {
             ))}
           </div>
         )}
-        <p className="qg-hint" style={{ marginTop: 8 }}>วิชาที่เพิ่มจะขึ้นในตัวเลือกด้านบนทั้งสองช่อง กดที่ชื่อด้านบนนี้เพื่อลบ</p>
+        <p className="qg-hint" style={{ marginTop: 8 }}>{tr('วิชาที่เพิ่มจะขึ้นในตัวเลือกด้านบนทั้งสองช่อง กดที่ชื่อด้านบนนี้เพื่อลบ')}</p>
       </div>
 
-      <button className="qg-btn" disabled={!canSubmit} onClick={handleSubmit}>ผสมเกสรข้ามศาสตร์</button>
+      <button className="qg-btn" disabled={!canSubmit} onClick={handleSubmit}>{tr('ผสมเกสรข้ามศาสตร์')}</button>
     </div>
   )
 }

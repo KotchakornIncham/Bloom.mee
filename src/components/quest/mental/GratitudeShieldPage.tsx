@@ -11,6 +11,7 @@ import { QUEST_ICONS } from '../../../config/iconAssets'
 import './GratitudeShieldPage.css'
 import { BADGE_ICONS } from '../../../config/iconAssets'
 import PageTour from '../../tour/PageTour'
+import { tr } from '../../../i18n/phrases'
 
 const C_1 = '#FFB020'
 const C_2 = '#FFB020'
@@ -68,7 +69,7 @@ export default function GratitudeShieldPage({ alreadyCompleted, onComplete, onCl
       <IntroVideoSequence
         videoSrc="/assets/videos/quest-mental/Gratitude-Shield.mp4"
         audioSrc="/assets/sounds/Gratitude-Shield.mp3"
-        overlayText="ยินดีต้อนรับสู่ คำขอบคุณ วันนี้คุณอยากขอบคุณใคร? สิ่งดีๆ ที่คุณทำ หรือความใจดีที่ใครสักคนมอบให้ มาเรียบเรียงเป็นถ้อยคำขอบคุณจากใจกัน"
+        overlayText={tr('ยินดีต้อนรับสู่ คำขอบคุณ วันนี้คุณอยากขอบคุณใคร? สิ่งดีๆ ที่คุณทำ หรือความใจดีที่ใครสักคนมอบให้ มาเรียบเรียงเป็นถ้อยคำขอบคุณจากใจกัน')}
         accent={C_1}
         onComplete={() => setShowIntro(false)}
       />
@@ -81,23 +82,22 @@ export default function GratitudeShieldPage({ alreadyCompleted, onComplete, onCl
     return (
       <div className="gratitude-shield-page gratitude-shield-page--done">
         <div className="gratitude-shield-done quest-done-card">
-          <div className="lb-banner quest-done-card__banner">ทำแล้ววันนี้</div>
+          <div className="lb-banner quest-done-card__banner">{tr('ทำแล้ววันนี้')}</div>
           <div className="gratitude-shield-done__icon">🛡️</div>
-          <h2 className="gratitude-shield-done__title">ถ้อยคำขอบคุณของคุณถูกเก็บไว้แล้ว</h2>
+          <h2 className="gratitude-shield-done__title">{tr('ถ้อยคำขอบคุณของคุณถูกเก็บไว้แล้ว')}</h2>
           <p className="gratitude-shield-done__body">
-            คุณได้เก็บคำขอบคุณของวันนี้ไว้เรียบร้อย<br />
-            หากมีเรื่องดีๆ ที่อยากจดจำไว้อีก สามารถเขียนเพิ่มได้นะ
-            (เก็บลงประวัติ แต่ไม่ได้รางวัลซ้ำ)
+            {tr('คุณได้เก็บคำขอบคุณของวันนี้ไว้เรียบร้อย')}<br />
+            {tr('หากมีเรื่องดีๆ ที่อยากจดจำไว้อีก สามารถเขียนเพิ่มได้นะ (เก็บลงประวัติ แต่ไม่ได้รางวัลซ้ำ)')}
           </p>
           <div className="gratitude-shield-done__actions">
             <button className="lb-btn lb-btn--wide" onClick={() => setIsWritingMore(true)}>
-              เขียนคำขอบคุณเพิ่ม
+              {tr('เขียนคำขอบคุณเพิ่ม')}
             </button>
             <button className="lb-btn lb-btn--wide" onClick={() => setShowHistory(true)}>
-              ดูประวัติคำขอบคุณ
+              {tr('ดูประวัติคำขอบคุณ')}
             </button>
             <button className="lb-btn lb-btn--ghost lb-btn--wide" onClick={onClose}>
-              ปิดหน้าต่าง
+              {tr('ปิดหน้าต่าง')}
             </button>
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function GratitudeShieldPage({ alreadyCompleted, onComplete, onCl
           <JournalHistoryModal
             theme="golden"
             accent={C_2}
-            title="ประวัติคำขอบคุณ"
+            title={tr('ประวัติคำขอบคุณ')}
             entries={myEntries}
             onClose={() => setShowHistory(false)}
           />
@@ -120,7 +120,7 @@ export default function GratitudeShieldPage({ alreadyCompleted, onComplete, onCl
     <div className="gratitude-shield-page">
       {/* ปุ่มปิดหน้าจอหลัก (มุมขวาบน) */}
       <PageTour tourId="quest:ment-gratitude-shield" />
-      <button onClick={onClose} title="ปิด" className="gratitude-shield-page__close" data-tour="quest-close">
+      <button onClick={onClose} title={tr('ปิด')} className="gratitude-shield-page__close" data-tour="quest-close">
         <img src={BADGE_ICONS.close} className="icon-img" alt="" />
       </button>
 
@@ -133,10 +133,10 @@ export default function GratitudeShieldPage({ alreadyCompleted, onComplete, onCl
         accent={C_3}
         askIconSrc={QUEST_ICONS[QUEST_CODE]}
         askQuestion={alreadyCompleted
-          ? 'ยังมีใครหรือสิ่งไหนที่อยากขอบคุณเพิ่มอีกไหม?'
-          : 'วันนี้คุณอยากขอบคุณใคร? สิ่งดีๆ ที่คุณได้ทำ หรือใครสักคนที่ทำให้วันนี้ดีขึ้น เล่าให้ฟังหน่อย'}
-        placeholder="แตะที่กระดาษแล้วเริ่มเขียนคำขอบคุณ..."
-        submitLabel="บันทึก"
+          ? tr('ยังมีใครหรือสิ่งไหนที่อยากขอบคุณเพิ่มอีกไหม?')
+          : tr('วันนี้คุณอยากขอบคุณใคร? สิ่งดีๆ ที่คุณได้ทำ หรือใครสักคนที่ทำให้วันนี้ดีขึ้น เล่าให้ฟังหน่อย')}
+        placeholder={tr('แตะที่กระดาษแล้วเริ่มเขียนคำขอบคุณ...')}
+        submitLabel={tr('บันทึก')}
         generateReflection={async (text) => {
           // เรียกใช้งาน AI เพื่อสร้างคำสะท้อนแง่บวกจากสิ่งที่ผู้ใช้เขียน
           const res = await getGratitudeReflection({ gratitudeText: text })
@@ -158,7 +158,7 @@ export default function GratitudeShieldPage({ alreadyCompleted, onComplete, onCl
         <JournalHistoryModal
           theme="golden"
           accent={C_4}
-          title="ประวัติคำขอบคุณ"
+          title={tr('ประวัติคำขอบคุณ')}
           entries={myEntries}
           onClose={() => setShowHistory(false)}
         />

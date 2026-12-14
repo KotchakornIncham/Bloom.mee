@@ -54,6 +54,7 @@ import ScreeningPage from './mental/ScreeningPage'
 import SafetyNetPage from './mental/SafetyNetPage'
 import BalancedNutrientsQuest from './health/BalancedNutrientsQuest'
 import './GameplayFrame.css'
+import { tr } from '../../i18n/phrases'
 
 const ORACLE_QUEST_CODE = 'ment-oracle-activation'
 const JOURNAL_QUEST_CODE = 'ment-reframer-journal'
@@ -215,7 +216,7 @@ export default function GameplayFrame({
         todaysMoodEntry ? (
           <OracleCardsPage moodEntry={todaysMoodEntry} onComplete={onCompleteSpecial} onClose={onCloseSpecial} />
         ) : (
-          <MoodGateScreen title="ไพ่ทิพย์กระตุ้นพลัง" icon="🔮" iconImg={QUEST_ICONS[ORACLE_QUEST_CODE]} accent={accent} onRequestMoodCheckin={onRequestMoodCheckin} onClose={onCloseSpecial} />
+          <MoodGateScreen title={tr('ไพ่ทิพย์กระตุ้นพลัง')} icon="🔮" iconImg={QUEST_ICONS[ORACLE_QUEST_CODE]} accent={accent} onRequestMoodCheckin={onRequestMoodCheckin} onClose={onCloseSpecial} />
         )
       )}
 
@@ -228,7 +229,7 @@ export default function GameplayFrame({
             onClose={onCloseSpecial}
           />
         ) : (
-          <MoodGateScreen title="ไดอะรี่ของฉัน" icon="📖" iconImg={QUEST_ICONS[JOURNAL_QUEST_CODE]} accent={accent} onRequestMoodCheckin={onRequestMoodCheckin} onClose={onCloseSpecial} />
+          <MoodGateScreen title={tr('ไดอะรี่ของฉัน')} icon="📖" iconImg={QUEST_ICONS[JOURNAL_QUEST_CODE]} accent={accent} onRequestMoodCheckin={onRequestMoodCheckin} onClose={onCloseSpecial} />
         )
       )}
 

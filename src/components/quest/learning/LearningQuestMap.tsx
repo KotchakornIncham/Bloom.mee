@@ -13,6 +13,7 @@ import { appStorage } from '../../../utils/testerSession'
 import PageTour from '../../tour/PageTour'
 import { useCatalogName } from '../../../i18n/catalogNames'
 import { useLanguage } from '../../../context/LanguageContext'
+import { tr } from '../../../i18n/phrases'
 
 const C_13 = '#4B5563'
 const C_14 = '#374151'
@@ -842,7 +843,7 @@ export default function LearningQuestMap({
       onPointerCancel={handlePointerUpOrCancel}
       onClickCapture={handleClickCapture}
     >
-      <GameLoadingScreen loading={!media.ready} progress={media.progress} hint="กำลังโหลดแผนที่การเรียนรู้…" />
+      <GameLoadingScreen loading={!media.ready} progress={media.progress} hint={tr('กำลังโหลดแผนที่การเรียนรู้…')} />
       <PageTour tourId="zone:knowledge" enabled={media.ready && !selectedQuestCode} />
       {/* [ใหม่ — pan/zoom] เลเยอร์เดียวที่ถูก pan/zoom ร่วมกัน ขนาดคงที่เท่าเฟรมวิดีโอต้นฉบับ
           (VIDEO_NATIVE_WIDTH×HEIGHT) — พื้นหลัง+โหนดเควสทั้งหมดอยู่ในนี้ ตำแหน่ง % เดิมของ
@@ -915,7 +916,7 @@ export default function LearningQuestMap({
               {node.quest.isRepeatable && (
                 <span
                   className="learning-quest-map__node-repeat"
-                  title={node.quest.maxPerDay ? `เล่นซ้ำได้วันนี้ ${getTodayCompletionCount(node.quest.code)}/${node.quest.maxPerDay} ครั้ง` : 'เล่นซ้ำได้หลายครั้งต่อวัน'}
+                  title={node.quest.maxPerDay ? `เล่นซ้ำได้วันนี้ ${getTodayCompletionCount(node.quest.code)}/${node.quest.maxPerDay} ครั้ง` : tr('เล่นซ้ำได้หลายครั้งต่อวัน')}
                 >
                   🔁
                 </span>
@@ -961,14 +962,14 @@ export default function LearningQuestMap({
         <aside
           id="learning-side-quests"
           className={`learning-quest-map__sidebar${sideOpen ? ' learning-quest-map__sidebar--open' : ''}`}
-          aria-label="เควสเสริม"
+          aria-label={tr('เควสเสริม')}
           aria-hidden={!sideOpen}
           inert={!sideOpen}
           onPointerDown={(e) => e.stopPropagation()}
         >
           <div className="learning-quest-map__sidebar-head">
             <img src={BADGE_ICONS.learningTab} alt="" className="learning-quest-map__sidebar-head-img" />
-            <span>เควสเสริม</span>
+            <span>{tr('เควสเสริม')}</span>
           </div>
           <div className="learning-quest-map__sidebar-list">
             {sideQuests.map((q) => {

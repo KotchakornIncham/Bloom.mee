@@ -7,6 +7,7 @@ import '../games.css'
 import './SoilRestorationGame.css'
 import { setSfxSuppressed } from '../../../../utils/sfxGate'
 import { posterOf } from '../../../../utils/videoPoster'
+import { tr } from '../../../../i18n/phrases'
 
 /*  ความสำเร็จ Soil Restoration (ฟื้นฟูหน้าดิน / คลิปกล่อมนอน)
     ทฤษฎี: Blue Light & Melatonin Suppression + Sleep-inducing Soundscapes
@@ -222,21 +223,21 @@ export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) 
 
         <div className="soil-sleep__hud">
           <div className="soil-sleep__time" aria-live="off">{formatRemaining(remaining)}</div>
-          <div className="soil-sleep__sub">หลับตาแล้วปล่อยตัวให้สบาย ครบเวลาแล้วหน้าจอจะปิดเอง</div>
+          <div className="soil-sleep__sub">{tr('หลับตาแล้วปล่อยตัวให้สบาย ครบเวลาแล้วหน้าจอจะปิดเอง')}</div>
           <label className="soil-sleep__volume">
-            <span>เสียง</span>
-            <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => setVolume(Number(e.target.value))} aria-label="ความดังเสียง" />
+            <span>{tr('เสียง')}</span>
+            <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => setVolume(Number(e.target.value))} aria-label={tr('ความดังเสียง')} />
           </label>
-          <button className="soil-sleep__stop" onClick={() => setConfirmStop(true)}>หยุดก่อนเวลา</button>
+          <button className="soil-sleep__stop" onClick={() => setConfirmStop(true)}>{tr('หยุดก่อนเวลา')}</button>
         </div>
 
         {confirmStop && (
           <div className="soil-sleep__confirm" onPointerDown={(e) => e.stopPropagation()}>
             <div className="lb-card soil-sleep__confirm-card">
-              <p className="lb-text">ถ้าหยุดตอนนี้ ภารกิจจะยังไม่สำเร็จนะ</p>
+              <p className="lb-text">{tr('ถ้าหยุดตอนนี้ ภารกิจจะยังไม่สำเร็จนะ')}</p>
               <div className="soil-sleep__confirm-actions">
-                <button className="lb-btn" onClick={() => setConfirmStop(false)}>ฟังต่อ</button>
-                <button className="lb-btn lb-btn--ghost" onClick={handleStopEarly}>หยุด</button>
+                <button className="lb-btn" onClick={() => setConfirmStop(false)}>{tr('ฟังต่อ')}</button>
+                <button className="lb-btn lb-btn--ghost" onClick={handleStopEarly}>{tr('หยุด')}</button>
               </div>
             </div>
           </div>
@@ -249,7 +250,7 @@ export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) 
   return (
     <div className="qg soil-setup">
       <div className="lb-card soil-setup__card">
-        <span className="soil-setup__label">เลือกวิวก่อนนอน</span>
+        <span className="soil-setup__label">{tr('เลือกวิวก่อนนอน')}</span>
         <div className="soil-setup__clips">
           {CLIPS.map((c) => (
             <button key={c.key} className={`soil-setup__clip${clip === c.key ? ' is-active' : ''}`} onClick={() => setClip(c.key)}>
@@ -261,7 +262,7 @@ export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) 
       </div>
 
       <div className="lb-card soil-setup__card">
-        <span className="soil-setup__label">เลือกเสียงกล่อมนอน</span>
+        <span className="soil-setup__label">{tr('เลือกเสียงกล่อมนอน')}</span>
         <div className="soil-setup__chips">
           {SOUNDS.map((s) => (
             <button key={s.key} className={`soil-setup__chip${sound === s.key ? ' is-active' : ''}`} onClick={() => setSound(s.key)}>
@@ -272,21 +273,20 @@ export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) 
       </div>
 
       <div className="lb-card soil-setup__card">
-        <span className="soil-setup__label">เปิดเล่นนานเท่าไร (อย่างต่ำ 30 นาที)</span>
+        <span className="soil-setup__label">{tr('เปิดเล่นนานเท่าไร (อย่างต่ำ 30 นาที)')}</span>
         <div className="soil-setup__chips">
           {DURATIONS.map((m) => (
             <button key={m} className={`soil-setup__chip${minutes === m ? ' is-active' : ''}`} onClick={() => setMinutes(m)}>
-              {m} นาที
+              {m} {tr('นาที')}
             </button>
           ))}
         </div>
         <p className="soil-setup__hint">
-          วางโทรศัพท์ไว้ข้างตัว หรี่แสงหน้าจอลง แล้วหลับตาฟังเสียงเบาๆ
-          เมื่อครบเวลา เสียงจะค่อยๆ เบาลง ภารกิจสำเร็จเอง และหน้าจอจะปิดให้อัตโนมัติ
+          {tr('วางโทรศัพท์ไว้ข้างตัว หรี่แสงหน้าจอลง แล้วหลับตาฟังเสียงเบาๆ เมื่อครบเวลา เสียงจะค่อยๆ เบาลง ภารกิจสำเร็จเอง และหน้าจอจะปิดให้อัตโนมัติ')}
         </p>
       </div>
 
-      <button className="lb-btn lb-btn--wide" onClick={handleStart}>เริ่มกล่อมนอน</button>
+      <button className="lb-btn lb-btn--wide" onClick={handleStart}>{tr('เริ่มกล่อมนอน')}</button>
     </div>
   )
 }

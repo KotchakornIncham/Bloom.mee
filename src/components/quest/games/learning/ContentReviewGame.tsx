@@ -5,6 +5,7 @@ import { useAppContext } from '../../../../context/AppContext'
 import { addTimeCapsules } from '../../../../utils/timeCapsules'
 import '../games.css'
 import { formatDate, currentDateLanguage } from '../../../../utils/dateFormat'
+import { tr } from '../../../../i18n/phrases'
 
 /*============================================================================*\
   ContentReviewGame — [ไฟล์ใหม่ตามที่ระบุ] แทนที่ StrategicDelayGame.tsx เดิม
@@ -97,29 +98,29 @@ export default function ContentReviewGame({ finish }: QuestGameProps) {
   return (
     <div className="qg">
       <div className="qg-card">
-        <span className="qg-label">เป้าหมายวันนี้ที่จะกลับมาทบทวน</span>
+        <span className="qg-label">{tr('เป้าหมายวันนี้ที่จะกลับมาทบทวน')}</span>
         {goalSkill ? (
           <p className="qg-hint" style={{ marginTop: 6 }}>🎯 {goalSkill}</p>
         ) : (
-          <p className="qg-hint" style={{ marginTop: 6 }}>ยังไม่ได้ตั้งเป้าหมาย "เพ่งสมาธิ" ของวันนี้ ทบทวนแบบทั่วไปแทนได้เลย</p>
+          <p className="qg-hint" style={{ marginTop: 6 }}>{tr('ยังไม่ได้ตั้งเป้าหมาย "เพ่งสมาธิ" ของวันนี้ ทบทวนแบบทั่วไปแทนได้เลย')}</p>
         )}
       </div>
 
       {reviewTopics.length > 0 && (
         <div className="qg-card">
-          <span className="qg-label">หัวข้อที่ลืมจาก "เทกระเป๋าความจำผ่านเสียง" วันนี้</span>
+          <span className="qg-label">{tr('หัวข้อที่ลืมจาก "เทกระเป๋าความจำผ่านเสียง" วันนี้')}</span>
           <div className="qg-chips" style={{ marginTop: 6 }}>
             {reviewTopics.map((t) => <span key={t} className="qg-chip">{t}</span>)}
           </div>
-          <p className="qg-hint" style={{ marginTop: 6 }}>หัวข้อเหล่านี้จะถูกนัดทบทวนไปพร้อมกันในแคปซูลเวลานี้</p>
+          <p className="qg-hint" style={{ marginTop: 6 }}>{tr('หัวข้อเหล่านี้จะถูกนัดทบทวนไปพร้อมกันในแคปซูลเวลานี้')}</p>
         </div>
       )}
 
       <div className="qg-card">
-        <span className="qg-label">อยากกลับมาทบทวนวันไหน เวลาไหน (ตั้งได้ {MAX_REVIEWS} ครั้ง)</span>
+        <span className="qg-label">{tr('อยากกลับมาทบทวนวันไหน เวลาไหน (ตั้งได้')} {MAX_REVIEWS} {tr('ครั้ง)')}</span>
         {slots.map((slot, i) => (
           <div key={i} className="qg-row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span className="qg-tag">ครั้งที่ {i + 1}</span>
+            <span className="qg-tag">{tr('ครั้งที่')} {i + 1}</span>
             <input
               className="qg-input" type="date" aria-label={`วันทบทวนครั้งที่ ${i + 1}`}
               min={minDate} max={maxDate} value={slot.date}
@@ -133,35 +134,35 @@ export default function ContentReviewGame({ finish }: QuestGameProps) {
               style={{ flex: '0 1 110px', minWidth: 0 }}
             />
             {slots.length > 1 && (
-              <button type="button" className="qg-btn qg-btn--ghost" onClick={() => removeSlot(i)} aria-label={`ลบนัดครั้งที่ ${i + 1}`} style={{ padding: '6px 12px' }}>ลบ</button>
+              <button type="button" className="qg-btn qg-btn--ghost" onClick={() => removeSlot(i)} aria-label={`ลบนัดครั้งที่ ${i + 1}`} style={{ padding: '6px 12px' }}>{tr('ลบ')}</button>
             )}
           </div>
         ))}
         {slots.length < MAX_REVIEWS && (
           <button type="button" className="qg-btn qg-btn--ghost" onClick={addSlot} style={{ marginTop: 10 }}>
-            + เพิ่มนัดทบทวน (แนะนำ {SUGGESTED_GAPS[slots.length]} วันข้างหน้า)
+            {tr('+ เพิ่มนัดทบทวน (แนะนำ')} {SUGGESTED_GAPS[slots.length]} {tr('วันข้างหน้า)')}
           </button>
         )}
         <p className="qg-hint" style={{ marginTop: 6 }}>
-          เลือกได้ตั้งแต่พรุ่งนี้ถึง 30 วันข้างหน้า ถึงเวลาแล้วระบบจะเด้งป็อปอัพเตือนทันทีที่เข้าแอป
+          {tr('เลือกได้ตั้งแต่พรุ่งนี้ถึง 30 วันข้างหน้า ถึงเวลาแล้วระบบจะเด้งป็อปอัพเตือนทันทีที่เข้าแอป')}
         </p>
       </div>
 
       {canSubmit && (
         <div className="qg-card">
-          <div className="qg-title">นัดทบทวน</div>
+          <div className="qg-title">{tr('นัดทบทวน')}</div>
           <div className="qg-stat-grid">
             {slots.map((slot, i) => (
               <div key={i} className="qg-stat">
-                <strong>{formatThaiDate(slot.date)} · {slot.time} น.</strong>
-                <span>อีก {Math.round((new Date(slot.date).getTime() - new Date(minDate).getTime()) / 86_400_000) + MIN_DAYS_AHEAD} วัน</span>
+                <strong>{formatThaiDate(slot.date)} · {slot.time} {tr('น.')}</strong>
+                <span>{tr('อีก')} {Math.round((new Date(slot.date).getTime() - new Date(minDate).getTime()) / 86_400_000) + MIN_DAYS_AHEAD} {tr('วัน')}</span>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      <button className="qg-btn" disabled={!canSubmit} onClick={handleSubmit}>เปิดแคปซูลเวลานี้</button>
+      <button className="qg-btn" disabled={!canSubmit} onClick={handleSubmit}>{tr('เปิดแคปซูลเวลานี้')}</button>
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { SAFETY_NET_CONTACTS, SAFETY_NET_DISCLAIMER } from '../../../config/scre
 import './SafetyNetPage.css'
 import { BADGE_ICONS } from '../../../config/iconAssets'
 import PageTour from '../../tour/PageTour'
+import { tr } from '../../../i18n/phrases'
 
 /*============================================================================*\
   SafetyNetPage — กล่องพยาบาลเวทมนตร์ (High Risk Safety Net)  [ไฟล์ใหม่]
@@ -33,14 +34,13 @@ export default function SafetyNetPage({ onClose, onStartCalmingQuest }: SafetyNe
     <div className="safety-net">
       <PageTour tourId="safetyNet" />
       <div className="safety-net__aura" aria-hidden="true" />
-      <button className="safety-net__close" onClick={onClose} title="ปิด" aria-label="ปิดกล่องพยาบาล"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+      <button className="safety-net__close" onClick={onClose} title={tr('ปิด')} aria-label={tr('ปิดกล่องพยาบาล')}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
 
       <div className="safety-net__inner">
-        <div className="safety-net__box"><img src={BADGE_ICONS.medicalBox} alt="กล่องพยาบาล" className="safety-net__box-img" /></div>
-        <h1>กล่องพยาบาลเปิดอยู่ตรงนี้</h1>
+        <div className="safety-net__box"><img src={BADGE_ICONS.medicalBox} alt={tr('กล่องพยาบาล')} className="safety-net__box-img" /></div>
+        <h1>{tr('กล่องพยาบาลเปิดอยู่ตรงนี้')}</h1>
         <p className="safety-net__lead">
-          คุณ{userData.username ? ` ${userData.username}` : ''} ต้นไม้ของคุณกำลังส่งสัญญาณว่าคุณเหนื่อยล้าเกินไปแล้ว
-          การพยายามจัดการทุกอย่างคนเดียวอาจจะหนักเกินไปในตอนนี้ การขอความช่วยเหลือไม่ใช่เรื่องผิดนะ
+          {tr('คุณ')}{userData.username ? ` ${userData.username}` : ''} {tr('ต้นไม้ของคุณกำลังส่งสัญญาณว่าคุณเหนื่อยล้าเกินไปแล้ว การพยายามจัดการทุกอย่างคนเดียวอาจจะหนักเกินไปในตอนนี้ การขอความช่วยเหลือไม่ใช่เรื่องผิดนะ')}
         </p>
 
         <div className="safety-net__contacts">
@@ -62,9 +62,9 @@ export default function SafetyNetPage({ onClose, onStartCalmingQuest }: SafetyNe
         </div>
 
         <div className="safety-net__meanwhile">
-          <div className="safety-net__meanwhile-title">ระหว่างนี้ ลองอยู่กับลมหายใจสักครู่</div>
-          <p>ไม่ต้องแก้ทุกอย่างวันนี้ แค่ 2 นาทีกับจังหวะ 4-7-8 ก็ช่วยให้ร่างกายผ่อนลงได้จริง</p>
-          <button onClick={onStartCalmingQuest}>เปิดเควสทอดสมอใจ</button>
+          <div className="safety-net__meanwhile-title">{tr('ระหว่างนี้ ลองอยู่กับลมหายใจสักครู่')}</div>
+          <p>{tr('ไม่ต้องแก้ทุกอย่างวันนี้ แค่ 2 นาทีกับจังหวะ 4-7-8 ก็ช่วยให้ร่างกายผ่อนลงได้จริง')}</p>
+          <button onClick={onStartCalmingQuest}>{tr('เปิดเควสทอดสมอใจ')}</button>
         </div>
 
         <p className="safety-net__disclaimer">{SAFETY_NET_DISCLAIMER}</p>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { QuestGameProps } from '../../../../types.mental'
 import { useAppContext } from '../../../../context/AppContext'
 import '../games.css'
+import { tr } from '../../../../i18n/phrases'
 
 /** [แก้ตามที่ระบุ] คำแนะนำระดับง่ายเป็นสีแดง (เดิมส้มอ่อน #FFD9A8) */
 const TEXT_1 = 'var(--red)'
@@ -35,24 +36,24 @@ export default function ActiveFocusGame({ finish }: QuestGameProps) {
   return (
     <div className="qg">
       <div className="qg-card">
-        <label className="qg-label" htmlFor="af-skill">วันนี้จะฝึกอะไรให้เก่งขึ้น</label>
+        <label className="qg-label" htmlFor="af-skill">{tr('วันนี้จะฝึกอะไรให้เก่งขึ้น')}</label>
         <input
           id="af-skill" className="qg-input" value={skill} onChange={(e) => setSkill(e.target.value)}
-          placeholder="เช่น เขียน SQL join หลายตาราง"
+          placeholder={tr('เช่น เขียน SQL join หลายตาราง')}
         />
-        <p className="qg-hint" style={{ marginTop: 6 }}>ระบุให้แคบที่สุด "อ่านหนังสือ" กว้างเกินกว่าที่สมองจะจับจุดพัฒนาได้</p>
+        <p className="qg-hint" style={{ marginTop: 6 }}>{tr('ระบุให้แคบที่สุด "อ่านหนังสือ" กว้างเกินกว่าที่สมองจะจับจุดพัฒนาได้')}</p>
       </div>
 
       <div className="qg-card">
-        <label className="qg-label" htmlFor="af-improve">จะทำให้ดีขึ้นกว่าเดิมยังไง</label>
+        <label className="qg-label" htmlFor="af-improve">{tr('จะทำให้ดีขึ้นกว่าเดิมยังไง')}</label>
         <textarea
           id="af-improve" className="qg-textarea" value={improvement} onChange={(e) => setImprovement(e.target.value)}
-          placeholder="เช่น เขียน query เอง 5 ข้อโดยไม่เปิดเฉลย แล้วตรวจทีละข้อ"
+          placeholder={tr('เช่น เขียน query เอง 5 ข้อโดยไม่เปิดเฉลย แล้วตรวจทีละข้อ')}
         />
       </div>
 
       <div className="qg-card">
-        <span className="qg-label">งานนี้ท้าทายแค่ไหนสำหรับคุณตอนนี้</span>
+        <span className="qg-label">{tr('งานนี้ท้าทายแค่ไหนสำหรับคุณตอนนี้')}</span>
         <div className="qg-chips">
           {CHALLENGE_LABELS.map((label, i) => (
             <button
@@ -69,14 +70,13 @@ export default function ActiveFocusGame({ finish }: QuestGameProps) {
         </div>
         {tooEasy && (
           <p className="qg-hint" style={{ marginTop: 10, color: TEXT_1, fontWeight: 700 }}>
-            💡 คำแนะนำ: งานที่ทำได้สบายอยู่แล้วช่วยให้เก่งขึ้นได้น้อย ถ้าพร้อมลองเพิ่มความยากอีกนิด
-            หรือลดเวลาที่ให้ตัวเองดู (ปักธงเป้าหมายระดับนี้ได้ตามปกติ)
+            {tr('💡 คำแนะนำ: งานที่ทำได้สบายอยู่แล้วช่วยให้เก่งขึ้นได้น้อย ถ้าพร้อมลองเพิ่มความยากอีกนิด หรือลดเวลาที่ให้ตัวเองดู (ปักธงเป้าหมายระดับนี้ได้ตามปกติ)')}
           </p>
         )}
       </div>
 
       <button className="qg-btn" disabled={!canSubmit} onClick={handleSubmit}>
-        ปักธงเป้าหมายวันนี้
+        {tr('ปักธงเป้าหมายวันนี้')}
       </button>
     </div>
   )

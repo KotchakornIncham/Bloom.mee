@@ -4,6 +4,7 @@ import { describeStepChest, type StepChestReward, SPECIAL_DUST_ICON, DOUBLE_CARD
 import { playSfx } from '../../../../utils/audioPlayer'
 import './DiaryRewardScroll.css'
 import { formatDate, currentDateLanguage } from '../../../../utils/dateFormat'
+import { tr } from '../../../../i18n/phrases'
 
 /*============================================================================*\
   DiaryRewardScroll — หน้ารางวัลประจำวันของเควสก้าวเพื่อสุขภาพ แบบ "กระดาษไดอะรี่ของฉัน"
@@ -51,10 +52,10 @@ export default function DiaryRewardScroll(props: DiaryRewardScrollProps) {
   const today = formatDate(new Date(), currentDateLanguage(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   const lines: { key: string; icon: React.ReactNode; text: React.ReactNode; highlight?: boolean }[] = [
-    { key: 'steps', icon: '🦶', text: <>เดินได้ <b>{steps.toLocaleString()}</b> / {goal.toLocaleString()} ก้าว {reachedGoal ? ' ถึงเป้าแล้ว!' : ''}</> },
+    { key: 'steps', icon: '🦶', text: <>{tr('เดินได้')} <b>{steps.toLocaleString()}</b> / {goal.toLocaleString()} {tr('ก้าว')} {reachedGoal ? tr(' ถึงเป้าแล้ว!') : ''}</> },
     { key: 'exp', icon: <img src={BADGE_ICONS.exp} alt="" />, text: <>EXP <b>+{exp}</b>{doubled && <span className="diary-scroll__x2">×2</span>}</> },
-    { key: 'coins', icon: <img src={BADGE_ICONS.coins} alt="" />, text: <>เหรียญ <b>+{coins}</b>{doubled && <span className="diary-scroll__x2">×2</span>}</> },
-    { key: 'water', icon: <img src={BADGE_ICONS.water} alt="" />, text: <>หยดน้ำ <b>+{waterDrops}</b></> },
+    { key: 'coins', icon: <img src={BADGE_ICONS.coins} alt="" />, text: <>{tr('เหรียญ')} <b>+{coins}</b>{doubled && <span className="diary-scroll__x2">×2</span>}</> },
+    { key: 'water', icon: <img src={BADGE_ICONS.water} alt="" />, text: <>{tr('หยดน้ำ')} <b>+{waterDrops}</b></> },
     ...(chest ? [{ key: 'chest', icon: chestIcon(chest), text: describeStepChest(chest), highlight: chest.kind === 'EXCHANGE_CARD' }] : []),
   ]
 
@@ -65,7 +66,7 @@ export default function DiaryRewardScroll(props: DiaryRewardScrollProps) {
         <div className="diary-scroll__paper">
           <div className="diary-scroll__inner">
             <p className="diary-scroll__date">{today}</p>
-            <h2 id="diary-scroll-title" className="diary-scroll__title">{reachedGoal ? 'บันทึกการเดินทางวันนี้' : 'หมดวันแล้ว บันทึกการเดินทาง'}</h2>
+            <h2 id="diary-scroll-title" className="diary-scroll__title">{reachedGoal ? tr('บันทึกการเดินทางวันนี้') : tr('หมดวันแล้ว บันทึกการเดินทาง')}</h2>
             <ul className="diary-scroll__lines">
               {lines.map((l, i) => (
                 <li
@@ -86,7 +87,7 @@ export default function DiaryRewardScroll(props: DiaryRewardScrollProps) {
                 disabled={!unrolled}
                 style={{ animationDelay: `${UNROLL_MS + lines.length * LINE_STAGGER_MS}ms` }}
               >
-                🗺️ ดูแผนที่
+                {tr('🗺️ ดูแผนที่')}
               </button>
             )}
             <button
@@ -96,7 +97,7 @@ export default function DiaryRewardScroll(props: DiaryRewardScrollProps) {
               disabled={!unrolled}
               style={{ animationDelay: `${UNROLL_MS + lines.length * LINE_STAGGER_MS}ms` }}
             >
-              รับรางวัลวันนี้
+              {tr('รับรางวัลวันนี้')}
             </button>
           </div>
         </div>

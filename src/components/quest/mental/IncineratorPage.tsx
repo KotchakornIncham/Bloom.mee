@@ -9,6 +9,7 @@ import '../../leaderboard/leaderboardRow.css'
 import { BADGE_ICONS, QUEST_ICONS } from '../../../config/iconAssets'
 import { posterOf } from '../../../utils/videoPoster'
 import PageTour from '../../tour/PageTour'
+import { tr } from '../../../i18n/phrases'
 
 type Stage = 'ask' | 'write' | 'reading' | 'crumpling' | 'drag' | 'burning' | 'done'
 
@@ -225,7 +226,7 @@ export default function IncineratorPage({ onComplete, onFail, onClose }: Inciner
     <div className="incinerator-frame">
       <div className="incinerator-frame__ambient-bg" />
       <PageTour tourId="quest:ment-cognitive-incinerator" />
-      <button onClick={requestClose} title="ปิด" className="incinerator-frame__close" data-tour="quest-close"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+      <button onClick={requestClose} title={tr('ปิด')} className="incinerator-frame__close" data-tour="quest-close"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
 
       <AnimatePresence mode="wait">
         {stage === 'ask' && (
@@ -237,17 +238,17 @@ export default function IncineratorPage({ onComplete, onFail, onClose }: Inciner
             exit={{ opacity: 0, scale: 0.9, y: -10 }}
             transition={{ type: 'spring', stiffness: 260, damping: 22 }}
           >
-            <div className="lb-banner incinerator-popup__banner">เตาเผาขยะความคิด</div>
+            <div className="lb-banner incinerator-popup__banner">{tr('เตาเผาขยะความคิด')}</div>
             {/* [แก้ตามที่ระบุ] รูปของเควสแทนอีโมจิ 🔥 */}
             <img src={QUEST_ICONS['ment-cognitive-incinerator']} alt="" className="incinerator-frame__icon-lg" />
-            <h2 className="incinerator-frame__title">วันนี้มีเรื่องอะไรหนักใจไหม?</h2>
-            <p className="incinerator-frame__desc">หยิบมันออกมาจากหัว แล้วสลักลงบนแผ่นหินเพื่อนำไปเผาทำลายทิ้งกัน</p>
+            <h2 className="incinerator-frame__title">{tr('วันนี้มีเรื่องอะไรหนักใจไหม?')}</h2>
+            <p className="incinerator-frame__desc">{tr('หยิบมันออกมาจากหัว แล้วสลักลงบนแผ่นหินเพื่อนำไปเผาทำลายทิ้งกัน')}</p>
             <div className="incinerator-frame__btn-row">
               <button className="lb-btn lb-btn--ghost" style={{ flex: 1 }} onClick={requestClose}>
-                ยังไม่มี
+                {tr('ยังไม่มี')}
               </button>
               <button className="lb-btn" style={{ flex: 1 }} onClick={() => setStage('write')}>
-                ปลดปล่อยความคิด
+                {tr('ปลดปล่อยความคิด')}
               </button>
             </div>
           </motion.div>
@@ -291,7 +292,7 @@ export default function IncineratorPage({ onComplete, onFail, onClose }: Inciner
 
               {stage === 'burning' && (
                 <motion.div className="incinerator-frame__affirmation-banner" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-                  <p className="incinerator-frame__affirmation-title">สลายความคิดลบสำเร็จ</p>
+                  <p className="incinerator-frame__affirmation-title">{tr('สลายความคิดลบสำเร็จ')}</p>
                   <p className="incinerator-frame__affirmation-sub">{selectedAffirmation}</p>
                 </motion.div>
               )}
@@ -353,7 +354,7 @@ export default function IncineratorPage({ onComplete, onFail, onClose }: Inciner
             {stage === 'write' && (
               <motion.div className="incinerator-frame__top" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}>
                 <div className="incinerator-chips-group">
-                  <span className="incinerator-chips-label">💡 คำพูดติดในหัวของคุณบ่อยๆ:</span>
+                  <span className="incinerator-chips-label">{tr('💡 คำพูดติดในหัวของคุณบ่อยๆ:')}</span>
                   <div className="incinerator-chips-list">
                     {PRESET_THOUGHTS.map((chipText) => (
                       <button key={chipText} className="incinerator-chip" onClick={() => handleCrumple(chipText)}>
@@ -371,35 +372,35 @@ export default function IncineratorPage({ onComplete, onFail, onClose }: Inciner
                   <input
                     value={text}
                     onChange={(e) => setText(e.target.value)}
-                    placeholder="หรือพิมพ์เรื่องที่อยากดึงออกจากหัว..."
+                    placeholder={tr('หรือพิมพ์เรื่องที่อยากดึงออกจากหัว...')}
                     className="incinerator-frame__input"
                     onKeyDown={(e) => { if (e.key === 'Enter') handleCrumple() }}
                   />
                   <button className="incinerator-action-btn incinerator-action-btn--input" onClick={() => handleCrumple()} disabled={!text.trim()}>
                     {/* [แก้ตามที่ระบุ — 3.4] ปุ่มส่งเปลี่ยนชื่อเป็น "เผา" (เดิม "🪨 เปลี่ยนเป็นหิน") */}
-                    <img src={QUEST_ICONS['ment-cognitive-incinerator']} alt="" className="incinerator-action-btn__icon" /> เผา
+                    <img src={QUEST_ICONS['ment-cognitive-incinerator']} alt="" className="incinerator-action-btn__icon" /> {tr('เผา')}
                   </button>
                 </div>
               </motion.div>
             )}
             
-            {stage === 'reading' && <p className="incinerator-frame__hint-below">กำลังมองความคิดนี้จากมุมมองภายนอก...</p>}
-            {stage === 'crumpling' && <p className="incinerator-frame__hint-below">กำลังอัดแน่นขยะความคิดลงก้อนหิน...</p>}
-            {stage === 'drag' && <p className="incinerator-frame__hint-below">👆 ลากก้อนหินความคิดลงกองไฟเพื่อทำลายทิ้ง</p>}
+            {stage === 'reading' && <p className="incinerator-frame__hint-below">{tr('กำลังมองความคิดนี้จากมุมมองภายนอก...')}</p>}
+            {stage === 'crumpling' && <p className="incinerator-frame__hint-below">{tr('กำลังอัดแน่นขยะความคิดลงก้อนหิน...')}</p>}
+            {stage === 'drag' && <p className="incinerator-frame__hint-below">{tr('👆 ลากก้อนหินความคิดลงกองไฟเพื่อทำลายทิ้ง')}</p>}
           </motion.div>
         )}
 
         {stage === 'done' && (
           <motion.div key="done" className="incinerator-frame__ask-panel quest-done-card incinerator-popup" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-            <div className="lb-banner quest-done-card__banner">ภารกิจสำเร็จ</div>
+            <div className="lb-banner quest-done-card__banner">{tr('ภารกิจสำเร็จ')}</div>
             <div className="incinerator-frame__icon-md">✨</div>
-            <h2 className="incinerator-frame__title">ทำลายขยะความคิดสำเร็จ!</h2>
+            <h2 className="incinerator-frame__title">{tr('ทำลายขยะความคิดสำเร็จ!')}</h2>
             <p className="incinerator-frame__desc">{selectedAffirmation}</p>
             <button
               className="lb-btn lb-btn--wide"
               onClick={handleClaimReward}
             >
-              รับพลังใจและปล่อยวาง
+              {tr('รับพลังใจและปล่อยวาง')}
             </button>
           </motion.div>
         )}

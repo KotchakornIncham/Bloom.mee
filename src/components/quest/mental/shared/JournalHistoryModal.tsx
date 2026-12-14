@@ -10,6 +10,7 @@ import { BADGE_ICONS } from '../../../../config/iconAssets'
 import '../../../leaderboard/leaderboardRow.css'
 import { formatPostItDate, postItMonthNames, postItYearLabel } from '../../../../utils/postitDate'
 import { currentDateLanguage } from '../../../../utils/dateFormat'
+import { tr } from '../../../../i18n/phrases'
 
 const C_1 = '#C7A34F'
 const C_2 = '#F3E6C8'
@@ -78,7 +79,7 @@ export default function JournalHistoryModal({ theme, title, entries, onClose }: 
       <div className="journal-history__inner">
         <div className="journal-history__top">
           <div className="lb-banner journal-history__banner">{title}</div>
-          <button onClick={onClose} title="ปิด" aria-label="ปิด" className="journal-history__close">
+          <button onClick={onClose} title={tr('ปิด')} aria-label={tr('ปิด')} className="journal-history__close">
             <img src={BADGE_ICONS.close} alt="" />
           </button>
         </div>
@@ -89,32 +90,32 @@ export default function JournalHistoryModal({ theme, title, entries, onClose }: 
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ค้นหาชื่อเรื่องหรือเนื้อหา..."
+                placeholder={tr('ค้นหาชื่อเรื่องหรือเนื้อหา...')}
                 className="journal-history__search-input"
-                aria-label="ค้นหาบันทึก"
+                aria-label={tr('ค้นหาบันทึก')}
               />
 
               <div className="journal-history__filters">
-                <select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="journal-history__select" aria-label="เดือน">
-                  <option value="all">ทุกเดือน</option>
+                <select value={monthFilter} onChange={(e) => setMonthFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="journal-history__select" aria-label={tr('เดือน')}>
+                  <option value="all">{tr('ทุกเดือน')}</option>
                   {postItMonthNames(currentDateLanguage()).map((m, i) => <option key={m} value={i}>{m}</option>)}
                 </select>
-                <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="journal-history__select" aria-label="ปี">
-                  <option value="all">ทุกปี</option>
+                <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))} className="journal-history__select" aria-label={tr('ปี')}>
+                  <option value="all">{tr('ทุกปี')}</option>
                   {availableYears.map((y) => <option key={y} value={y}>{postItYearLabel(y, currentDateLanguage())}</option>)}
                 </select>
               </div>
 
               <div className="journal-history__list">
                 {filteredEntries.length === 0 ? (
-                  <p className="journal-history__empty">ยังไม่มีบันทึกในช่วงนี้</p>
+                  <p className="journal-history__empty">{tr('ยังไม่มีบันทึกในช่วงนี้')}</p>
                 ) : (
                   filteredEntries.map((entry) => (
                     <button key={entry.id} className="journal-history__item" onClick={() => { playSfx('CARD_FLIP'); setReadingEntry(entry) }}>
-                      <span className="journal-history__item-title">{entry.title || 'บันทึกไม่มีชื่อ'}</span>
+                      <span className="journal-history__item-title">{entry.title || tr('บันทึกไม่มีชื่อ')}</span>
                       <span className="journal-history__item-meta">
                         <span>{formatDate(entry.createdAt)}</span>
-                        <span>เวลา {formatTime(entry.createdAt)}</span>
+                        <span>{tr('เวลา')} {formatTime(entry.createdAt)}</span>
                       </span>
                     </button>
                   ))
@@ -214,7 +215,7 @@ function StorybookReader({ colors, entry, onBack }: StorybookReaderProps) {
 
       <div className="storybook-reader__meta">
         <span>{formatDate(entry.createdAt)}</span>
-        <span>เวลา {formatTime(entry.createdAt)}</span>
+        <span>{tr('เวลา')} {formatTime(entry.createdAt)}</span>
       </div>
 
       <div className="storybook-reader__paper" style={{ background: colors.paper }}>
@@ -226,13 +227,13 @@ function StorybookReader({ colors, entry, onBack }: StorybookReaderProps) {
       </div>
 
       <div className="storybook-reader__toggle" role="tablist">
-        <button role="tab" aria-selected={viewMode === 'original'} className={viewMode === 'original' ? 'storybook-reader__toggle-btn storybook-reader__toggle-btn--active' : 'storybook-reader__toggle-btn'} onClick={() => setViewMode('original')}>ต้นฉบับ</button>
-        <button role="tab" aria-selected={viewMode === 'reframed'} className={viewMode === 'reframed' ? 'storybook-reader__toggle-btn storybook-reader__toggle-btn--active' : 'storybook-reader__toggle-btn'} onClick={() => setViewMode('reframed')}>AI สรุปใหม่</button>
+        <button role="tab" aria-selected={viewMode === 'original'} className={viewMode === 'original' ? 'storybook-reader__toggle-btn storybook-reader__toggle-btn--active' : 'storybook-reader__toggle-btn'} onClick={() => setViewMode('original')}>{tr('ต้นฉบับ')}</button>
+        <button role="tab" aria-selected={viewMode === 'reframed'} className={viewMode === 'reframed' ? 'storybook-reader__toggle-btn storybook-reader__toggle-btn--active' : 'storybook-reader__toggle-btn'} onClick={() => setViewMode('reframed')}>{tr('AI สรุปใหม่')}</button>
       </div>
 
       <div className="storybook-reader__actions">
-        <button className="lb-btn lb-btn--ghost" onClick={onBack}>กลับไปรายการ</button>
-        <button className="lb-btn" onClick={handleShare}>แชร์</button>
+        <button className="lb-btn lb-btn--ghost" onClick={onBack}>{tr('กลับไปรายการ')}</button>
+        <button className="lb-btn" onClick={handleShare}>{tr('แชร์')}</button>
       </div>
 
       <style>{`

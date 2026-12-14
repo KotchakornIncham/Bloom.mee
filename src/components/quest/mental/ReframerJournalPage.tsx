@@ -12,6 +12,7 @@ import { QUEST_ICONS } from '../../../config/iconAssets'
 import './ReframerJournalPage.css'
 import { BADGE_ICONS } from '../../../config/iconAssets'
 import PageTour from '../../tour/PageTour'
+import { tr } from '../../../i18n/phrases'
 
 const C_1 = '#9B59D0'
 const C_2 = '#9B59D0'
@@ -61,7 +62,7 @@ export default function ReframerJournalPage({ moodEntry, alreadyCompleted, onCom
       <IntroVideoSequence
         videoSrc="/assets/videos/quest-mental/Reframer-Journal.mp4"
         audioSrc="/assets/sounds/Reframer-Journal.mp3"
-        overlayText="ยินดีต้อนรับสู่ ไดอะรี่ของฉัน พื้นที่ส่วนตัวที่คุณเล่าได้ทุกเรื่อง ทั้งวันที่ดีและวันที่ร้าย ความสุขและความทุกข์ ทุกถ้อยคำของคุณมีพลังเสมอ"
+        overlayText={tr('ยินดีต้อนรับสู่ ไดอะรี่ของฉัน พื้นที่ส่วนตัวที่คุณเล่าได้ทุกเรื่อง ทั้งวันที่ดีและวันที่ร้าย ความสุขและความทุกข์ ทุกถ้อยคำของคุณมีพลังเสมอ')}
         accent={C_1}
         onComplete={() => setShowIntro(false)}
       />
@@ -73,23 +74,22 @@ export default function ReframerJournalPage({ moodEntry, alreadyCompleted, onCom
     return (
       <div className="reframer-journal-page reframer-journal-page--done">
         <div className="reframer-journal-done quest-done-card">
-          <div className="lb-banner quest-done-card__banner">ทำแล้ววันนี้</div>
+          <div className="lb-banner quest-done-card__banner">{tr('ทำแล้ววันนี้')}</div>
           <div className="reframer-journal-done__icon">🌿</div>
-          <h2 className="reframer-journal-done__title">วันนี้คุณบันทึกเรื่องราวแล้ว!</h2>
+          <h2 className="reframer-journal-done__title">{tr('วันนี้คุณบันทึกเรื่องราวแล้ว!')}</h2>
           <p className="reframer-journal-done__body">
-            รากไม้ได้รับฟังความรู้สึกของคุณเรียบร้อยแล้ว<br />
-            แต่ถ้ามีเรื่องอยากระบายเพิ่ม สามารถเขียนต่อได้นะ
-            (ข้อความจะถูกเก็บลงประวัติ แต่จะไม่ได้รับรางวัลซ้ำ)
+            {tr('รากไม้ได้รับฟังความรู้สึกของคุณเรียบร้อยแล้ว')}<br />
+            {tr('แต่ถ้ามีเรื่องอยากระบายเพิ่ม สามารถเขียนต่อได้นะ (ข้อความจะถูกเก็บลงประวัติ แต่จะไม่ได้รับรางวัลซ้ำ)')}
           </p>
           <div className="reframer-journal-done__actions">
             <button className="lb-btn lb-btn--wide" onClick={() => setIsWritingMore(true)}>
-              เขียนเพิ่ม
+              {tr('เขียนเพิ่ม')}
             </button>
             <button className="lb-btn lb-btn--wide" onClick={() => setShowHistory(true)}>
-              ดูประวัติไดอะรี่ของฉัน
+              {tr('ดูประวัติไดอะรี่ของฉัน')}
             </button>
             <button className="lb-btn lb-btn--ghost lb-btn--wide" onClick={onClose}>
-              ปิดหน้าต่าง
+              {tr('ปิดหน้าต่าง')}
             </button>
           </div>
         </div>
@@ -98,7 +98,7 @@ export default function ReframerJournalPage({ moodEntry, alreadyCompleted, onCom
           <JournalHistoryModal
             theme="mystic"
             accent={C_2}
-            title="ประวัติไดอะรี่ของฉัน"
+            title={tr('ประวัติไดอะรี่ของฉัน')}
             entries={myEntries}
             onClose={() => setShowHistory(false)}
           />
@@ -110,7 +110,7 @@ export default function ReframerJournalPage({ moodEntry, alreadyCompleted, onCom
   return (
     <div className="reframer-journal-page">
       <PageTour tourId="quest:ment-reframer-journal" />
-      <button onClick={onClose} title="ปิด" className="reframer-journal-page__close" data-tour="quest-close"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+      <button onClick={onClose} title={tr('ปิด')} className="reframer-journal-page__close" data-tour="quest-close"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
       {/* [ย้ายตามที่ระบุ — ข้อ 12] ป้ายลอยมุมซ้ายบน "ประวัติสมุดบันทึกรากไม้เรืองแสง" ย้ายไป
           เป็นการ์ดเปิด modal ที่หน้าโปรไฟล์แล้ว (ดู ProfilePage.tsx) — ลบปุ่มซ้ำจากหน้าเควสนี้ */}
 
@@ -119,10 +119,10 @@ export default function ReframerJournalPage({ moodEntry, alreadyCompleted, onCom
         accent={C_3}
         askIconSrc={QUEST_ICONS[QUEST_CODE]}
         askQuestion={alreadyCompleted
-          ? 'ยังมีเรื่องราวไหนอยากบันทึกเพิ่มอีกไหม? เล่าต่อได้เลยนะ'
-          : 'วันนี้เป็นอย่างไรบ้าง? เรื่องดีหรือเรื่องร้าย ความสุขหรือความทุกข์ บันทึกไว้ที่นี่ได้ทุกเรื่อง'}
-        placeholder="แตะที่กระดาษแล้วเริ่มเล่าเรื่องราวของคุณ..."
-        submitLabel="บันทึก"
+          ? tr('ยังมีเรื่องราวไหนอยากบันทึกเพิ่มอีกไหม? เล่าต่อได้เลยนะ')
+          : tr('วันนี้เป็นอย่างไรบ้าง? เรื่องดีหรือเรื่องร้าย ความสุขหรือความทุกข์ บันทึกไว้ที่นี่ได้ทุกเรื่อง')}
+        placeholder={tr('แตะที่กระดาษแล้วเริ่มเล่าเรื่องราวของคุณ...')}
+        submitLabel={tr('บันทึก')}
         generateReflection={async (text) => {
           const res = await getJournalReflection({ moodEntry, journalText: text })
           return res.reflection
@@ -139,7 +139,7 @@ export default function ReframerJournalPage({ moodEntry, alreadyCompleted, onCom
         <JournalHistoryModal
           theme="mystic"
           accent={C_4}
-          title="ประวัติไดอะรี่ของฉัน"
+          title={tr('ประวัติไดอะรี่ของฉัน')}
           entries={myEntries}
           onClose={() => setShowHistory(false)}
         />

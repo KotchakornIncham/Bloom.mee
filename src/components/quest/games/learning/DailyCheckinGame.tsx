@@ -4,6 +4,7 @@ import { useAppContext } from '../../../../context/AppContext'
 import { playSfx } from '../../../../utils/audioPlayer'
 import '../games.css'
 import './DailyCheckinGame.css'
+import { tr } from '../../../../i18n/phrases'
 
 /*  เควส Daily Learning Check-in (เช็กอินรายวัน)
     ทฤษฎี: Deliberate Practice · Deep Work · Testing Effect · Ultradian Rhythms · Growth Mindset
@@ -67,7 +68,7 @@ export default function DailyCheckinGame({ finish }: QuestGameProps) {
           <div className="checkin-can__water" style={{ height: `${fillPct}%` }} />
           <span className="checkin-can__emoji">🪣</span>
         </div>
-        <div className="checkin-can__meta">{answered}/5 ข้อ</div>
+        <div className="checkin-can__meta">{answered}{tr('/5 ข้อ')}</div>
         {pouring && (
           <div className="checkin-can__stream" aria-hidden="true">
             {Array.from({ length: 8 }).map((_, i) => (
@@ -96,22 +97,22 @@ export default function DailyCheckinGame({ finish }: QuestGameProps) {
       ))}
 
       <div className="qg-card">
-        <label className="qg-label" htmlFor="dc-bonus">คำถามโบนัส (ไม่บังคับ) พรุ่งนี้อยากปรับอะไรให้ดีขึ้น</label>
+        <label className="qg-label" htmlFor="dc-bonus">{tr('คำถามโบนัส (ไม่บังคับ) พรุ่งนี้อยากปรับอะไรให้ดีขึ้น')}</label>
         <input
           id="dc-bonus" className="qg-input" value={bonusNote} onChange={(e) => setBonusNote(e.target.value)}
-          placeholder="เช่น เริ่มเรียนเร็วขึ้น 30 นาที"
+          placeholder={tr('เช่น เริ่มเรียนเร็วขึ้น 30 นาที')}
         />
-        <p className="qg-hint" style={{ marginTop: 6 }}>ข้อความนี้จะถูกแปะเป็นโพสต์อิทบนมุมหน้าจอให้อ่านย้อนในวันพรุ่งนี้</p>
+        <p className="qg-hint" style={{ marginTop: 6 }}>{tr('ข้อความนี้จะถูกแปะเป็นโพสต์อิทบนมุมหน้าจอให้อ่านย้อนในวันพรุ่งนี้')}</p>
       </div>
 
       {needsBreeze && (
         <span className="qg-tag qg-tag--warn">
-          สมาธิและการพักผ่อนวันนี้ค่อนข้างต่ำ ลองไปทำเควส "ทอดสมอใจ" (ฝึกหายใจ) ต่อดูนะ
+          {tr('สมาธิและการพักผ่อนวันนี้ค่อนข้างต่ำ ลองไปทำเควส "ทอดสมอใจ" (ฝึกหายใจ) ต่อดูนะ')}
         </span>
       )}
 
       <button className="qg-btn" disabled={!allAnswered || pouring} onClick={handleSubmit}>
-        {pouring ? 'กำลังรดน้ำลำต้น...' : 'เทบัวรดน้ำลงลำต้น'}
+        {pouring ? tr('กำลังรดน้ำลำต้น...') : tr('เทบัวรดน้ำลงลำต้น')}
       </button>
     </div>
   )

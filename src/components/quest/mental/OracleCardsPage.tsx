@@ -14,6 +14,7 @@ import '../../leaderboard/leaderboardRow.css'
 
 import { BADGE_ICONS, QUEST_ICONS } from '../../../config/iconAssets'
 import PageTour from '../../tour/PageTour'
+import { tr } from '../../../i18n/phrases'
 
 /** กระดาษข้อความไพ่คลี่จนสุด (ms) — ต้องตรงกับแอนิเมชัน oracleUnroll ใน OracleCardsPage.css */
 const ORACLE_UNROLL_MS = 1100
@@ -108,7 +109,7 @@ export default function OracleCardsPage({ moodEntry, onComplete, onClose }: Orac
   return (
     <div className="oracle-game-container">
       <PageTour tourId="quest:ment-oracle-activation" />
-      <button onClick={handleClose} title="ปิด" className="oracle-page__close" data-tour="quest-close"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+      <button onClick={handleClose} title={tr('ปิด')} className="oracle-page__close" data-tour="quest-close"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
 
       <div className="oracle-page__bg" />
       {Array.from({ length: 25 }).map((_, i) => (
@@ -127,32 +128,32 @@ export default function OracleCardsPage({ moodEntry, onComplete, onClose }: Orac
         
         <div className="oracle-page__mood-recap lb-banner lb-banner--purple">
           <span style={{ fontSize: 22 }}>{MOOD_TYPE_INFO[moodEntry.mood].emoji}</span>
-          <span>วันนี้คุณรู้สึก{moodEntry.note ? `: "${moodEntry.note}"` : 'แบบนี้อยู่นะ'}</span>
+          <span>{tr('วันนี้คุณรู้สึก')}{moodEntry.note ? `: "${moodEntry.note}"` : tr('แบบนี้อยู่นะ')}</span>
         </div>
 
         {stage === 'intro' && (
           <div className="oracle-page__intro">
-            <h1 className="oracle-page__title">ไพ่ทิพย์กระตุ้นพลัง</h1>
-            <p className="oracle-page__subtitle">เปิดไพ่รับพลังบวก และทำภารกิจ 2 นาทีเพื่อกระตุ้นจิตใจ</p>
+            <h1 className="oracle-page__title">{tr('ไพ่ทิพย์กระตุ้นพลัง')}</h1>
+            <p className="oracle-page__subtitle">{tr('เปิดไพ่รับพลังบวก และทำภารกิจ 2 นาทีเพื่อกระตุ้นจิตใจ')}</p>
             <button
               className="oracle-page__deck"
               onClick={() => {
                 playSfx('CARD_DRAW', sfxOpts)
                 setStage('spread')
               }}
-              title="แตะเพื่อกางไพ่"
+              title={tr('แตะเพื่อกางไพ่')}
             >
               <span className="oracle-page__deck-glow" />
               {/* [แก้ตามที่ระบุ] กองไพ่ใช้รูปเควสไพ่ทิพย์แทนอีโมจิ 🔮 (เหมือนหลังไพ่ตอนกางแล้ว) */}
               <img src={QUEST_ICONS['ment-oracle-activation']} alt="" className="oracle-page__deck-img" draggable={false} />
             </button>
-            <p className="oracle-page__tap-hint">แตะที่กองไพ่เพื่อกางไพ่ออก</p>
+            <p className="oracle-page__tap-hint">{tr('แตะที่กองไพ่เพื่อกางไพ่ออก')}</p>
           </div>
         )}
 
         {stage === 'spread' && (
           <div className="oracle-page__spread-view">
-            <p className="oracle-page__hint">แตะเลือกไพ่ 1 ใบที่คุณรู้สึกสะดุดตา</p>
+            <p className="oracle-page__hint">{tr('แตะเลือกไพ่ 1 ใบที่คุณรู้สึกสะดุดตา')}</p>
             <div className="oracle-page__fan">
               {spreadDeck.map((card, i) => {
                 const t = getFanTransform(i, spreadDeck.length)
@@ -183,7 +184,7 @@ export default function OracleCardsPage({ moodEntry, onComplete, onClose }: Orac
           <div className="oracle-page__reading-view">
             {/* [แก้ตามที่ระบุ] ป็อบอัพข้อความไพ่แบบกระดานจัดอันดับ — กรอบทอง/พื้นเขียว/ฟอนต์หน้า Welcome */}
             <div className="oracle-card--large lb-card">
-              <div className="lb-banner oracle-card__banner">ไพ่ของคุณวันนี้</div>
+              <div className="lb-banner oracle-card__banner">{tr('ไพ่ของคุณวันนี้')}</div>
               <div className="oracle-card__header">
                 <span className="oracle-card__large-icon">{selectedCard.icon}</span>
                 <h2 className="oracle-card__large-title">{selectedCard.title}</h2>
@@ -201,7 +202,7 @@ export default function OracleCardsPage({ moodEntry, onComplete, onClose }: Orac
                     </p>
                     {isTypewriterDone && (
                       <div className="oracle-scroll__mission">
-                        <span className="oracle-scroll__mission-label">⚡ ภารกิจ 2 นาทีวันนี้</span>
+                        <span className="oracle-scroll__mission-label">{tr('⚡ ภารกิจ 2 นาทีวันนี้')}</span>
                         <p className="oracle-scroll__mission-text">{selectedCard.twoMinuteTask}</p>
                       </div>
                     )}
@@ -213,10 +214,10 @@ export default function OracleCardsPage({ moodEntry, onComplete, onClose }: Orac
               {isTypewriterDone && (
                 <div ref={actionsRef} className="oracle-card__actions">
                   <button className="lb-btn lb-btn--ghost" style={{ flex: 1 }} onClick={handleSkip}>
-                    ข้ามภารกิจ
+                    {tr('ข้ามภารกิจ')}
                   </button>
                   <button className="lb-btn" style={{ flex: 1 }} onClick={handleStartCamera}>
-                    ทำภารกิจ
+                    {tr('ทำภารกิจ')}
                   </button>
                 </div>
               )}

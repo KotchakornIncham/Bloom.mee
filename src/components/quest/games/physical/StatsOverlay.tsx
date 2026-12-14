@@ -1,4 +1,5 @@
 import './StatsOverlay.css'
+import { tr } from '../../../../i18n/phrases'
 
 /*============================================================================*\
   StatsOverlay.tsx — แผงสถิติของฉากแผนที่ Step Journey — ก้าววันนี้/เป้าหมาย, ความคืบหน้า
@@ -41,7 +42,7 @@ export default function StatsOverlay({ todaySteps, dailyStepTarget, stretchStepT
       <div className="stats-overlay__tile">
         <span className="stats-overlay__tile-icon" aria-hidden="true">🦶</span>
         <div className="stats-overlay__tile-body">
-          <span className="stats-overlay__tile-label">ก้าววันนี้</span>
+          <span className="stats-overlay__tile-label">{tr('ก้าววันนี้')}</span>
           <span className="stats-overlay__tile-value">
             {todaySteps.toLocaleString()}<span className="stats-overlay__tile-goal"> / {dailyStepTarget.toLocaleString()}</span>
           </span>

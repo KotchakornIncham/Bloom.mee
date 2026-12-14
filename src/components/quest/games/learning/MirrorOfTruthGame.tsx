@@ -4,6 +4,7 @@ import type { QuestGameProps } from '../../../../types.mental'
 import { useAppContext } from '../../../../context/AppContext'
 import { findQuestByCode } from '../../../../config/questCatalog'
 import '../games.css'
+import { tr } from '../../../../i18n/phrases'
 
 /*  [นำกลับมาตามที่ระบุ] เควสเสริม "กระจกแห่งความจริง" (Mirror of Truth)
     ─────────────────────────────────────────────────────────────
@@ -54,13 +55,13 @@ export default function MirrorOfTruthGame({ finish }: QuestGameProps) {
   return (
     <div className="qg">
       <div className="qg-card">
-        <div className="qg-title">วันนี้รู้สึกยังไงกับสิ่งที่ทำไป?</div>
-        <p className="qg-hint">ตอบตามจริง ไม่มีคำตอบถูกผิด ความรู้สึกหลังเรียนช่วยบอกว่าวิธีไหนเหมาะกับเรา</p>
+        <div className="qg-title">{tr('วันนี้รู้สึกยังไงกับสิ่งที่ทำไป?')}</div>
+        <p className="qg-hint">{tr('ตอบตามจริง ไม่มีคำตอบถูกผิด ความรู้สึกหลังเรียนช่วยบอกว่าวิธีไหนเหมาะกับเรา')}</p>
       </div>
 
       {todaysQuests.length === 0 ? (
         <div className="qg-card">
-          <p className="qg-hint">วันนี้ยังไม่มีเควสที่ทำสำเร็จ ลองทำเควสสักอันก่อน แล้วกลับมาส่องกระจกอีกครั้ง</p>
+          <p className="qg-hint">{tr('วันนี้ยังไม่มีเควสที่ทำสำเร็จ ลองทำเควสสักอันก่อน แล้วกลับมาส่องกระจกอีกครั้ง')}</p>
         </div>
       ) : (
         todaysQuests.map((q) => (
@@ -84,18 +85,18 @@ export default function MirrorOfTruthGame({ finish }: QuestGameProps) {
       )}
 
       <div className="qg-card">
-        <label className="qg-label" htmlFor="mot-note">อยากบอกอะไรกับตัวเองหลังเรียนวันนี้?</label>
+        <label className="qg-label" htmlFor="mot-note">{tr('อยากบอกอะไรกับตัวเองหลังเรียนวันนี้?')}</label>
         <textarea
           id="mot-note"
           className="qg-textarea"
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={500}
-          placeholder="เช่น วันนี้จดจ่อได้ดีขึ้น แต่ยังลืมเรื่องสูตรอยู่บ้าง"
+          placeholder={tr('เช่น วันนี้จดจ่อได้ดีขึ้น แต่ยังลืมเรื่องสูตรอยู่บ้าง')}
         />
       </div>
 
-      <button className="qg-btn" disabled={answeredCount === 0 && !note.trim()} onClick={handleSubmit}>ส่องกระจกเสร็จแล้ว</button>
+      <button className="qg-btn" disabled={answeredCount === 0 && !note.trim()} onClick={handleSubmit}>{tr('ส่องกระจกเสร็จแล้ว')}</button>
     </div>
   )
 }

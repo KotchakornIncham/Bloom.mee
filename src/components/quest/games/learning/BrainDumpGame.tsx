@@ -3,6 +3,7 @@ import type { QuestGameProps } from '../../../../types.mental'
 import { useAppContext } from '../../../../context/AppContext'
 import { saveBrainDumpSession } from '../../../../services/api/brainDump.api'
 import '../games.css'
+import { tr } from '../../../../i18n/phrases'
 
 /*  เควส Brain Dump — Voice Edition (เทกระเป๋าความจำผ่านเสียง)
     ทฤษฎี: Testing Effect (Roediger & Karpicke, 2006) + Production Effect (MacLeod, 2010)
@@ -157,54 +158,53 @@ export default function BrainDumpGame({ finish }: QuestGameProps) {
       {step === 'topics' && (
         <>
           <div className="qg-card">
-            <label className="qg-label" htmlFor="bd-topics">หัวข้อที่เพิ่งเรียนจบ (บรรทัดละ 1 หัวข้อ)</label>
+            <label className="qg-label" htmlFor="bd-topics">{tr('หัวข้อที่เพิ่งเรียนจบ (บรรทัดละ 1 หัวข้อ)')}</label>
             <textarea
               id="bd-topics" className="qg-textarea" value={topicsRaw} onChange={(e) => setTopicsRaw(e.target.value)}
-              placeholder={'สังเคราะห์แสง\nคลอโรฟิลล์\nวัฏจักรคัลวิน'}
+              placeholder={tr('สังเคราะห์แสง\nคลอโรฟิลล์\nวัฏจักรคัลวิน')}
             />
-            <p className="qg-hint" style={{ marginTop: 6 }}>ใส่ไว้เป็นคู่มือตรวจ ระบบจะเช็กให้ว่าตอนพูดคุณลืมหัวข้อไหนไป</p>
+            <p className="qg-hint" style={{ marginTop: 6 }}>{tr('ใส่ไว้เป็นคู่มือตรวจ ระบบจะเช็กให้ว่าตอนพูดคุณลืมหัวข้อไหนไป')}</p>
           </div>
           <button className="qg-btn" disabled={topics.length === 0} onClick={() => setStep('record')}>
-            ปิดหนังสือแล้ว พร้อมพูด
+            {tr('ปิดหนังสือแล้ว พร้อมพูด')}
           </button>
         </>
       )}
 
       {step === 'record' && (
         <div className="qg qg-center">
-          <p className="qg-hint">ห้ามเปิดดูเนื้อหานะ พูดอธิบายออกมาดังๆ เหมือนกำลังสอนใครสักคน</p>
+          <p className="qg-hint">{tr('ห้ามเปิดดูเนื้อหานะ พูดอธิบายออกมาดังๆ เหมือนกำลังสอนใครสักคน')}</p>
           <button
             className="qg-btn"
             style={{ maxWidth: 200, margin: '4px auto', height: 92, borderRadius: 99, fontSize: 34 }}
             onClick={recording ? stopRecording : startRecording}
-            aria-label={recording ? 'หยุดอัดเสียง' : 'เริ่มพูด'}
+            aria-label={recording ? tr('หยุดอัดเสียง') : tr('เริ่มพูด')}
           >
             {recording ? '⏹' : '🎙️'}
           </button>
           <span className={`qg-tag${recording ? ' qg-tag--ok' : ''}`}>
-            {recording ? `กำลังฟัง... ${formatDuration(elapsed)}` : elapsed > 0 ? `อัดไว้แล้ว ${formatDuration(elapsed)} กดไมค์เพื่อพูดต่อ` : 'กดไมค์เพื่อเริ่มพูด'}
+            {recording ? `กำลังฟัง... ${formatDuration(elapsed)}` : elapsed > 0 ? `อัดไว้แล้ว ${formatDuration(elapsed)} กดไมค์เพื่อพูดต่อ` : tr('กดไมค์เพื่อเริ่มพูด')}
           </span>
 
           {!supported && (
             <div className="qg-card">
               <p className="qg-hint" style={{ marginBottom: 8 }}>
-                เบราว์เซอร์นี้ยังไม่รองรับการถอดเสียงอัตโนมัติ พูดออกมาดังๆ ก่อน แล้วพิมพ์สรุปสิ่งที่พูดลงช่องนี้แทน
-                (Production Effect ยังทำงานอยู่ เพราะคุณได้พูดออกเสียงจริง)
+                {tr('เบราว์เซอร์นี้ยังไม่รองรับการถอดเสียงอัตโนมัติ พูดออกมาดังๆ ก่อน แล้วพิมพ์สรุปสิ่งที่พูดลงช่องนี้แทน (Production Effect ยังทำงานอยู่ เพราะคุณได้พูดออกเสียงจริง)')}
               </p>
-              <textarea className="qg-textarea" value={transcript} onChange={(e) => setTranscript(e.target.value)} placeholder="พิมพ์สิ่งที่เพิ่งพูดออกไป..." />
+              <textarea className="qg-textarea" value={transcript} onChange={(e) => setTranscript(e.target.value)} placeholder={tr('พิมพ์สิ่งที่เพิ่งพูดออกไป...')} />
             </div>
           )}
 
           {transcript && (
             <div className="qg-card" style={{ textAlign: 'left' }}>
-              <span className="qg-label">สิ่งที่คุณพูด ({wordCount} คำ)</span>
+              <span className="qg-label">{tr('สิ่งที่คุณพูด (')}{wordCount} {tr('คำ)')}</span>
               <p className="qg-hint">{transcript}</p>
             </div>
           )}
 
           {!recording && (
             <button className="qg-btn" disabled={wordCount < MIN_WORDS} onClick={() => setStep('review')}>
-              {wordCount < MIN_WORDS ? `พูดอีกหน่อย (${wordCount}/${MIN_WORDS} คำ)` : 'บันทึกเสร็จ ดูสิ่งที่พูด'}
+              {wordCount < MIN_WORDS ? `พูดอีกหน่อย (${wordCount}/${MIN_WORDS} คำ)` : tr('บันทึกเสร็จ ดูสิ่งที่พูด')}
             </button>
           )}
         </div>
@@ -213,19 +213,19 @@ export default function BrainDumpGame({ finish }: QuestGameProps) {
       {step === 'review' && (
         <>
           <div className="qg-stat-grid">
-            <div className="qg-stat"><strong>{recalledTopics.length}/{topics.length}</strong><span>หัวข้อที่นึกออก</span></div>
-            <div className="qg-stat"><strong>{wordCount}</strong><span>คำที่พูด</span></div>
-            <div className="qg-stat"><strong>{formatDuration(elapsed)}</strong><span>เวลาที่พูด</span></div>
+            <div className="qg-stat"><strong>{recalledTopics.length}/{topics.length}</strong><span>{tr('หัวข้อที่นึกออก')}</span></div>
+            <div className="qg-stat"><strong>{wordCount}</strong><span>{tr('คำที่พูด')}</span></div>
+            <div className="qg-stat"><strong>{formatDuration(elapsed)}</strong><span>{tr('เวลาที่พูด')}</span></div>
           </div>
 
           {/* [แก้ตามที่ระบุ] บันทึกเสร็จแสดงสิ่งที่พูดทั้งหมด + เปิดฟังเสียงตัวเองย้อนได้ */}
           <div className="qg-card" style={{ textAlign: 'left' }}>
-            <div className="qg-title">สิ่งที่คุณพูด</div>
+            <div className="qg-title">{tr('สิ่งที่คุณพูด')}</div>
             <p className="qg-hint" style={{ whiteSpace: 'pre-wrap', lineHeight: 1.8 }}>{transcript}</p>
             {audioUrl && <audio src={audioUrl} controls style={{ width: '100%', marginTop: 10 }} />}
             {recalledTopics.length > 0 && (
               <>
-                <div className="qg-label" style={{ marginTop: 12 }}>หัวข้อที่พูดถึงแล้ว</div>
+                <div className="qg-label" style={{ marginTop: 12 }}>{tr('หัวข้อที่พูดถึงแล้ว')}</div>
                 <div className="qg-chips">{recalledTopics.map((m) => <span key={m} className="qg-chip is-active">{m}</span>)}</div>
               </>
             )}
@@ -233,21 +233,21 @@ export default function BrainDumpGame({ finish }: QuestGameProps) {
 
           {missed.length > 0 ? (
             <div className="qg-card">
-              <div className="qg-title">ช่องว่างที่ต้องกลับไปอุด</div>
+              <div className="qg-title">{tr('ช่องว่างที่ต้องกลับไปอุด')}</div>
               <div className="qg-chips">
                 {missed.map((m) => <span key={m} className="qg-chip">{m}</span>)}
               </div>
               <p className="qg-hint" style={{ marginTop: 10 }}>
-                หัวข้อที่นึกไม่ออกจะไปรอในเควสเสริม "แคปซูลเวลา" นัดวันกลับมาทบทวนในอีก 1-2 วันเพื่อให้จำแน่นขึ้น
+                {tr('หัวข้อที่นึกไม่ออกจะไปรอในเควสเสริม "แคปซูลเวลา" นัดวันกลับมาทบทวนในอีก 1-2 วันเพื่อให้จำแน่นขึ้น')}
               </p>
             </div>
           ) : (
-            <span className="qg-tag qg-tag--ok">นึกออกครบทุกหัวข้อ ความจำแน่นมาก</span>
+            <span className="qg-tag qg-tag--ok">{tr('นึกออกครบทุกหัวข้อ ความจำแน่นมาก')}</span>
           )}
 
-          <p className="qg-hint" style={{ textAlign: 'center' }}>ดูบันทึกเสียงย้อนหลังได้ที่หน้าโปรไฟล์ → ประวัติการเขียนบันทึก</p>
+          <p className="qg-hint" style={{ textAlign: 'center' }}>{tr('ดูบันทึกเสียงย้อนหลังได้ที่หน้าโปรไฟล์ → ประวัติการเขียนบันทึก')}</p>
           <button className="qg-btn" disabled={saving} onClick={() => { void handleFinish() }}>
-            {saving ? 'กำลังบันทึก...' : 'บันทึกผลการทวนความจำ'}
+            {saving ? tr('กำลังบันทึก...') : tr('บันทึกผลการทวนความจำ')}
           </button>
         </>
       )}

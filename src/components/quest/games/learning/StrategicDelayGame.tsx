@@ -3,6 +3,7 @@ import type { QuestGameProps } from '../../../../types.mental'
 import { useAppContext } from '../../../../context/AppContext'
 import '../games.css'
 import { formatDate, currentDateLanguage } from '../../../../utils/dateFormat'
+import { tr } from '../../../../i18n/phrases'
 
 /*  ความสำเร็จ Strategic Delay (กลยุทธ์รอคอย)
     ทฤษฎี: Spacing Effect (Cepeda et al., 2008)
@@ -33,37 +34,37 @@ export default function StrategicDelayGame({ finish }: QuestGameProps) {
   return (
     <div className="qg">
       <div className="qg-card">
-        <label className="qg-label" htmlFor="sd-topic">เรื่องที่อยากจำให้ได้ยาวๆ</label>
-        <input id="sd-topic" className="qg-input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="เช่น คำศัพท์ TOEIC ชุดที่ 1" />
+        <label className="qg-label" htmlFor="sd-topic">{tr('เรื่องที่อยากจำให้ได้ยาวๆ')}</label>
+        <input id="sd-topic" className="qg-input" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={tr('เช่น คำศัพท์ TOEIC ชุดที่ 1')} />
       </div>
 
       <div className="qg-card">
-        <span className="qg-label">อยากให้จำได้นานแค่ไหน</span>
+        <span className="qg-label">{tr('อยากให้จำได้นานแค่ไหน')}</span>
         <div className="qg-chips">
           {[3, 6, 12].map((m) => (
             <button key={m} className={`qg-chip${horizonMonths === m ? ' is-active' : ''}`} onClick={() => setHorizonMonths(m)}>
-              {m} เดือน
+              {m} {tr('เดือน')}
             </button>
           ))}
         </div>
       </div>
 
       <div className="qg-card">
-        <div className="qg-title">ตารางทบทวนที่ระบบวางให้</div>
+        <div className="qg-title">{tr('ตารางทบทวนที่ระบบวางให้')}</div>
         <p className="qg-hint" style={{ marginBottom: 10 }}>
-          เว้นระยะห่างรอบละ {gapDays} วัน (ราว 8% ของ {horizonMonths} เดือน) ห่างกว่านี้จะลืม ถี่กว่านี้จะเสียเวลาเปล่า
+          {tr('เว้นระยะห่างรอบละ')} {gapDays} {tr('วัน (ราว 8% ของ')} {horizonMonths} {tr('เดือน) ห่างกว่านี้จะลืม ถี่กว่านี้จะเสียเวลาเปล่า')}
         </p>
         <div className="qg-stat-grid">
           {schedule.map((d, i) => (
             <div className="qg-stat" key={d}>
               <strong>{addDays(d)}</strong>
-              <span>รอบที่ {i + 1}</span>
+              <span>{tr('รอบที่')} {i + 1}</span>
             </div>
           ))}
         </div>
       </div>
 
-      <button className="qg-btn" disabled={!canSubmit} onClick={handleSubmit}>ตั้งตารางรอคอยนี้</button>
+      <button className="qg-btn" disabled={!canSubmit} onClick={handleSubmit}>{tr('ตั้งตารางรอคอยนี้')}</button>
     </div>
   )
 }

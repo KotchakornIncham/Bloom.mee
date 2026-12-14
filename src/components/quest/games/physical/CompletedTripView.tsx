@@ -10,6 +10,7 @@ import { StepChestMarker, StepChestPopup } from './StepChest'
 import MapFrame, { MapStars } from './MapFrame'
 import CatCompanion from './CatCompanion'
 import './StepJourneyGame.css'
+import { tr } from '../../../../i18n/phrases'
 
 /*============================================================================*\
   CompletedTripView — เปิดเควสก้าวเพื่อสุขภาพอีกครั้งหลังเดินถึงเป้าวันนี้แล้ว
@@ -63,19 +64,19 @@ export default function CompletedTripView({ day, onClose }: { day: StepDayRecord
       {mapDef && !bigMap && <MapFrame pan={pan} scale={scale} size={nativeSize} title={mapDef.name} />}
 
       {bigMap ? (
-        <button type="button" className="sjg-bigmap-back" onPointerDown={(e) => e.stopPropagation()} onClick={() => setBigMap(false)}>‹ กลับ</button>
+        <button type="button" className="sjg-bigmap-back" onPointerDown={(e) => e.stopPropagation()} onClick={() => setBigMap(false)}>{tr('‹ กลับ')}</button>
       ) : (
         <div ref={cardRef} className="sjg-done-card" onPointerDown={(e) => e.stopPropagation()}>
-          <div className="sjg-done-card__title">✅ เดินถึงเส้นชัยแล้ว{mapDef ? ` · ${mapDef.name}` : ''}</div>
+          <div className="sjg-done-card__title">{tr('✅ เดินถึงเส้นชัยแล้ว')}{mapDef ? ` · ${mapDef.name}` : ''}</div>
           <div className="sjg-done-card__steps">
             {/* ก้าวจริงทั้งหมดของวันนี้ ไม่ใช่ตัวเลขเป้า */}
-            <b>{day.steps.toLocaleString()}</b> ก้าว
-            {over > 0 && <span className="sjg-done-card__over">เกินเป้า +{over.toLocaleString()}</span>}
+            <b>{day.steps.toLocaleString()}</b> {tr('ก้าว')}
+            {over > 0 && <span className="sjg-done-card__over">{tr('เกินเป้า +')}{over.toLocaleString()}</span>}
           </div>
-          <div className="sjg-done-card__goal">เป้าวันนี้ {day.goal.toLocaleString()} ก้าว · พรุ่งนี้มาเลือกแผนที่ใหม่กันนะ</div>
+          <div className="sjg-done-card__goal">{tr('เป้าวันนี้')} {day.goal.toLocaleString()} {tr('ก้าว · พรุ่งนี้มาเลือกแผนที่ใหม่กันนะ')}</div>
           <div className="sjg-done-card__actions">
-            <button type="button" className="sjg-done-card__btn sjg-done-card__btn--ghost" onClick={onClose}>กลับ</button>
-            <button type="button" className="sjg-done-card__btn" onClick={() => setBigMap(true)} disabled={!mapDef}>🗺️ ดูแผนที่</button>
+            <button type="button" className="sjg-done-card__btn sjg-done-card__btn--ghost" onClick={onClose}>{tr('กลับ')}</button>
+            <button type="button" className="sjg-done-card__btn" onClick={() => setBigMap(true)} disabled={!mapDef}>{tr('🗺️ ดูแผนที่')}</button>
           </div>
         </div>
       )}
@@ -84,7 +85,7 @@ export default function CompletedTripView({ day, onClose }: { day: StepDayRecord
         <StepChestPopup reward={chest.popupReward} error={chest.error} onClose={chest.closePopup} onRetry={() => { void chest.open() }} />
       )}
 
-      <button className="step-journey-game__close-btn" onClick={onClose} title="ปิด" aria-label="ปิด"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+      <button className="step-journey-game__close-btn" onClick={onClose} title={tr('ปิด')} aria-label={tr('ปิด')}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
     </div>
   )
 }

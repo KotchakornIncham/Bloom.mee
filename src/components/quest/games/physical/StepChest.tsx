@@ -11,6 +11,7 @@ import { playSfx } from '../../../../utils/audioPlayer'
 import { withLivePath } from './journeyPathMath'
 import { requestHomeWatering } from '../../../../utils/waterPrompt'
 import './StepChest.css'
+import { tr } from '../../../../i18n/phrases'
 
 /*============================================================================*\
   StepChest — หีบสมบัติ 1 ใบที่เส้นชัยของทริปวันนี้ (แทนกล่อง/จุดสำรวจรายจุดเดิมทั้งหมด)
@@ -35,12 +36,12 @@ export function StepChestMarker({ mapDef, onOpen, disabled, ready = true }: { ma
         onClick={ready ? onOpen : undefined}
         onPointerDown={(e) => { if (ready) e.stopPropagation() }}
         disabled={disabled || !ready}
-        aria-label={ready ? 'เปิดหีบสมบัติ' : 'หีบสมบัติที่เส้นชัย เดินให้ถึงเป้าเพื่อเปิด'}
+        aria-label={ready ? tr('เปิดหีบสมบัติ') : tr('หีบสมบัติที่เส้นชัย เดินให้ถึงเป้าเพื่อเปิด')}
       >
         <span aria-hidden="true">🎁</span>
       </button>
       {/* [แก้ตามที่ระบุ] ป้ายบอกว่าเส้นชัยมีกล่องสุ่ม */}
-      <span className="step-chest-goal__label" aria-hidden="true">กล่องสุ่ม</span>
+      <span className="step-chest-goal__label" aria-hidden="true">{tr('กล่องสุ่ม')}</span>
     </div>
   )
 }
@@ -82,24 +83,24 @@ export function StepChestPopup({ reward, error, onClose: closePopup, onRetry }: 
       <div className="step-chest-error lb-card">
         <p>{error}</p>
         <div className="step-chest-card__actions">
-          <button type="button" className="step-chest-btn" onClick={onRetry}>ลองอีกครั้ง</button>
-          <button type="button" className="step-chest-btn step-chest-btn--ghost" onClick={onClose}>กลับ</button>
+          <button type="button" className="step-chest-btn" onClick={onRetry}>{tr('ลองอีกครั้ง')}</button>
+          <button type="button" className="step-chest-btn step-chest-btn--ghost" onClick={onClose}>{tr('กลับ')}</button>
         </div>
       </div>
     )
   } else if (!reward) {
-    body = <div className="step-chest-loading" role="status" aria-label="กำลังเปิดหีบ"><span aria-hidden="true">🎁</span></div>
+    body = <div className="step-chest-loading" role="status" aria-label={tr('กำลังเปิดหีบ')}><span aria-hidden="true">🎁</span></div>
   } else if (reward.kind === 'EXCHANGE_CARD') {
     const code = reward.cardItemCode ?? ''
     const img = ITEM_ICONS[code]
     body = (
       <div className="step-chest-card-stage">
         <div className="step-chest-burst" aria-hidden="true" />
-        <div className="step-chest-card" aria-label={code ? `การ์ดแลกซื้อ${exchangeItemName(code)}` : 'การ์ดแลกซื้อไอเทม'}>
+        <div className="step-chest-card" aria-label={code ? `การ์ดแลกซื้อ${exchangeItemName(code)}` : tr('การ์ดแลกซื้อไอเทม')}>
           {img
             ? <img src={img} alt="" className="step-chest-card__img" />
             : <span className="step-chest-card__emoji" aria-hidden="true">{DECORATION_ITEM_META[code]?.emoji ?? '🎴'}</span>}
-          <span className="step-chest-card__label">การ์ดแลกซื้อไอเทม</span>
+          <span className="step-chest-card__label">{tr('การ์ดแลกซื้อไอเทม')}</span>
         </div>
         <div className="step-chest-card__actions">
           <button
@@ -107,9 +108,9 @@ export function StepChestPopup({ reward, error, onClose: closePopup, onRetry }: 
             className="step-chest-btn"
             onClick={() => { onClose(); if (code) window.dispatchEvent(new CustomEvent(OPEN_SHOP_ITEM_EVENT, { detail: code })) }}
           >
-            แลกซื้อ
+            {tr('แลกซื้อ')}
           </button>
-          <button type="button" className="step-chest-btn step-chest-btn--ghost" onClick={onClose}>กลับ</button>
+          <button type="button" className="step-chest-btn step-chest-btn--ghost" onClick={onClose}>{tr('กลับ')}</button>
         </div>
       </div>
     )
@@ -123,7 +124,7 @@ export function StepChestPopup({ reward, error, onClose: closePopup, onRetry }: 
             <div className="chest-scroll__visual"><img src={view.icon} alt="" /></div>
             <h2 className="chest-scroll__title">{view.title(reward.amount)}</h2>
             <p className="chest-scroll__text">{view.text}</p>
-            <button type="button" className="chest-scroll__btn" onClick={onClose}>รับรางวัล</button>
+            <button type="button" className="chest-scroll__btn" onClick={onClose}>{tr('รับรางวัล')}</button>
           </div>
         </div>
         <div className="chest-scroll__rod" aria-hidden="true" />
@@ -132,7 +133,7 @@ export function StepChestPopup({ reward, error, onClose: closePopup, onRetry }: 
   }
 
   return createPortal(
-    <div className="step-chest-overlay" role="dialog" aria-modal="true" aria-label="หีบสมบัติ">
+    <div className="step-chest-overlay" role="dialog" aria-modal="true" aria-label={tr('หีบสมบัติ')}>
       {body}
     </div>,
     document.body,

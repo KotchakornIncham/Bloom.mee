@@ -7,6 +7,7 @@ import { generatedArtSize } from './mapArtLoader'
 import { mapNativeSize, samplePath, withLivePath } from './journeyPathMath'
 import { placesOf } from './mapPlaces'
 import './MiniMap.css'
+import { tr } from '../../../../i18n/phrases'
 
 /*============================================================================*\
   MiniMap — [ใหม่ตามที่ระบุ] แผนที่ย่อมุมซ้ายบนของเควสก้าวเพื่อสุขภาพ (แทนปุ่ม/ป๊อปอัปแผนที่เดิม)
@@ -211,18 +212,18 @@ export default function MiniMap({ mapDef, progressPct, steps, goalSteps, pan, sc
         </button>
         <div className="mini-map__bar">
           <span className="mini-map__name">{mapDef.name}</span>
-          <span className="mini-map__steps">{steps.toLocaleString()} / {goalSteps.toLocaleString()} ก้าว</span>
+          <span className="mini-map__steps">{steps.toLocaleString()} / {goalSteps.toLocaleString()} {tr('ก้าว')}</span>
           <span className="mini-map__line"><i style={{ width: `${ratio * 100}%` }} /></span>
         </div>
       </div>
       {expanded && createPortal(
         <div className="mini-map-expanded" role="dialog" aria-modal="true" aria-label={`แผนที่ ${mapDef.name}`} onClick={() => setExpanded(false)}>
-          <button type="button" className="mini-map-expanded__map" onClick={() => setExpanded(false)} aria-label="ย่อแผนที่">
+          <button type="button" className="mini-map-expanded__map" onClick={() => setExpanded(false)} aria-label={tr('ย่อแผนที่')}>
             <MiniCanvas mapDef={mapDef} progressPct={progressPct} size={bigSize} view={null} />
           </button>
           <div className="mini-map__bar mini-map-expanded__bar" style={{ width: bigSize }} onClick={(e) => e.stopPropagation()}>
             <span className="mini-map__name">{mapDef.name}</span>
-            <span className="mini-map__steps">{steps.toLocaleString()} / {goalSteps.toLocaleString()} ก้าว · {Math.round(Math.min(100, progressPct))}%</span>
+            <span className="mini-map__steps">{steps.toLocaleString()} / {goalSteps.toLocaleString()} {tr('ก้าว ·')} {Math.round(Math.min(100, progressPct))}%</span>
             <span className="mini-map__line"><i style={{ width: `${ratio * 100}%` }} /></span>
           </div>
         </div>,

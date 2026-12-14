@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { QuestGameProps } from '../../../types.mental'
 import './games.css'
+import { tr } from '../../../i18n/phrases'
 
 /*  GenericConfirmGame — หน้าจอสำรองสำหรับเควสที่ยังไม่มีไฟล์เกมของตัวเอง
     ไม่ใช่ปุ่ม "ทำสำเร็จ" ลอยๆ แต่บังคับให้ผู้ใช้ยืนยันว่าทำจริงก่อน (accountability)
@@ -20,12 +21,12 @@ export default function GenericConfirmGame({ finish }: QuestGameProps) {
             style={{ width: 20, height: 20, marginTop: 2, accentColor: 'var(--game-accent)' }}
           />
           <span className="qg-hint" style={{ color: 'var(--glass-w-85)', flex: 1 }}>
-            ฉันได้ทำภารกิจนี้จริงตามขั้นตอนด้านบนแล้ว
+            {tr('ฉันได้ทำภารกิจนี้จริงตามขั้นตอนด้านบนแล้ว')}
           </span>
         </label>
       </div>
       <button className="qg-btn" disabled={!confirmed} onClick={() => finish({ confirmed: true })}>
-        ยืนยันว่าทำสำเร็จ
+        {tr('ยืนยันว่าทำสำเร็จ')}
       </button>
     </div>
   )

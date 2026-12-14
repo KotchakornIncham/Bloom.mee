@@ -16,6 +16,7 @@ import './BalancedNutrientsQuest.css'
 import { BADGE_ICONS, QUEST_ICONS } from '../../../config/iconAssets'
 import { computeCalorieTarget, loadMeals, saveMeals, totalCalories, type MealLog } from '../../../utils/nutrition'
 import PageTour from '../../tour/PageTour'
+import { tr } from '../../../i18n/phrases'
 
 const QUEST_CODE = 'phys-balanced-nutrients'
 interface BalancedNutrientsConfig {
@@ -248,7 +249,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
     <div className="balanced-nutrients">
       {/* [แก้ตามที่ระบุ] เปิดหน้าเลือกเมนูอยู่ → มีกากบาทแค่บนป็อปอัพ (ซ่อนกากบาทของหน้าเควสด้านหลัง) */}
       <PageTour tourId="quest:phys-balanced-nutrients" />
-      {!pendingPhoto && <button onClick={onClose} title="ปิด" className="balanced-nutrients__close" data-tour="quest-close" aria-label="ปิดเควสแคลอรี่ตาม BMI"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>}
+      {!pendingPhoto && <button onClick={onClose} title={tr('ปิด')} className="balanced-nutrients__close" data-tour="quest-close" aria-label={tr('ปิดเควสแคลอรี่ตาม BMI')}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>}
 
       {/* [แก้ตามที่ระบุ] ป้ายชื่อเควสลอยกึ่งกลางด้านบนแบบกระดานจัดอันดับ เหมือนเควสอื่น (GameShell) */}
       {!cameraOpen && !pendingPhoto && (
@@ -257,16 +258,16 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
           {QUEST_ICONS[QUEST_CODE]
             ? <img src={QUEST_ICONS[QUEST_CODE]} className="icon-img" alt="" />
             : <span aria-hidden="true">🥗</span>}
-          <span>แคลอรี่ตาม BMI</span>
+          <span>{tr('แคลอรี่ตาม BMI')}</span>
         </div>
       )}
 
       {/* [แก้ตามที่ระบุ] ระหว่างถ่าย/ตรวจรูป แสดงแค่หน้ากล้อง-หน้าตรวจรูป กด "บันทึก" แล้วค่อยกลับมาหน้านี้ */}
       {!cameraOpen && !pendingPhoto && (
       <div className="balanced-nutrients__content">
-        <h1 className="balanced-nutrients__title">แคลอรี่ตาม BMI</h1>
+        <h1 className="balanced-nutrients__title">{tr('แคลอรี่ตาม BMI')}</h1>
         <p className="balanced-nutrients__flavor">
-          เติมเต็มสารอาหารที่พอดี เพื่อให้ผืนดินอุดมสมบูรณ์และรากไม้เติบโตอย่างยั่งยืน
+          {tr('เติมเต็มสารอาหารที่พอดี เพื่อให้ผืนดินอุดมสมบูรณ์และรากไม้เติบโตอย่างยั่งยืน')}
         </p>
 
         {/* [เพิ่มรอบนี้ — ตามสเปกใหม่] รูป body type จริงของผู้ใช้ ล้อมรอบด้วยวงแหวนแคลอรี่ */}
@@ -280,13 +281,13 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
               strokeDashoffset={ringOffset}
             />
           </svg>
-          <img src={bodyTypeImage} alt="รูปร่างของคุณ" className="balanced-nutrients__body-img" />
+          <img src={bodyTypeImage} alt={tr('รูปร่างของคุณ')} className="balanced-nutrients__body-img" />
         </div>
 
         {calorieTarget !== null ? (
           overCalories > 0 ? (
             <div className="balanced-nutrients__calorie-value balanced-nutrients__calorie-value--over" role="status">
-              เกิน {overCalories.toLocaleString()} <span>kcal</span>
+              {tr('เกิน')} {overCalories.toLocaleString()} <span>kcal</span>
             </div>
           ) : (
             <div className="balanced-nutrients__calorie-value balanced-nutrients__calorie-value--ok">
@@ -295,11 +296,11 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
           )
         ) : (
           <div className="balanced-nutrients__calorie-missing">
-            ยังคำนวณไม่ได้ กรุณากรอกส่วนสูง/น้ำหนัก ให้ครบในหน้าโปรไฟล์ก่อน
+            {tr('ยังคำนวณไม่ได้ กรุณากรอกส่วนสูง/น้ำหนัก ให้ครบในหน้าโปรไฟล์ก่อน')}
           </div>
         )}
         <div className="balanced-nutrients__calorie-note">
-          ประมาณจากสูตร Mifflin-St Jeor ปรับตามเกณฑ์ BMI ของคุณ (ยังไม่รวมระดับกิจกรรมจริง ดูสรุปท้าย)
+          {tr('ประมาณจากสูตร Mifflin-St Jeor ปรับตามเกณฑ์ BMI ของคุณ (ยังไม่รวมระดับกิจกรรมจริง ดูสรุปท้าย)')}
         </div>
 
         {/* [แก้ตามที่ระบุ] กรอบรูปไม่แสดงรูปที่ถ่าย — ตัวกรอบคือปุ่มถ่ายภาพ แตะแล้วไปหน้ากล้องทันที
@@ -309,17 +310,17 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
           className="balanced-nutrients__photo-frame balanced-nutrients__photo-frame--button"
           onClick={handleOpenCamera}
           disabled={verifying}
-          aria-label="ถ่ายภาพมื้ออาหาร"
+          aria-label={tr('ถ่ายภาพมื้ออาหาร')}
         >
           {verifying ? (
             <span className="balanced-nutrients__verifying-spinner" aria-hidden="true" />
           ) : (
             <span className="balanced-nutrients__photo-empty" aria-hidden="true">📷</span>
           )}
-          <span className="balanced-nutrients__meal-label">{verifying ? '🔎 กำลังวิเคราะห์...' : 'ถ่ายภาพ'}</span>
+          <span className="balanced-nutrients__meal-label">{verifying ? tr('🔎 กำลังวิเคราะห์...') : tr('ถ่ายภาพ')}</span>
         </button>
         <button className="balanced-nutrients__history-link" onClick={() => setShowHistory(true)}>
-          ประวัติวันนี้
+          {tr('ประวัติวันนี้')}
         </button>
 
         {/* [ใหม่ — เลิก mock auto-approve] error จาก analyzeFoodPhoto() จริง (ไม่พบอาหารในรูป/
@@ -330,7 +331,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
 
         {mealsDone && (
           <button className="balanced-nutrients__btn balanced-nutrients__btn--primary" onClick={handleFinish}>
-            🌾 เสร็จสิ้นภารกิจวันนี้
+            {tr('🌾 เสร็จสิ้นภารกิจวันนี้')}
           </button>
         )}
 
@@ -351,16 +352,16 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
 
       {showHistory && (
         <div className="balanced-nutrients__history" onClick={() => { setShowHistory(false); setViewingMeal(null) }}>
-          <div className="balanced-nutrients__history-card lb-card" role="dialog" aria-label="ประวัติวันนี้" onClick={(e) => e.stopPropagation()}>
-            <div className="lb-banner balanced-nutrients__history-banner">ประวัติวันนี้</div>
-            <button className="balanced-nutrients__history-close" onClick={() => { setShowHistory(false); setViewingMeal(null) }} title="ปิด" aria-label="ปิด">
+          <div className="balanced-nutrients__history-card lb-card" role="dialog" aria-label={tr('ประวัติวันนี้')} onClick={(e) => e.stopPropagation()}>
+            <div className="lb-banner balanced-nutrients__history-banner">{tr('ประวัติวันนี้')}</div>
+            <button className="balanced-nutrients__history-close" onClick={() => { setShowHistory(false); setViewingMeal(null) }} title={tr('ปิด')} aria-label={tr('ปิด')}>
               <img src={BADGE_ICONS.close} alt="" />
             </button>
             <div className="balanced-nutrients__history-total">
-              รวมวันนี้ <strong>{loggedCalories.toLocaleString()}</strong>{calorieTarget !== null ? ` / ${calorieTarget.toLocaleString()}` : ''} kcal
+              {tr('รวมวันนี้')} <strong>{loggedCalories.toLocaleString()}</strong>{calorieTarget !== null ? ` / ${calorieTarget.toLocaleString()}` : ''} kcal
             </div>
             {meals.length === 0 ? (
-              <p className="balanced-nutrients__history-empty">ยังไม่มีมื้ออาหารที่บันทึกวันนี้</p>
+              <p className="balanced-nutrients__history-empty">{tr('ยังไม่มีมื้ออาหารที่บันทึกวันนี้')}</p>
             ) : (
               <div className="balanced-nutrients__history-list">
                 {[...meals].reverse().map((m) => (
@@ -376,12 +377,12 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
                 ))}
               </div>
             )}
-            <button className="lb-btn lb-btn--wide" onClick={() => { setShowHistory(false); setViewingMeal(null) }}>ปิด</button>
+            <button className="lb-btn lb-btn--wide" onClick={() => { setShowHistory(false); setViewingMeal(null) }}>{tr('ปิด')}</button>
 
             {viewingMeal && (
-              <div className="balanced-nutrients__meal-detail" role="dialog" aria-label="รายละเอียดมื้ออาหาร">
-                <img src={viewingMeal.photo} alt="รูปมื้ออาหาร" className="balanced-nutrients__meal-detail-photo" />
-                <div className="balanced-nutrients__history-meta">ถ่ายเมื่อ {formatTime(viewingMeal.approvedAt)}</div>
+              <div className="balanced-nutrients__meal-detail" role="dialog" aria-label={tr('รายละเอียดมื้ออาหาร')}>
+                <img src={viewingMeal.photo} alt={tr('รูปมื้ออาหาร')} className="balanced-nutrients__meal-detail-photo" />
+                <div className="balanced-nutrients__history-meta">{tr('ถ่ายเมื่อ')} {formatTime(viewingMeal.approvedAt)}</div>
                 <ul className="balanced-nutrients__meal-detail-list">
                   {(viewingMeal.items && viewingMeal.items.length > 0
                     ? viewingMeal.items
@@ -394,9 +395,9 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
                   ))}
                 </ul>
                 <div className="balanced-nutrients__meal-detail-total">
-                  รวมจานนี้ <strong>{viewingMeal.calories.toLocaleString()}</strong> kcal
+                  {tr('รวมจานนี้')} <strong>{viewingMeal.calories.toLocaleString()}</strong> kcal
                 </div>
-                <button className="lb-btn lb-btn--ghost lb-btn--wide" onClick={() => setViewingMeal(null)}>กลับไปรายการ</button>
+                <button className="lb-btn lb-btn--ghost lb-btn--wide" onClick={() => setViewingMeal(null)}>{tr('กลับไปรายการ')}</button>
               </div>
             )}
           </div>

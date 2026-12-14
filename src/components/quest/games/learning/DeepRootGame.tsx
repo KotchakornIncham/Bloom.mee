@@ -11,6 +11,7 @@ import { exchangeCardLabel } from '../../../../config/exchangeItems'
 import RestReminderPopup, { type RestReminderKind } from './RestReminderPopup'
 import { startRest } from '../../../../utils/restLog'
 import '../games.css'
+import { tr } from '../../../../i18n/phrases'
 
 /*  เควส The Deep Root (หยั่งรากลึก / โหมดจดจ่อ)
     ทฤษฎี: 90/20 Rule · Ultradian Rhythms (Psomas, 2021)
@@ -163,11 +164,11 @@ export default function DeepRootGame({ finish, strictMode, skip }: QuestGameProp
       <div className="qg-row" style={{ justifyContent: 'center', flexWrap: 'wrap', gap: 6 }}>
         <span className={`qg-tag${phase === 'break' ? ' qg-tag--ok' : ''}`}>
           {phase === 'idle' && `พร้อมเริ่ม: จดจ่อ ${FOCUS_MINUTES} นาที + พัก ${BREAK_MINUTES} นาที = 1 รอบ`}
-          {phase === 'focus' && '🌿 กำลังหยั่งราก ห้ามวอกแวก'}
+          {phase === 'focus' && tr('🌿 กำลังหยั่งราก ห้ามวอกแวก')}
           {phase === 'break' && `☕ ช่วงพักสมอง ${BREAK_MINUTES} นาที ห้ามเล่นมือถือ`}
           {phase === 'done' && `✅ จบรอบที่ ${round} แล้ว!`}
         </span>
-        <span className="qg-tag">รอบที่ {round}/{MAX_ROUNDS_PER_DAY} ของวันนี้</span>
+        <span className="qg-tag">{tr('รอบที่')} {round}/{MAX_ROUNDS_PER_DAY} {tr('ของวันนี้')}</span>
       </div>
 
       {phase !== 'done' && (
@@ -181,54 +182,54 @@ export default function DeepRootGame({ finish, strictMode, skip }: QuestGameProp
           </svg>
           <div className="qg-ring__center">
             <div className="qg-ring__value">{mmss(seconds)}</div>
-            <div className="qg-ring__label">{phase === 'break' ? 'เวลาพัก' : 'เวลาจดจ่อ'}</div>
+            <div className="qg-ring__label">{phase === 'break' ? tr('เวลาพัก') : tr('เวลาจดจ่อ')}</div>
           </div>
         </div>
       )}
 
-      {paused && <span className="qg-tag qg-tag--warn">หยุดนับไว้แล้ว กลับมาที่หน้าต่างนี้เพื่อทำต่อ</span>}
-      {distractions > 0 && <span className="qg-tag qg-tag--warn">วอกแวกไป {distractions} ครั้ง (สลับแท็บ)</span>}
+      {paused && <span className="qg-tag qg-tag--warn">{tr('หยุดนับไว้แล้ว กลับมาที่หน้าต่างนี้เพื่อทำต่อ')}</span>}
+      {distractions > 0 && <span className="qg-tag qg-tag--warn">{tr('วอกแวกไป')} {distractions} {tr('ครั้ง (สลับแท็บ)')}</span>}
 
       {phase === 'idle' && (
         <>
           <p className="qg-hint">
             {round === 1
-              ? 'จบรอบแรกแล้ว "เทกระเป๋าความจำผ่านเสียง" เล่นได้ทันที กลับมาทำต่อให้ครบ 3 รอบของวัน รับรางวัลพิเศษ'
+              ? tr('จบรอบแรกแล้ว "เทกระเป๋าความจำผ่านเสียง" เล่นได้ทันที กลับมาทำต่อให้ครบ 3 รอบของวัน รับรางวัลพิเศษ')
               : earnsThreeRoundBonus
-                ? 'รอบสุดท้ายของวันนี้ จบโดยไม่กดข้าม รับรางวัลพิเศษ!'
+                ? tr('รอบสุดท้ายของวันนี้ จบโดยไม่กดข้าม รับรางวัลพิเศษ!')
                 : round === MAX_ROUNDS_PER_DAY
-                  ? 'รอบสุดท้ายของวันนี้ (มีรอบที่กดข้ามไปแล้ว จึงไม่มีรางวัลพิเศษวันนี้)'
+                  ? tr('รอบสุดท้ายของวันนี้ (มีรอบที่กดข้ามไปแล้ว จึงไม่มีรางวัลพิเศษวันนี้)')
                   : `ทำต่อให้ครบ ${MAX_ROUNDS_PER_DAY} รอบโดยไม่กดข้าม รับรางวัลพิเศษ`}
           </p>
-          <button className="qg-btn" onClick={start}>เริ่มจดจ่อรอบที่ {round}</button>
+          <button className="qg-btn" onClick={start}>{tr('เริ่มจดจ่อรอบที่')} {round}</button>
         </>
       )}
       {phase === 'break' && (
-        <p className="qg-hint">พักสมองจริงๆ นะ หลับตา ยืดเส้น หรือเดินเล่น การพักคือส่วนหนึ่งของการฝึก</p>
+        <p className="qg-hint">{tr('พักสมองจริงๆ นะ หลับตา ยืดเส้น หรือเดินเล่น การพักคือส่วนหนึ่งของการฝึก')}</p>
       )}
 
       {phase === 'done' && (
         <div className="qg-card" style={{ textAlign: 'center' }}>
           {!earnsThreeRoundBonus && (
             <p className="qg-hint">
-              {round === 1 ? 'ปลดล็อก "เทกระเป๋าความจำผ่านเสียง" แล้ว ' : ''}
-              {round < MAX_ROUNDS_PER_DAY ? `เหลืออีก ${MAX_ROUNDS_PER_DAY - round} รอบของวันนี้ กลับมาเล่นต่อได้เลย` : 'ครบรอบของวันนี้แล้ว'}
+              {round === 1 ? tr('ปลดล็อก "เทกระเป๋าความจำผ่านเสียง" แล้ว ') : ''}
+              {round < MAX_ROUNDS_PER_DAY ? `เหลืออีก ${MAX_ROUNDS_PER_DAY - round} รอบของวันนี้ กลับมาเล่นต่อได้เลย` : tr('ครบรอบของวันนี้แล้ว')}
             </p>
           )}
-          {earnsThreeRoundBonus && bonus === undefined && <p className="qg-hint">กำลังเปิดรางวัลพิเศษ…</p>}
+          {earnsThreeRoundBonus && bonus === undefined && <p className="qg-hint">{tr('กำลังเปิดรางวัลพิเศษ…')}</p>}
           {bonus?.cardItemCode && (
             <>
               <img src={BADGE_ICONS.item} alt="" style={{ width: 96, height: 96, objectFit: 'contain', margin: '0 auto' }} />
-              <div className="qg-title">ได้รับ {exchangeCardLabel(bonus.cardItemCode)} 1 ใบ!</div>
-              <p className="qg-hint">เก็บไว้ในคลังไอเทม หมวด "การ์ดแลกซื้อไอเทม" ใช้แลกซื้อที่ร้านค้า</p>
+              <div className="qg-title">{tr('ได้รับ')} {exchangeCardLabel(bonus.cardItemCode)} {tr('1 ใบ!')}</div>
+              <p className="qg-hint">{tr('เก็บไว้ในคลังไอเทม หมวด "การ์ดแลกซื้อไอเทม" ใช้แลกซื้อที่ร้านค้า')}</p>
             </>
           )}
           {bonus && !bonus.cardItemCode && bonus.coins > 0 && (
-            <div className="qg-title">โบนัสความตั้งใจ +{bonus.coins} เหรียญ <img src={BADGE_ICONS.coins} alt="" style={{ width: 28, height: 28, verticalAlign: 'middle' }} /></div>
+            <div className="qg-title">{tr('โบนัสความตั้งใจ +')}{bonus.coins} {tr('เหรียญ')} <img src={BADGE_ICONS.coins} alt="" style={{ width: 28, height: 28, verticalAlign: 'middle' }} /></div>
           )}
-          {earnsThreeRoundBonus && bonus === null && <p className="qg-hint">เปิดรางวัลพิเศษไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้) รางวัลเควสยังได้ตามปกติ</p>}
+          {earnsThreeRoundBonus && bonus === null && <p className="qg-hint">{tr('เปิดรางวัลพิเศษไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้) รางวัลเควสยังได้ตามปกติ')}</p>}
           <button className="qg-btn" onClick={handleFinish} disabled={earnsThreeRoundBonus && bonus === undefined} style={{ marginTop: 10 }}>
-            เสร็จสิ้น รดน้ำลำต้น
+            {tr('เสร็จสิ้น รดน้ำลำต้น')}
           </button>
         </div>
       )}
@@ -238,7 +239,7 @@ export default function DeepRootGame({ finish, strictMode, skip }: QuestGameProp
       {running && !strictMode && (
         <button className="qg-btn qg-btn--ghost" onClick={handleSkip} disabled={!canSkip}>
           {canSkip
-            ? 'ข้ามตัวจับเวลา (ได้รางวัลครึ่งเดียว ไม่มีรางวัลโบนัส)'
+            ? tr('ข้ามตัวจับเวลา (ได้รางวัลครึ่งเดียว ไม่มีรางวัลโบนัส)')
             : `ข้ามได้หลังจดจ่อครบ ${MIN_FOCUS_FOR_SKIP_MINUTES} นาที (อีก ${mmss(skipUnlockIn)})`}
         </button>
       )}
