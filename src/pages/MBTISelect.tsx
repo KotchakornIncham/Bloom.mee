@@ -7,6 +7,7 @@ import SceneBackground from '../components/layout/SceneBackground'
 import { BADGE_ICONS } from '../config/iconAssets'
 import { speciesOf } from '../components/tree/procedural/species'
 import PageTour from '../components/tour/PageTour'
+import { useLanguage } from '../context/LanguageContext'
 
 const MBTI_ORDER: MbtiType[] = [
   'INTJ', 'INTP', 'ENTJ', 'ENTP',
@@ -23,6 +24,7 @@ const MBTI_ORDER: MbtiType[] = [
 export default function MBTISelect() {
   const navigate = useNavigate()
   const { setMbtiType } = useAppContext()
+  const { t } = useLanguage()
   const [selected, setSelected] = useState<MbtiType | null>(null)
 
   const handleSelect = (mbti: MbtiType) => {
@@ -45,18 +47,18 @@ export default function MBTISelect() {
         type="button"
         className="mbti-select-back"
         onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
-        aria-label="กลับ"
+        aria-label={t('common.back')}
       >
         <img src={BADGE_ICONS.back} alt="" />
-        <span>กลับ</span>
+        <span>{t('common.back')}</span>
       </button>
 
       <div style={{ position: 'relative', zIndex: 2, maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
         <h1 className="mbti-select-fade-in" style={{ fontFamily: 'var(--font-display)', fontSize: 32, color: 'var(--fixed-white)', textShadow: '0 4px 16px var(--glass-b-50)', marginBottom: 8 }}>
-          คุณเป็นคนแบบไหน?
+          {t('mbti.title')}
         </h1>
         <p className="mbti-select-fade-in" style={{ color: 'var(--fixed-white)', textShadow: '0 2px 8px var(--glass-b-50)', fontSize: 14, marginBottom: 10, animationDelay: '80ms' }}>
-          เลือกบุคลิกภาพ (MBTI) ของคุณ เพื่อกำหนดสายพันธุ์และสีสันของต้นไม้ประจำตัว
+          {t('mbti.subtitle')}
         </p>
         {/* ลิงก์ทำแบบทดสอบฟรีสำหรับคนที่ยังไม่รู้ MBTI ตัวเอง — เปิดแท็บใหม่ ไม่ทิ้งหน้าเลือก */}
         <p className="mbti-select-fade-in" style={{ fontSize: 13, marginBottom: 28, animationDelay: '120ms' }}>
@@ -67,7 +69,7 @@ export default function MBTISelect() {
             rel="noopener noreferrer"
             style={{ color: 'var(--fixed-white)', textShadow: '0 2px 8px var(--glass-b-50)', textDecoration: 'underline', textUnderlineOffset: 3 }}
           >
-            ยังไม่รู้ว่าตัวเองเป็น MBTI แบบไหน? ทำแบบทดสอบก่อนได้ที่นี่ →
+            {t('mbti.takeTest')}
           </a>
         </p>
 

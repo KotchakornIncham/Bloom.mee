@@ -210,6 +210,13 @@ export function isDeviceMotionSupported(): boolean {
   return typeof window !== 'undefined' && 'DeviceMotionEvent' in window
 }
 
+/** [launch 3.2] นับก้าวด้วยเซนเซอร์ (DeviceMotion) เฉพาะในแอป native (Capacitor) เท่านั้น
+ *  บนเว็บเบราว์เซอร์ซ่อนตัวเลือกนี้ — แม่นยำต่ำ ต้องเปิดจอค้างไว้ และขอ permission ไม่ได้บนหลายเบราว์เซอร์
+ *  ผู้ใช้เว็บใช้ Google Fit (ถ้าตั้งค่า) หรือกรอกก้าวเองแทน */
+export function canUseSensorSteps(isNativePlatform: boolean): boolean {
+  return isNativePlatform && isDeviceMotionSupported()
+}
+
 interface DeviceMotionEventWithPermission {
   requestPermission?: () => Promise<'granted' | 'denied'>
 }

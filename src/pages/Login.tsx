@@ -12,6 +12,7 @@ import { ApiError } from '../services/http'
 import { BADGE_ICONS } from '../config/iconAssets'
 import { useLanguage } from '../context/LanguageContext'
 import { TESTER_EMAIL, TESTER_PASSWORD } from '../utils/testerSession'
+import { isPasswordResetEnabled } from '../config/features'
 
 /**
  * Login — หน้ากรอกเข้าสู่ระบบ (route "/login")
@@ -105,9 +106,11 @@ export default function Login() {
           />
         </label>
 
-        <div style={{ textAlign: 'right', marginTop: -8 }}>
-          <Link to="/forgot-password" style={{ fontSize: 12, color: 'var(--lb-card-text-sub)', fontWeight: 700 }}>{t('auth.forgotPassword')}</Link>
-        </div>
+        {isPasswordResetEnabled() && (
+          <div style={{ textAlign: 'right', marginTop: -8 }}>
+            <Link to="/forgot-password" style={{ fontSize: 12, color: 'var(--lb-card-text-sub)', fontWeight: 700 }}>{t('auth.forgotPassword')}</Link>
+          </div>
+        )}
 
         {errorMessage && <div style={authErrorBoxStyle}>⚠️ {errorMessage}</div>}
 

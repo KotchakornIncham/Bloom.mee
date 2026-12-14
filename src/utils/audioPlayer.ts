@@ -1,4 +1,5 @@
 import { isSfxSuppressed } from './sfxGate'
+import { createTrackedAudio, isMissingSourceError, isSoundMissing, markSoundMissing } from './soundAvailability'
 /**
  * audioPlayer.ts
  * ────────────────
@@ -96,11 +97,15 @@ export function playSfx(key: SfxKey, options: PlaySfxOptions = {}): void {
   }
   const fileName = SFX_FILES[key]
   if (!fileName) return
+  if (isSoundMissing(fileName)) {
+    playSynthFallback(key, options.enabled)
+    return
+  }
 
   try {
     let baseAudio = audioCache.get(fileName)
     if (!baseAudio) {
-      baseAudio = new Audio(SOUND_BASE_PATH + fileName)
+      baseAudio = createTrackedAudio(SOUND_BASE_PATH, fileName)
       audioCache.set(fileName, baseAudio)
     }
 
@@ -120,22 +125,27 @@ export function playSfx(key: SfxKey, options: PlaySfxOptions = {}): void {
       instanceSet.delete(soundInstance)
     }
 
-    soundInstance.play().catch(() => {
+    soundInstance.play().catch((error: unknown) => {
       instanceSet.delete(soundInstance)
+      if (isMissingSourceError(error)) markSoundMissing(fileName)
       // หากไม่มีไฟล์ mp3 อยู่จริง ให้ Fallback ไปใช้เสียงสังเคราะห์ Web Audio API
-      if (key === 'CLICK') {
-        uiSounds.click(options.enabled)
-      } else if (key === 'CARD_FLIP' || key === 'CARD_DRAW') {
-        uiSounds.pop(options.enabled)
-      } else if (key === 'WATER_DROP' || key === 'REWARD_CLAIM') {
-        uiSounds.pop(options.enabled)
-      } else if (key === 'WING') {
-        // ให้ fallback ชั่วคราวไปใช้ pop ถ้าไฟล์ WING.mp3 โหลดไม่ติด
-        uiSounds.pop(options.enabled) 
-      }
+      playSynthFallback(key, options.enabled)
     })
   } catch {
     // Fallback
+  }
+}
+
+/** เสียงสังเคราะห์แทนไฟล์ที่เล่นไม่ได้ — คีย์อื่นนอกจากนี้เงียบ */
+function playSynthFallback(key: SfxKey, enabled: boolean | undefined): void {
+  try {
+    if (key === 'CLICK') {
+      uiSounds.click(enabled)
+    } else if (key === 'CARD_FLIP' || key === 'CARD_DRAW' || key === 'WATER_DROP' || key === 'REWARD_CLAIM' || key === 'WING') {
+      uiSounds.pop(enabled)
+    }
+  } catch {
+    // ไม่มี Web Audio — เงียบ
   }
 }
 
@@ -190,17 +200,19 @@ export function resumeLoopingSfx(): void {
 export function startLoopingSfx(key: SfxKey, options: PlaySfxOptions = {}): void {
   if (options.enabled === false || isSfxSuppressed()) return
   const fileName = SFX_FILES[key]
-  if (!fileName) return
+  if (!fileName || isSoundMissing(fileName)) return
 
   try {
     let audio = loopingAudio.get(fileName)
     if (!audio) {
-      audio = new Audio(SOUND_BASE_PATH + fileName)
+      audio = createTrackedAudio(SOUND_BASE_PATH, fileName)
       audio.loop = true
       loopingAudio.set(fileName, audio)
     }
     audio.volume = Math.min(1, Math.max(0, (options.volume ?? 40) / 100))
-    audio.play().catch(() => {})
+    audio.play().catch((error: unknown) => {
+      if (isMissingSourceError(error)) markSoundMissing(fileName)
+    })
   } catch {
     // no-op
   }

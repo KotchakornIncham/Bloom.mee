@@ -11,6 +11,7 @@ import GameLoadingScreen from '../../common/GameLoadingScreen'
 import { useMediaLoadProgress } from '../../../hooks/useMediaLoadProgress'
 import { appStorage } from '../../../utils/testerSession'
 import PageTour from '../../tour/PageTour'
+import { useCatalogName } from '../../../i18n/catalogNames'
 
 const C_13 = '#4B5563'
 const C_14 = '#374151'
@@ -366,6 +367,7 @@ export default function LearningQuestMap({
   selectedQuestCode,
 }: LearningQuestMapProps) {
   const { settings } = useAppContext()
+  const cn = useCatalogName()
   // [แก้ตามที่ระบุ — แผนที่ไม่ขึ้นบนโทรศัพท์] เดิมจอ ≤640px นับเป็น low-power แล้วไม่แสดงวิดีโอแผนที่เลย
   // ตอนนี้แสดงทุกขนาดจอ — ผู้ที่ขอลดการเคลื่อนไหวเห็นภาพแผนที่นิ่ง (เฟรมแรก) แทนการเล่นวน
   const reducedMotion = usePrefersReducedMotion()
@@ -894,7 +896,7 @@ export default function LearningQuestMap({
             }}
           >
             {/* ชื่อเควสลอยเด่นเหนือกองไฟ */}
-            <div className="learning-quest-map__node-label">{node.quest.titleTh}</div>
+            <div className="learning-quest-map__node-label">{cn(node.quest.titleTh)}</div>
 
             {/* ปุ่มปักหมุดกองไฟแฟนตาซี */}
             <button
@@ -902,7 +904,7 @@ export default function LearningQuestMap({
                 locked ? 'learning-quest-map__node--locked' : ''
               } ${isSelected ? 'learning-quest-map__node--selected' : ''}`}
               onClick={() => onSelectQuest(node.quest)}
-              title={node.quest.titleTh}
+              title={cn(node.quest.titleTh)}
             >
               <div className="learning-quest-map__node-badge">
                 <FantasyCampfireIcon status={status} />
@@ -983,7 +985,7 @@ export default function LearningQuestMap({
                       ? <img src={QUEST_ICONS[q.code]} alt="" />
                       : <span aria-hidden="true">{q.icon}</span>}
                   </span>
-                  <span className="learning-quest-map__side-name">{q.titleTh}</span>
+                  <span className="learning-quest-map__side-name">{cn(q.titleTh)}</span>
                   <span className="learning-quest-map__side-status">
                     {done ? '✓' : locked ? '🔒' : q.isRepeatable ? '🔁' : '▶'}
                   </span>

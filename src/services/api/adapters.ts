@@ -169,11 +169,13 @@ export function toPostData(raw: Record<string, unknown>, me: { id: string; usern
 }
 
 export function toCommentData(raw: Record<string, unknown>, me: { id: string; username: string }): PostCommentData {
-  const author = raw.author as { username?: string; avatarUrl?: string | null } | undefined
+  const author = raw.author as { username?: string; avatarUrl?: string | null } | null | undefined
+  // backend ส่ง userId/author = null เมื่อเป็นคอมเมนต์ของเจ้าของโพสต์ไม่ระบุตัวตน (ซ่อนตัวตนจากคนอื่น)
+  const userId = (raw.userId as string | null) ?? ''
   return {
     id: raw.id as string,
-    userId: raw.userId as string,
-    authorName: author?.username ?? (raw.userId === me.id ? me.username : 'ผู้ใช้'),
+    userId,
+    authorName: author?.username ?? (!userId ? 'ไม่ระบุตัวตน' : userId === me.id ? me.username : 'ผู้ใช้'),
     authorAvatarUrl: avatarOf(author),
     content: raw.content as string,
     createdAt: raw.createdAt as string,

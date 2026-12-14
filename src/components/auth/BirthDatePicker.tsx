@@ -1,9 +1,14 @@
 import { useState, type CSSProperties } from 'react'
 import { authFieldStyle, authLabelStyle, handleAuthFieldBlur, handleAuthFieldFocus } from './authStyles'
+import { useLanguage } from '../../context/LanguageContext'
 
 const MONTHS_TH = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
   'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
+]
+const MONTHS_EN = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
 /** ช่วงอายุที่สมเหตุสมผล: 5–100 ปี นับจากปีปัจจุบัน */
@@ -40,6 +45,10 @@ interface BirthDatePickerProps {
 export default function BirthDatePicker({ value, onChange, required }: BirthDatePickerProps) {
   // เก็บค่าที่เลือกไว้เองระหว่างเลือกไม่ครบ (value จากภายนอกเป็น '' จนกว่าจะครบ 3 ช่อง)
   const [parts, setParts] = useState(() => parse(value))
+  const { t, language } = useLanguage()
+  // ไทย = แสดงปี พ.ศ. / อังกฤษ = ค.ศ. (ค่าที่เก็บเป็น ค.ศ. เสมอ)
+  const yearOffset = language === 'th' ? BE_OFFSET : 0
+  const months = language === 'th' ? MONTHS_TH : MONTHS_EN
 
   const currentYear = new Date().getFullYear()
   const years = Array.from({ length: MAX_AGE - MIN_AGE + 1 }, (_, i) => currentYear - MIN_AGE - i)
@@ -62,19 +71,19 @@ export default function BirthDatePicker({ value, onChange, required }: BirthDate
 
   return (
     <div role="group" aria-labelledby="birthdate-label">
-      <span id="birthdate-label" style={authLabelStyle}>วันเกิด</span>
+      <span id="birthdate-label" style={authLabelStyle}>{t('settings.profile.birthDate')}</span>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, .8fr) minmax(0, 1.35fr) minmax(0, 1fr)', gap: 8 }}>
-        <select aria-label="วัน" value={parts.day} onChange={(e) => update({ day: e.target.value })} {...fieldProps}>
-          <option value="" disabled>วัน</option>
+        <select aria-label={t('date.day')} value={parts.day} onChange={(e) => update({ day: e.target.value })} {...fieldProps}>
+          <option value="" disabled>{t('date.day')}</option>
           {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
         </select>
-        <select aria-label="เดือน" value={parts.month} onChange={(e) => update({ month: e.target.value })} {...fieldProps}>
-          <option value="" disabled>เดือน</option>
-          {MONTHS_TH.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
+        <select aria-label={t('date.month')} value={parts.month} onChange={(e) => update({ month: e.target.value })} {...fieldProps}>
+          <option value="" disabled>{t('date.month')}</option>
+          {months.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
         </select>
-        <select aria-label="ปี พ.ศ." value={parts.year} onChange={(e) => update({ year: e.target.value })} {...fieldProps}>
-          <option value="" disabled>ปี พ.ศ.</option>
-          {years.map((y) => <option key={y} value={y}>{y + BE_OFFSET}</option>)}
+        <select aria-label={t('date.year')} value={parts.year} onChange={(e) => update({ year: e.target.value })} {...fieldProps}>
+          <option value="" disabled>{t('date.year')}</option>
+          {years.map((y) => <option key={y} value={y}>{y + yearOffset}</option>)}
         </select>
       </div>
     </div>

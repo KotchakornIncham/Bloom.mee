@@ -15,6 +15,7 @@ import { TESTER_REGISTER_DEFAULTS, isTesterCredentials } from '../utils/testerSe
 import type { Gender } from '../types'
 import { BADGE_ICONS } from '../config/iconAssets'
 import { useLanguage } from '../context/LanguageContext'
+import { isPasswordResetEnabled } from '../config/features'
 
 /**
  * Register — หน้าสมัครสมาชิก (route "/register")
@@ -91,7 +92,10 @@ export default function Register() {
         setEmailError(
           <>
             {t('auth.emailTaken')}<Link to="/login" style={authLinkStyle}>{t('auth.login')}</Link>
-            {t('auth.emailTakenOr')}<Link to="/forgot-password" style={authLinkStyle}>{t('auth.recoverPassword')}</Link>{t('auth.emailTakenEnd')}
+            {isPasswordResetEnabled() && (
+              <>{t('auth.emailTakenOr')}<Link to="/forgot-password" style={authLinkStyle}>{t('auth.recoverPassword')}</Link></>
+            )}
+            {t('auth.emailTakenEnd')}
           </>,
         )
       } else {

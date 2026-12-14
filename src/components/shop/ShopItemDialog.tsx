@@ -4,6 +4,7 @@ import { BADGE_ICONS, ITEM_ICONS } from '../../config/iconAssets'
 import { EXCHANGE_REQUIREMENTS, exchangeCardLabel, tierLabel } from '../../config/exchangeItems'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
 import './ShopItemDialog.css'
+import { useCatalogName } from '../../i18n/catalogNames'
 
 /*============================================================================*\
   ShopItemDialog — กดไอเทมในร้านแล้วขึ้นป็อปอัพกระจกฝ้า (glassmorphism) แยกจากหน้าร้านชัดเจน
@@ -37,13 +38,16 @@ interface ShopItemDialogProps {
 
 function ItemVisual({ item, className }: { item: ShopDialogItem; className: string }) {
   const img = ITEM_ICONS[item.id]
+  const cn = useCatalogName()
   return img
-    ? <img src={img} alt={item.nameTh} className={className} />
+    ? <img src={img} alt={cn(item.nameTh)} className={className} />
     : <span className={`${className} shop-dialog__emoji`} aria-hidden="true">{item.emoji}</span>
 }
 
 export default function ShopItemDialog({ item, coins, tokensOwned, onBuy, onExchange, onClose }: ShopItemDialogProps) {
   const req = EXCHANGE_REQUIREMENTS[item.id]
+  const cn = useCatalogName()
+  const itemName = cn(item.nameTh)
   const [stage, setStage] = useState<Stage>('detail')
   const [missing, setMissing] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -86,7 +90,7 @@ export default function ShopItemDialog({ item, coins, tokensOwned, onBuy, onExch
           <>
             {req && <span className={`shop-dialog__tier shop-dialog__tier--${req.tier.toLowerCase()}`}>{tierLabel(req.tier)}</span>}
             <ItemVisual item={item} className="shop-dialog__hero" />
-            <h2 id="shop-dialog-title" className="shop-dialog__title">{req ? `แลกซื้อ${item.nameTh}` : item.nameTh}</h2>
+            <h2 id="shop-dialog-title" className="shop-dialog__title">{req ? `แลกซื้อ${itemName}` : itemName}</h2>
             <p className="shop-dialog__sub">{item.name}</p>
 
             <div className="shop-dialog__costs">
@@ -138,7 +142,7 @@ export default function ShopItemDialog({ item, coins, tokensOwned, onBuy, onExch
             </div>
             <div className={`shop-dialog__congrats${revealText ? ' shop-dialog__congrats--show' : ''}`}>
               <h2 id="shop-dialog-title" className="shop-dialog__title">ยินดีด้วย!</h2>
-              <p className="shop-dialog__body">คุณได้รับ{req ? tierLabel(req.tier) : 'ไอเทม'} <b>{item.nameTh}</b></p>
+              <p className="shop-dialog__body">คุณได้รับ{req ? tierLabel(req.tier) : 'ไอเทม'} <b>{itemName}</b></p>
               <div className="shop-dialog__actions">
                 <button type="button" className="soft-btn soft-btn--gold" onClick={onClose} disabled={!revealText}>ตกลง</button>
               </div>

@@ -1,4 +1,7 @@
 import { appStorage, isTesterSession } from '../utils/testerSession'
+import { serverWake } from './serverWake'
+import { th } from '../i18n/th'
+import { en } from '../i18n/en'
 /*============================================================================*\
   http.ts — [ไฟล์ใหม่] ตัวห่อ fetch กลางของทั้งแอป
   ────────────────────────────────────────────────────────────────────────────
@@ -60,16 +63,27 @@ export function setAuthToken(token: string | null) {
   } catch { /* โหมดส่วนตัวเขียนไม่ได้ — ปล่อยผ่าน */ }
 }
 
-/** แปลงรหัสสถานะเป็นข้อความที่ผู้ใช้อ่านรู้เรื่อง และบอกว่าทำอะไรต่อได้ */
-function messageForStatus(status: number): string {
-  if (status === 0) return 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง'
-  if (status === 401) return 'เซสชันหมดอายุแล้ว กรุณาเข้าสู่ระบบใหม่'
-  if (status === 403) return 'บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้'
-  if (status === 404) return 'ไม่พบข้อมูลที่ต้องการ'
-  if (status === 408) return 'เซิร์ฟเวอร์ตอบช้าเกินไป ลองอีกครั้ง'
-  if (status === 429) return 'ทำรายการถี่เกินไป รอสักครู่แล้วลองใหม่'
-  if (status >= 500) return 'เซิร์ฟเวอร์มีปัญหาชั่วคราว ลองอีกครั้งในอีกสักครู่'
-  return 'ทำรายการไม่สำเร็จ ลองอีกครั้ง'
+/** ภาษาที่ผู้ใช้เลือก (LanguageContext เก็บผ่าน appStorage คีย์ "bloom:language") — http.ts อยู่นอก React
+ *  จึงอ่านจาก storage ตรงๆ ตอนสร้างข้อความ error */
+function currentLanguage(): 'th' | 'en' {
+  try {
+    return JSON.parse(appStorage.getItem('bloom:language') ?? '"th"') === 'en' ? 'en' : 'th'
+  } catch {
+    return 'th'
+  }
+}
+
+/** แปลงรหัสสถานะเป็นข้อความที่ผู้ใช้อ่านรู้เรื่อง และบอกว่าทำอะไรต่อได้ (ตามภาษาที่เลือก) */
+export function messageForStatus(status: number): string {
+  const dict = currentLanguage() === 'en' ? en : th
+  if (status === 0) return dict['http.offline']
+  if (status === 401) return dict['http.401']
+  if (status === 403) return dict['http.403']
+  if (status === 404) return dict['http.404']
+  if (status === 408) return dict['http.408']
+  if (status === 429) return dict['http.429']
+  if (status >= 500) return dict['http.5xx']
+  return dict['http.other']
 }
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
@@ -78,10 +92,71 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   skipAuth?: boolean
 }
 
+/** หน่วงก่อนลองใหม่แต่ละครั้ง (เพิ่มขึ้นเรื่อยๆ) — ลองใหม่สูงสุด 3 ครั้ง รวมกับ timeout 15 วิ/ครั้ง
+ *  ครอบคลุมเวลาที่ Render free tier ใช้ตื่น (~30-60 วิ) */
+export const RETRY_DELAYS_MS = [1_000, 3_000, 6_000] as const
+
+/** ลองใหม่ได้ไหม: GET ลองได้เมื่อเชื่อมต่อไม่ได้/timeout/เกตเวย์ล้ม (0, 408, 502, 503, 504)
+ *  คำขอที่เปลี่ยนข้อมูล (POST/PATCH/PUT/DELETE) ลองใหม่เฉพาะ 502/503 ซึ่งหมายถึงคำขอยังไม่ถูกประมวลผล
+ *  (เกตเวย์ตอบแทนเพราะแอปยังไม่ตื่น หรือ backend ตอบ 503 DATABASE_UNAVAILABLE ที่ rollback แล้ว)
+ *  ไม่ลองใหม่เมื่อ timeout/เน็ตหลุด เพราะคำขออาจไปถึงแล้ว — กันซื้อของ/รับรางวัลซ้ำ */
+export function isRetryable(method: string, status: number): boolean {
+  const m = method.toUpperCase()
+  if (m === 'GET' || m === 'HEAD') return [0, 408, 502, 503, 504].includes(status)
+  return status === 502 || status === 503
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, MOCK_DELAY_ENABLED ? ms : 0))
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = options.method ?? 'GET'
+  let retried = false
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const result = await requestOnce<T>(path, options)
+      if (retried) serverWake.retryFinished(true)
+      else serverWake.succeeded()
+      return result
+    } catch (error) {
+      const retryable = error instanceof ApiError && isRetryable(method, error.status)
+      if (!retryable || attempt >= RETRY_DELAYS_MS.length) {
+        if (retried) serverWake.retryFinished(!retryable)
+        throw error
+      }
+      if (!retried) {
+        retried = true
+        serverWake.retryStarted()
+      }
+      await sleep(RETRY_DELAYS_MS[attempt])
+    }
+  }
+}
+
+/** เซิร์ฟเวอร์เคยตอบแล้วในแท็บนี้หรือยัง — ก่อนตอบครั้งแรกอาจกำลังตื่นจาก cold start
+ *  (Render ถือคำขอไว้จนแอปบูตเสร็จ ~30-60 วิ) จึงให้เวลานานกว่าปกติ และแสดงแถบ "กำลังปลุก"
+ *  ถ้าเกิน SLOW_NOTICE_MS — สำคัญกับ POST /auth/login ที่มักเป็นคำขอแรกและลองใหม่เองไม่ได้ */
+let serverAnswered = false
+const COLD_START_TIMEOUT_MS = 60_000
+const SLOW_NOTICE_MS = 4_000
+
+/** สำหรับเทสต์เท่านั้น */
+export function __resetServerAnsweredForTests() {
+  serverAnswered = false
+}
+
+async function requestOnce<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, skipAuth, headers, ...rest } = options
   const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const coldStart = !serverAnswered
+  const timeoutId = window.setTimeout(() => controller.abort(), coldStart ? COLD_START_TIMEOUT_MS : TIMEOUT_MS)
+  let slowNoticeShown = false
+  const slowTimer = coldStart
+    ? window.setTimeout(() => {
+        slowNoticeShown = true
+        serverWake.retryStarted()
+      }, SLOW_NOTICE_MS)
+    : undefined
+  let answered = false
 
   const token = skipAuth ? null : getAuthToken()
 
@@ -96,6 +171,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       },
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     })
+    // เกตเวย์ตอบ 502/503/504 แทนแอป = แอปยังไม่ตื่น; สถานะอื่นแปลว่าแอปตอบแล้ว
+    answered = ![502, 503, 504].includes(response.status)
+    if (answered) serverAnswered = true
 
     if (!response.ok) {
       let detail: unknown
@@ -116,6 +194,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     throw new ApiError(0, messageForStatus(0), error)
   } finally {
     window.clearTimeout(timeoutId)
+    if (slowTimer !== undefined) window.clearTimeout(slowTimer)
+    if (slowNoticeShown) serverWake.retryFinished(answered)
   }
 }
 

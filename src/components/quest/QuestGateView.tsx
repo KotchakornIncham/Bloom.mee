@@ -8,6 +8,7 @@ import { useStepHistory } from '../../hooks/useProgression'
 import { localDateKey } from '../../services/api/progression.api'
 import PageTour from '../tour/PageTour'
 import { useLanguage } from '../../context/LanguageContext'
+import { useCatalogName } from '../../i18n/catalogNames'
 
 const STEP_JOURNEY_QUEST_CODE = 'phys-vitality-steps'
 
@@ -75,6 +76,7 @@ export default function QuestGateView({
   const theme = THEME[category]
   const { userData } = useAppContext()
   const { t, tv, language } = useLanguage()
+  const cn = useCatalogName()
   // วันนี้เดินถึงเป้าแล้ว → แถวเควสก้าวโชว์ "✅ ก้าวจริง · สำเร็จ" กดเปิดเควส = แผนที่เดิมที่เดินสำเร็จ (CompletedTripView)
   const stepHistory = useStepHistory()
   const todayKey = localDateKey()
@@ -133,7 +135,7 @@ export default function QuestGateView({
               key={q.code}
               className="quest-gate-view__row"
               disabled={locked && !stepSuccess}
-              title={stepSuccess ? t('questGate.viewTodayTrip') : moodGated ? t('questGate.moodFirstHint') : q.titleTh}
+              title={stepSuccess ? t('questGate.viewTodayTrip') : moodGated ? t('questGate.moodFirstHint') : cn(q.titleTh)}
               onClick={() => onSelectQuest(q)}
             >
               <span className="quest-gate-view__row-icon">
@@ -147,10 +149,10 @@ export default function QuestGateView({
                     know-ten-year-forest — ไม่อยู่ในหมวดกาย/ใจอยู่แล้ว แต่กันไว้เผื่ออนาคต) ยัง
                     fallback เป็น q.icon (emoji เดิม) */}
                 {QUEST_ICONS[q.code]
-                  ? <img src={QUEST_ICONS[q.code]} className="quest-gate-view__row-icon-img" alt={q.titleTh} />
+                  ? <img src={QUEST_ICONS[q.code]} className="quest-gate-view__row-icon-img" alt={cn(q.titleTh)} />
                   : q.icon}
               </span>
-              <span className="quest-gate-view__row-title">{q.titleTh}</span>
+              <span className="quest-gate-view__row-title">{cn(q.titleTh)}</span>
               {q.code === NUTRITION_QUEST_CODE && (
                 <span
                   className={`quest-gate-view__row-kcal${calorieTarget !== null && caloriesToday > calorieTarget ? ' is-over' : ''}`}

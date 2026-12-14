@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAppContext } from '../context/AppContext'
+import { useLanguage } from '../context/LanguageContext'
 import AuthLayout from '../components/auth/AuthLayout'
 import {
   AUTH_FIELD_TEXT, authCardStyle, authFieldStyle, authLabelStyle, authLinkStyle, authMutedTextStyle,
@@ -18,6 +19,7 @@ import {
 
 export default function ForgotPassword() {
   const { requestPasswordReset } = useAppContext()
+  const { t } = useLanguage()
   const [email, setEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -41,26 +43,26 @@ export default function ForgotPassword() {
   }
 
   return (
-    <AuthLayout title="ลืมรหัสผ่าน" subtitle="กรอกอีเมลที่ใช้สมัคร เราจะส่งลิงก์กู้รหัสผ่านให้" logoFallback="🔓">
+    <AuthLayout title={t('auth.forgot.title')} subtitle={t('auth.forgot.subtitle')} logoFallback="🔓">
       <div className="auth-card" style={authCardStyle}>
         {!submitted ? (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <label style={authLabelStyle}>
-              อีเมล
+              {t('auth.email')}
               <input
                 type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required
                 onFocus={handleAuthFieldFocus} onBlur={handleAuthFieldBlur} style={authFieldStyle}
               />
             </label>
             <button type="submit" disabled={isSubmitting} {...authPrimaryButtonHandlers} style={authPrimaryButtonStyle(isSubmitting)}>
-              {isSubmitting ? 'กำลังส่ง...' : 'ส่งลิงก์กู้รหัสผ่าน'}
+              {isSubmitting ? t('auth.forgot.sending') : t('auth.forgot.submit')}
             </button>
           </form>
         ) : (
           <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ fontSize: 36 }}>📬</div>
             <p style={{ color: 'var(--lb-card-text)', fontSize: 14, lineHeight: 1.6 }}>
-              ถ้าอีเมลนี้มีอยู่ในระบบ เราได้ส่งลิงก์กู้รหัสผ่านไปให้แล้ว<br />กรุณาตรวจสอบกล่องจดหมายของคุณ
+              {t('auth.forgot.sentLine1')}<br />{t('auth.forgot.sentLine2')}
             </p>
 
             {/* [เฉพาะ dev/เดโม — ต้องลบทันทีที่ต่อระบบส่งอีเมลจริง] จำลองอีเมลที่ระบบจะส่งออกไป
@@ -71,10 +73,10 @@ export default function ForgotPassword() {
                 border: '1.5px dashed color-mix(in srgb, var(--exp) 70%, transparent)', textAlign: 'left',
               }}>
                 <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--lb-card-text)', marginBottom: 6, opacity: 0.85 }}>
-                  🧪 สำหรับเทสระหว่างพัฒนาเท่านั้น (ยังไม่มีระบบส่งอีเมลจริง)
+                  {t('auth.forgot.devOnly')}
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--lb-card-text-sub)', marginBottom: 10 }}>
-                  นี่คือลิงก์ที่ระบบจะส่งในอีเมลจริง คลิกเพื่อทดสอบตั้งรหัสผ่านใหม่
+                  {t('auth.forgot.devHint')}
                 </div>
                 <Link
                   to={`/reset-password?token=${devToken}`}
@@ -83,7 +85,7 @@ export default function ForgotPassword() {
                     background: 'var(--fixed-white)', color: AUTH_FIELD_TEXT, fontWeight: 800, fontSize: 12, textDecoration: 'none',
                   }}
                 >
-                  ไปหน้าตั้งรหัสผ่านใหม่ →
+                  {t('auth.forgot.devLink')}
                 </Link>
               </div>
             )}
@@ -91,7 +93,7 @@ export default function ForgotPassword() {
         )}
 
         <div style={{ ...authMutedTextStyle, marginTop: 16 }}>
-          นึกออกแล้ว? <Link to="/login" style={authLinkStyle}>เข้าสู่ระบบ</Link>
+          {t('auth.forgot.remembered')} <Link to="/login" style={authLinkStyle}>{t('auth.login')}</Link>
         </div>
       </div>
     </AuthLayout>

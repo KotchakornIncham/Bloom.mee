@@ -14,6 +14,7 @@ import '../../leaderboard/leaderboardRow.css'
 import type { TourId } from '../../../config/tourSteps'
 import PageTour from '../../tour/PageTour'
 import { useLanguage } from '../../../context/LanguageContext'
+import { useCatalogName } from '../../../i18n/catalogNames'
 
 /*============================================================================*\
   GameShell — "ห้องเล่นเควสเต็มกรอบเขียว"   [แทนที่การ์ดเล็กกลางจอแบบเดิม]
@@ -68,6 +69,7 @@ export default function GameShell({ quest, accent, accentBg, onComplete, onClose
   useLockBodyScroll()
   const { settings } = useAppContext()
   const { t, tv } = useLanguage()
+  const cn = useCatalogName()
   const sfxOpts = { volume: settings.sfxVolume, enabled: settings.soundEnabled }
 
   const [stage, setStage] = useState<'playing' | 'reward'>('playing')
@@ -147,14 +149,14 @@ export default function GameShell({ quest, accent, accentBg, onComplete, onClose
         <span className="game-shell__pill-icon" aria-hidden="true">
           {QUEST_ICONS[quest.code] ? <img src={QUEST_ICONS[quest.code]} alt="" className="game-shell__pill-icon-img" /> : quest.icon}
         </span>
-        <span className="game-shell__pill-title">{quest.titleTh}</span>
+        <span className="game-shell__pill-title">{cn(quest.titleTh)}</span>
       </div>
       <button
         className="game-shell__close game-shell__close--floating"
         data-tour="quest-close"
         onClick={requestClose}
         title={t('common.close')}
-        aria-label={tv('gameShell.closeQuest', { quest: quest.titleTh })}
+        aria-label={tv('gameShell.closeQuest', { quest: cn(quest.titleTh) })}
       >
         <img src={BADGE_ICONS.close} className="icon-img" alt="" />
       </button>

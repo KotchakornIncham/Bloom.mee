@@ -1,4 +1,5 @@
 import './RouteFallback.css'
+import { useLanguage } from '../../context/LanguageContext'
 
 /*============================================================================*\
   RouteFallback — [ไฟล์ใหม่] หน้าจอระหว่างโหลด bundle ของแต่ละ route
@@ -11,8 +12,9 @@ import './RouteFallback.css'
 \*============================================================================*/
 
 export default function RouteFallback() {
+  const { t } = useLanguage()
   return (
-    <div className="route-fallback" role="status" aria-label="กำลังโหลด">
+    <div className="route-fallback" role="status" aria-label={t('common.loading')}>
       <span className="route-fallback__ring" />
     </div>
   )
