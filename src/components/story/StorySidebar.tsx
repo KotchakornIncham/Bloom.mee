@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useUser } from '../../context/UserContext'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import UserAvatar from '../ui/UserAvatar'
+import { usePhrase } from '../../i18n/phrases'
 
 /*============================================================================*\
   StorySidebar — คอลัมน์ขวา (หน้า 1 ของ wireframe): การ์ดโปรไฟล์ + ปุ่มเมนู
@@ -38,6 +39,7 @@ const GRID_ITEMS: { view: StoryView; icon: ReactNode; label: string }[] = [
 ]
 
 export default function StorySidebar({ onNavigate, active }: StorySidebarProps) {
+  const p = usePhrase()
   const { userData } = useUser()
 
   return (
@@ -50,7 +52,7 @@ export default function StorySidebar({ onNavigate, active }: StorySidebarProps) 
         {GRID_ITEMS.map((item) => (
           <button key={item.view} className={`story-grid-btn${active === item.view ? ' is-active' : ''}`} onClick={() => onNavigate(item.view)} aria-current={active === item.view ? 'page' : undefined}>
             {/* [แก้ตามที่ระบุ] ไม่ใส่อีโมจิหน้าเมนู */}
-            {item.label}
+            {p(item.label)}
           </button>
         ))}
       </div>

@@ -72,7 +72,7 @@ describe('progress feed polling', () => {
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>
     renderHook(() => useProgressFeed(true, 'me'), { wrapper })
 
-    const recentCalls = () => fetchMock.mock.calls.filter((c) => String(c[0]).includes('/activity/recent')).length
+    const recentCalls = () => (fetchMock.mock.calls as unknown[][]).filter((c) => String(c[0]).includes('/activity/recent')).length
     await vi.advanceTimersByTimeAsync(0)
     expect(recentCalls()).toBe(1) // ทันทีที่เปิด
     await vi.advanceTimersByTimeAsync(3 * 30_000)

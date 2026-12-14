@@ -496,6 +496,18 @@ export const th = {
   'demo.startFailed': "เปิดโหมดทดลองไม่สำเร็จ ลองอีกครั้ง",
   'demo.banner': "โหมดทดลอง ข้อมูลไม่ถูกบันทึก",
   'demo.exit': "ออกไปเข้าสู่ระบบ",
+
+  // ── launch-run-2 งาน D ──
+  'tour.back': "ย้อนกลับ",
+  'tour.close': "ปิด",
+  'tour.last': "เข้าใจแล้ว",
+  'tour.next': "ถัดไป",
+  'tour.skip': "ข้าม",
+  'auth.showPassword': "แสดงรหัสผ่าน",
+  'auth.hidePassword': "ซ่อนรหัสผ่าน",
+  'quests.showSide': "แสดงเควสเสริม",
+  'quests.hideSide': "ซ่อนเควสเสริม",
+  'treeStats.viewMyTree': "ดูต้นไม้ของฉัน",
 } as const
 
 export type TranslationKey = keyof typeof th

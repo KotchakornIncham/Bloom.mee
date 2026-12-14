@@ -5,6 +5,7 @@ import { useEscapeKey } from '../../hooks/useEscapeKey'
 import { useAudio } from '../../context/AudioContext'
 import { BADGE_ICONS, ITEM_ICONS } from '../../config/iconAssets'
 import { useLanguage } from '../../context/LanguageContext'
+import { usePhrase } from '../../i18n/phrases'
 import { useCatalogName } from '../../i18n/catalogNames'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import ShopItemDialog, { type ShopDialogItem } from './ShopItemDialog'
@@ -69,6 +70,7 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
   useEscapeKey(() => onClose?.())
   const { t, language } = useLanguage()
   const cn = useCatalogName()
+  const p = usePhrase()
   const { playGameSound } = useAudio()
   // รายการสินค้า: โหลดผ่าน service (mock = mockData.ts · live = GET /api/shop) — ระหว่างโหลดใช้ชุดจำลองไปก่อน ไม่กระพริบ
   const { data: shopItems = MOCK_SHOP_ITEMS } = useQuery({ queryKey: queryKeys.shopItems, queryFn: getShopItems, placeholderData: MOCK_SHOP_ITEMS })
@@ -108,9 +110,9 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
       }
       if (error instanceof ApiError && error.code === 'INSUFFICIENT_COINS') {
         void queryClient.invalidateQueries({ queryKey: queryKeys.me }) // ดึงยอดเหรียญจริงมาแสดง
-        return { error: INSUFFICIENT_COINS_MESSAGE }
+        return { error: p(INSUFFICIENT_COINS_MESSAGE) }
       }
-      return { error: error instanceof ApiError ? error.userMessage : 'แลกซื้อไม่สำเร็จ ลองอีกครั้ง' }
+      return { error: error instanceof ApiError ? error.userMessage : p('แลกซื้อไม่สำเร็จ ลองอีกครั้ง') }
     }
   }
 
@@ -141,10 +143,10 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
               ดำในธีมสว่าง ขาวในธีมมืด (--text) */}
           <img src={BADGE_ICONS.store} alt="" style={{ width: 150, height: 150, objectFit: 'contain', display: 'block', margin: '0 auto 6px', filter: 'drop-shadow(0 6px 12px var(--glass-b-20))' }} />
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 34, color: 'var(--text)' }}>{t('shop.title')}</h2>
-          <p style={{ color: 'var(--text)', fontSize: 15, marginTop: 4 }}>ใช้เหรียญจากเควสเสริมมาตกแต่งต้นไม้ให้สวยงาม</p>
+          <p style={{ color: 'var(--text)', fontSize: 15, marginTop: 4 }}>{p('ใช้เหรียญจากเควสเสริมมาตกแต่งต้นไม้ให้สวยงาม')}</p>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: `linear-gradient(135deg, ${BG_28}, ${BG_29})`, borderRadius: 99, padding: '8px 22px', marginTop: 12, boxShadow: 'var(--sh-coin)', border: '1.5px solid var(--coin)' }}>
             <img src={BADGE_ICONS.coins} className="icon-img" style={{ width: 38, height: 38, margin: '-6px 0' }} alt="" />
-            <span style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: 'var(--b700)' }}>{coins.toLocaleString()} เหรียญ</span>
+            <span style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: 'var(--b700)' }}>{p('{n} เหรียญ', { n: coins.toLocaleString() })}</span>
           </div>
         </div>
 
@@ -153,10 +155,10 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
         <div data-tour="shop-filter">
         <CategoryFilter
           count={currentItems.length}
-          options={CATEGORIES.map((cat) => ({ id: cat.id, label: cat.label, count: (shopItems[cat.id as keyof typeof shopItems] ?? []).length }))}
+          options={CATEGORIES.map((cat) => ({ id: cat.id, label: p(cat.label), count: (shopItems[cat.id as keyof typeof shopItems] ?? []).length }))}
           value={shopCategory}
           onChange={setShopCategory}
-          ariaLabel="เลือกหมวดสินค้า"
+          ariaLabel={p('เลือกหมวดสินค้า')}
         />
         </div>
 
@@ -174,7 +176,7 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
                 key={item.id}
                 role={owned ? undefined : 'button'}
                 tabIndex={owned ? undefined : 0}
-                aria-label={owned ? undefined : `${exchangeReq ? 'แลกซื้อ' : 'ซื้อ'}${item.nameTh}`}
+                aria-label={owned ? undefined : p(exchangeReq ? 'แลกซื้อ{name}' : 'ซื้อ{name}', { name: cn(item.nameTh) })}
                 onClick={openDialog}
                 onKeyDown={(e) => { if (e.key === 'Enter') openDialog() }}
                 style={{
@@ -189,8 +191,8 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
                 onMouseEnter={e => (e.currentTarget.style.transform = 'translateY(-4px)')}
                 onMouseLeave={e => (e.currentTarget.style.transform = 'translateY(0)')}>
                 {/* Rarity tag */}
-                <span className="tag" style={{ position: 'absolute', top: 10, right: 10, background: item.rarityBg, color: item.rarityColor, fontSize: 9 }}>{item.rarity}</span>
-                {equipped && <span style={{ position: 'absolute', top: 10, left: 10, fontSize: 9, fontWeight: 700, background: 'var(--g600)', color: 'var(--fixed-white)', borderRadius: 99, padding: '2px 7px' }}>ใช้อยู่</span>}
+                <span className="tag" style={{ position: 'absolute', top: 10, right: 10, background: item.rarityBg, color: item.rarityColor, fontSize: 9 }}>{p(item.rarity)}</span>
+                {equipped && <span style={{ position: 'absolute', top: 10, left: 10, fontSize: 9, fontWeight: 700, background: 'var(--g600)', color: 'var(--fixed-white)', borderRadius: 99, padding: '2px 7px' }}>{p('ใช้อยู่')}</span>}
 
                 {/* [แก้ตามที่ระบุ — ข้อ 14] ขยายรูปไอเทม 50px→72px ให้เด่นชัดขึ้น (ลด padding
                     การ์ดลงเล็กน้อยเพื่อชดเชยพื้นที่) ใช้ไฟล์ภาพจริงถ้ามี (จับคู่ตาม item.id ใน
@@ -205,9 +207,9 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
                 <div style={{ fontSize: 10, color: 'var(--n300)', marginBottom: exchangeReq && !owned ? 6 : 12 }}>{language === 'th' ? item.name : '\u00a0'}</div>
                 {exchangeReq && !owned && (
                   // ของพิเศษ/หายาก: ต้องมีการ์ดแลกซื้อ — บอกสถานะล็อกชัดเจนบนการ์ด
-                  <div className="shop-card__token-req" title={`ต้องใช้การ์ดแลกซื้อ ${exchangeReq.tokens} ใบ`}>
+                  <div className="shop-card__token-req" title={p('ต้องใช้การ์ดแลกซื้อ {n} ใบ', { n: exchangeReq.tokens })}>
                     <span aria-hidden="true">{tokensOwned >= exchangeReq.tokens ? '🔓' : '🔒'}</span>
-                    <img src={BADGE_ICONS.item} alt="การ์ดแลกซื้อ" />
+                    <img src={BADGE_ICONS.item} alt={p('การ์ดแลกซื้อ')} />
                     <span>{tokensOwned}/{exchangeReq.tokens}</span>
                   </div>
                 )}
@@ -217,7 +219,7 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
                     type="button"
                     onClick={(e) => { e.stopPropagation(); onEquip(item.id) }}
                     style={{ width: '100%', padding: '8px', border: `1.5px solid ${equipped ? 'var(--g600)' : 'var(--n200)'}`, borderRadius: 'var(--r-sm)', background: equipped ? 'var(--g100)' : 'var(--fixed-white)', fontFamily: 'var(--font-display)', fontSize: 13, color: equipped ? 'var(--g700)' : 'var(--n500)', cursor: 'pointer' }}>
-                    {equipped ? '✓ ถอดออก' : '🎀 สวมใส่'}
+                    {equipped ? p('✓ ถอดออก') : p('🎀 สวมใส่')}
                   </button>
                 ) : (
                   <button

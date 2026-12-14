@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { BADGE_ICONS, ITEM_ICONS } from '../../config/iconAssets'
-import { EXCHANGE_REQUIREMENTS, exchangeCardLabel, tierLabel } from '../../config/exchangeItems'
+import { EXCHANGE_REQUIREMENTS, tierLabel } from '../../config/exchangeItems'
+import { usePhrase } from '../../i18n/phrases'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
 import './ShopItemDialog.css'
 import { useCatalogName } from '../../i18n/catalogNames'
@@ -47,6 +48,7 @@ function ItemVisual({ item, className }: { item: ShopDialogItem; className: stri
 export default function ShopItemDialog({ item, coins, tokensOwned, onBuy, onExchange, onClose }: ShopItemDialogProps) {
   const req = EXCHANGE_REQUIREMENTS[item.id]
   const cn = useCatalogName()
+  const p = usePhrase()
   const itemName = cn(item.nameTh)
   const [stage, setStage] = useState<Stage>('detail')
   const [missing, setMissing] = useState(0)
@@ -81,41 +83,41 @@ export default function ShopItemDialog({ item, coins, tokensOwned, onBuy, onExch
     onClose()
   }
 
-  const tokenLabel = req ? exchangeCardLabel(item.id) : ''
+  const tokenLabel = req ? p('การ์ดแลกซื้อ{name}', { name: itemName }) : ''
 
   return createPortal(
     <div className="shop-dialog" role="dialog" aria-modal="true" aria-labelledby="shop-dialog-title" onClick={stage === 'celebrate' ? undefined : onClose}>
       <div className={`shop-dialog__card shop-dialog__card--${stage}`} onClick={(e) => e.stopPropagation()}>
         {stage === 'detail' && (
           <>
-            {req && <span className={`shop-dialog__tier shop-dialog__tier--${req.tier.toLowerCase()}`}>{tierLabel(req.tier)}</span>}
+            {req && <span className={`shop-dialog__tier shop-dialog__tier--${req.tier.toLowerCase()}`}>{p(tierLabel(req.tier))}</span>}
             <ItemVisual item={item} className="shop-dialog__hero" />
-            <h2 id="shop-dialog-title" className="shop-dialog__title">{req ? `แลกซื้อ${itemName}` : itemName}</h2>
+            <h2 id="shop-dialog-title" className="shop-dialog__title">{req ? p('แลกซื้อ{name}', { name: itemName }) : itemName}</h2>
             <p className="shop-dialog__sub">{item.name}</p>
 
             <div className="shop-dialog__costs">
               <div className="shop-dialog__cost">
                 <img src={BADGE_ICONS.coins} alt="" />
-                <span>{item.price.toLocaleString()} เหรียญ</span>
-                {coins < item.price && <em className="shop-dialog__lack">มี {coins.toLocaleString()}</em>}
+                <span>{p('{n} เหรียญ', { n: item.price.toLocaleString() })}</span>
+                {coins < item.price && <em className="shop-dialog__lack">{p('มี {n}', { n: coins.toLocaleString() })}</em>}
               </div>
               {req && (
                 <div className="shop-dialog__cost shop-dialog__cost--token">
                   <img src={BADGE_ICONS.item} alt="" />
                   <span>{tokenLabel} × {req.tokens}</span>
-                  <em className={tokensOwned >= req.tokens ? 'shop-dialog__have' : 'shop-dialog__lack'}>มี {tokensOwned}/{req.tokens}</em>
+                  <em className={tokensOwned >= req.tokens ? 'shop-dialog__have' : 'shop-dialog__lack'}>{p('มี {n}', { n: `${tokensOwned}/${req.tokens}` })}</em>
                 </div>
               )}
             </div>
             {req && tokensOwned < req.tokens && (
-              <p className="shop-dialog__hint">การ์ดแลกซื้อเป็นรางวัลสุ่มจากการทำเควสประจำวันอย่างสม่ำเสมอ</p>
+              <p className="shop-dialog__hint">{p('การ์ดแลกซื้อเป็นรางวัลสุ่มจากการทำเควสประจำวันอย่างสม่ำเสมอ')}</p>
             )}
             {error && <p className="shop-dialog__error" role="alert">{error}</p>}
 
             <div className="shop-dialog__actions">
-              <button type="button" className="soft-btn soft-btn--ghost" onClick={onClose}>ยกเลิก</button>
+              <button type="button" className="soft-btn soft-btn--ghost" onClick={onClose}>{p('ยกเลิก')}</button>
               <button type="button" className="soft-btn soft-btn--gold" onClick={() => { void handlePrimary() }} disabled={busy}>
-                {busy ? 'กำลังดำเนินการ…' : req ? 'แลกซื้อ' : 'ซื้อ'}
+                {busy ? p('กำลังดำเนินการ…') : req ? p('แลกซื้อ') : p('ซื้อ')}
               </button>
             </div>
           </>
@@ -124,12 +126,12 @@ export default function ShopItemDialog({ item, coins, tokensOwned, onBuy, onExch
         {stage === 'need-tokens' && (
           <>
             <img src={BADGE_ICONS.item} alt="" className="shop-dialog__token-hero" />
-            <h2 id="shop-dialog-title" className="shop-dialog__title">จำนวนการ์ดแลกซื้อไม่เพียงพอ</h2>
-            <p className="shop-dialog__body">ต้องทำภารกิจเพื่อรับการ์ดแลกซื้อ</p>
-            <p className="shop-dialog__need">คุณต้องหา<b>{tokenLabel}</b> อีก <b>{missing}</b> ใบ</p>
-            <p className="shop-dialog__hint">ทำเควสประจำวันต่อเนื่อง แล้วลุ้นรับการ์ดแลกซื้อ</p>
+            <h2 id="shop-dialog-title" className="shop-dialog__title">{p('จำนวนการ์ดแลกซื้อไม่เพียงพอ')}</h2>
+            <p className="shop-dialog__body">{p('ต้องทำภารกิจเพื่อรับการ์ดแลกซื้อ')}</p>
+            <p className="shop-dialog__need">{p('คุณต้องหา')}<b>{tokenLabel}</b> {p('อีก {n} ใบ', { n: missing })}</p>
+            <p className="shop-dialog__hint">{p('ทำเควสประจำวันต่อเนื่อง แล้วลุ้นรับการ์ดแลกซื้อ')}</p>
             <div className="shop-dialog__actions">
-              <button type="button" className="soft-btn soft-btn--gold" onClick={onClose}>ตกลง</button>
+              <button type="button" className="soft-btn soft-btn--gold" onClick={onClose}>{p('ตกลง')}</button>
             </div>
           </>
         )}
@@ -141,10 +143,10 @@ export default function ShopItemDialog({ item, coins, tokensOwned, onBuy, onExch
               <ItemVisual item={item} className="shop-dialog__hero shop-dialog__hero--rise" />
             </div>
             <div className={`shop-dialog__congrats${revealText ? ' shop-dialog__congrats--show' : ''}`}>
-              <h2 id="shop-dialog-title" className="shop-dialog__title">ยินดีด้วย!</h2>
-              <p className="shop-dialog__body">คุณได้รับ{req ? tierLabel(req.tier) : 'ไอเทม'} <b>{itemName}</b></p>
+              <h2 id="shop-dialog-title" className="shop-dialog__title">{p('ยินดีด้วย!')}</h2>
+              <p className="shop-dialog__body">{p('คุณได้รับ{what}', { what: req ? p(tierLabel(req.tier)) : p('ไอเทม') })} <b>{itemName}</b></p>
               <div className="shop-dialog__actions">
-                <button type="button" className="soft-btn soft-btn--gold" onClick={onClose} disabled={!revealText}>ตกลง</button>
+                <button type="button" className="soft-btn soft-btn--gold" onClick={onClose} disabled={!revealText}>{p('ตกลง')}</button>
               </div>
             </div>
           </>

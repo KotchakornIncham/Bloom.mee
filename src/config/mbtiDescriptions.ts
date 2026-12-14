@@ -1,5 +1,6 @@
 // src/config/mbtiDescriptions.ts
 import type { MbtiType } from '../types'
+import { MBTI_DESCRIPTIONS_EN } from './mbtiDescriptionsEn'
 
 /*============================================================================*\
   mbtiDescriptions.ts — [ไฟล์ใหม่ตามที่ระบุ] คำอธิบายลักษณะนิสัย MBTI ทั้ง 16 ประเภท
@@ -103,6 +104,8 @@ export const MBTI_DESCRIPTIONS: Record<MbtiType, MbtiDescription> = {
   },
 }
 
-export function getMbtiDescription(type: MbtiType | null | undefined): MbtiDescription {
-  return (type && MBTI_DESCRIPTIONS[type]) || MBTI_DESCRIPTIONS.INFP
+export function getMbtiDescription(type: MbtiType | null | undefined, language: 'th' | 'en' = 'th'): MbtiDescription {
+  const th = (type && MBTI_DESCRIPTIONS[type]) || MBTI_DESCRIPTIONS.INFP
+  // [launch-run-2 งาน D] โหมดอังกฤษใช้ฉายา/สรุปจาก mbtiDescriptionsEn.ts
+  return language === 'en' ? { ...th, ...MBTI_DESCRIPTIONS_EN[th.type] } : th
 }

@@ -6,6 +6,8 @@ import { SEEDLING_BASE_Y, SEEDLING_HEIGHT_RATIO, seedlingModel } from './seedlin
 import { fitTree } from '../tree/procedural/drawTree2D'
 import { speciesOf } from '../tree/procedural/species'
 import { useAppContext } from '../../context/AppContext'
+import { usePhrase } from '../../i18n/phrases'
+import { useLanguage } from '../../context/LanguageContext'
 import { playSfx } from '../../utils/audioPlayer'
 import { useIsSmallScreen } from '../../hooks/useMediaQuery'
 import '../leaderboard/leaderboardRow.css'
@@ -80,6 +82,8 @@ export default function PlantIntro({ mbtiType, trunkBranchLevel, leafFlowerLevel
   const [message, setMessage] = useState<'none' | 'show' | 'hide'>('none')
   const compact = useIsSmallScreen()
   const species = speciesOf(mbtiType)
+  const p = usePhrase()
+  const { language } = useLanguage()
 
   useEffect(() => {
     const sfx = { volume: settings.sfxVolume, enabled: settings.soundEnabled }
@@ -171,8 +175,8 @@ export default function PlantIntro({ mbtiType, trunkBranchLevel, leafFlowerLevel
       {/* ข้อความรับต้นกล้า — ขึ้นหลังต้นโตเสร็จเท่านั้น วางข้างต้นไม้ (ไม่ทับ/ไม่อยู่หลังต้น) */}
       {message !== 'none' && (
         <div className={`plant-intro__message plant-intro__message--${message}`} role="status" style={messageStyle}>
-          <div className="plant-intro__title lb-banner">ได้รับต้นกล้า{species.name.replace('ต้น', '')}!</div>
-          <p className="plant-intro__subtitle">{mbtiType ?? ''} · {species.meaning}</p>
+          <div className="plant-intro__title lb-banner">{p('ได้รับต้นกล้า{name}!', { name: language === 'en' ? species.nameEn : species.name.replace('ต้น', '') })}</div>
+          <p className="plant-intro__subtitle">{mbtiType ?? ''} · {p(species.meaning)}</p>
         </div>
       )}
     </div>,

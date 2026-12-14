@@ -5,6 +5,8 @@ import { TOURS, tourTargetSelector, type TourId, type TourStepConfig } from '../
 import { hasSeenTour, markTourSeen, TOURS_RESET_EVENT } from '../../utils/tourProgress'
 import { Z_INDEX } from '../../config/zIndex'
 import TourTooltip from './TourTooltip'
+import { useLanguage } from '../../context/LanguageContext'
+import { localizePhrase } from '../../i18n/phrases'
 
 /*============================================================================*\
   PageTour — ทัวร์สอนใช้งานของ "หนึ่งหน้า" (react-joyride)
@@ -56,13 +58,18 @@ function isLargeTarget(target: string): boolean {
   return rect.height > vh * 0.65 || (rect.width > vw * 0.9 && rect.height > vh * 0.4)
 }
 
-function toJoyrideStep(s: TourStepConfig): Step {
+/** [launch-run-2 งาน D] แปลทีละบรรทัด — ข้อความทัวร์บางขั้นต่อสองประโยคด้วย \n (เช่น วิธีเล่น + "กดรับรางวัล") */
+function localizeTourText(text: string, language: 'th' | 'en'): string {
+  return text.split('\n').map((line) => localizePhrase(line, language)).join('\n')
+}
+
+function toJoyrideStep(s: TourStepConfig, language: 'th' | 'en'): Step {
   const isCenter = s.target === 'center' || isLargeTarget(s.target)
   return {
     target: isCenter ? 'body' : tourTargetSelector(s.target),
     placement: isCenter ? 'center' : (s.placement ?? 'auto'),
-    title: s.title,
-    content: s.content,
+    title: localizeTourText(s.title, language),
+    content: localizeTourText(s.content, language),
   }
 }
 
@@ -75,6 +82,7 @@ interface PageTourProps {
 
 export default function PageTour({ tourId, enabled = true, delayMs = 700 }: PageTourProps) {
   const { userData, isLoggedIn, isGuest } = useUser()
+  const { language, t } = useLanguage()
   const userId = userData.id
   const [steps, setSteps] = useState<Step[] | null>(null)
   const [resetTick, setResetTick] = useState(0)
@@ -96,11 +104,11 @@ export default function PageTour({ tourId, enabled = true, delayMs = 700 }: Page
       const available = (TOURS[tourId] ?? []).filter((s) => s.target === 'center' || document.querySelector(tourTargetSelector(s.target)))
       if (available.length === 0) return
       activeTourId = tourId
-      setSteps(available.map(toJoyrideStep))
+      setSteps(available.map((step) => toJoyrideStep(step, language)))
     }
     timer = window.setTimeout(tryStart, delayMs)
     return () => { cancelled = true; window.clearTimeout(timer) }
-  }, [enabled, isLoggedIn, isGuest, userId, tourId, delayMs, resetTick])
+  }, [enabled, isLoggedIn, isGuest, userId, tourId, delayMs, resetTick, language])
 
   // หน้าถูกปิดระหว่างทัวร์ → ปล่อยคิวให้ทัวร์อื่น (ยังไม่นับว่าดูแล้ว เปิดหน้าใหม่จะเห็นอีก)
   useEffect(() => () => { if (activeTourId === tourId) activeTourId = null }, [tourId])
@@ -133,7 +141,7 @@ export default function PageTour({ tourId, enabled = true, delayMs = 700 }: Page
         scrollToFirstStep
         // กล่องไม่ชิดขอบจอ และไม่ทับรอยบาก/แถบโฮมของ iPhone หรือแถบนำทางของ Android
         floatingOptions={{ shiftOptions: { padding: screenPadding() }, flipOptions: { padding: screenPadding() } }}
-        locale={{ back: 'ย้อนกลับ', close: 'ปิด', last: 'เข้าใจแล้ว', next: 'ถัดไป', skip: 'ข้าม' }}
+        locale={{ back: t('tour.back'), close: t('tour.close'), last: t('tour.last'), next: t('tour.next'), skip: t('tour.skip') }}
         options={{
           zIndex: Z_INDEX.tour,
           buttons: ['back', 'skip', 'primary'],

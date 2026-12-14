@@ -6,6 +6,7 @@ import { useStepHistory } from '../../hooks/useProgression'
 import { localDateKey } from '../../services/api/progression.api'
 import { bangkokDateString } from '../../utils/progression'
 import './HealthSummary.css'
+import { usePhrase } from '../../i18n/phrases'
 
 /*============================================================================*\
   HealthSummary — [เพิ่มตามที่ระบุ] ข้อมูลสุขภาพครบถ้วนในการ์ด "รูปร่างของคุณ" หน้าโปรไฟล์
@@ -56,41 +57,42 @@ export default function HealthSummary({ userData, questLogs }: { userData: UserD
   const glassesToday = questLogs.filter((l) =>
     l.quest?.code === 'phys-hydration-drop' && l.status === 'COMPLETED' && l.completedAt && bangkokDateString(new Date(l.completedAt)) === today).length
   const risk = RISK_LABEL[userData.currentRiskLevel] ?? RISK_LABEL.LOW
+  const p = usePhrase()
 
   return (
     <div className="health-summary">
       <button type="button" className={`health-summary__toggle${open.body ? ' is-open' : ''}`} onClick={() => toggle('body')} aria-expanded={open.body}>
-        <span>📏 ข้อมูลร่างกาย</span><span aria-hidden="true">{open.body ? '▴' : '▾'}</span>
+        <span>{p('📏 ข้อมูลร่างกาย')}</span><span aria-hidden="true">{open.body ? '▴' : '▾'}</span>
       </button>
       {open.body && (
         <div className="health-summary__grid">
-          <Stat label="ส่วนสูง" value={height ? `${height} ซม.` : '-'} />
-          <Stat label="น้ำหนัก" value={weight ? `${weight} กก.` : '-'} />
-          <Stat label="น้ำหนักที่เหมาะสม" value={idealMin !== null ? `${idealMin}–${idealMax} กก.` : '-'} sub="BMI 18.5–22.9" />
+          <Stat label={p('ส่วนสูง')} value={height ? p('{n} ซม.', { n: height }) : '-'} />
+          <Stat label={p('น้ำหนัก')} value={weight ? p('{n} กก.', { n: weight }) : '-'} />
+          <Stat label={p('น้ำหนักที่เหมาะสม')} value={idealMin !== null ? p('{n} กก.', { n: `${idealMin}–${idealMax}` }) : '-'} sub="BMI 18.5–22.9" />
         </div>
       )}
 
       <button type="button" className={`health-summary__toggle${open.today ? ' is-open' : ''}`} onClick={() => toggle('today')} aria-expanded={open.today}>
-        <span>⚡ พลังงาน &amp; กิจกรรมวันนี้</span><span aria-hidden="true">{open.today ? '▴' : '▾'}</span>
+        <span>{p('⚡ พลังงาน & กิจกรรมวันนี้')}</span><span aria-hidden="true">{open.today ? '▴' : '▾'}</span>
       </button>
       {open.today && (
         <div className="health-summary__grid">
           <Stat
-            label="แคลอรี่วันนี้"
+            label={p('แคลอรี่วันนี้')}
             value={calorieTarget !== null ? `${caloriesToday.toLocaleString()} / ${calorieTarget.toLocaleString()}` : `${caloriesToday.toLocaleString()} kcal`}
-            sub={calorieTarget !== null ? <Progress value={caloriesToday} target={calorieTarget} /> : 'ระบุส่วนสูง/น้ำหนักเพื่อคำนวณเป้า'}
+            sub={calorieTarget !== null ? <Progress value={caloriesToday} target={calorieTarget} /> : p('ระบุส่วนสูง/น้ำหนักเพื่อคำนวณเป้า')}
           />
           <Stat
-            label="ก้าววันนี้"
+            label={p('ก้าววันนี้')}
             value={`${stepsToday.toLocaleString()} / ${stepGoal.min.toLocaleString()}`}
             sub={<Progress value={stepsToday} target={stepGoal.min} />}
           />
           <Stat
-            label="ดื่มน้ำวันนี้"
-            value={waterTargetMl !== null ? `${glassesToday} / ${Math.ceil(waterTargetMl / GLASS_ML)} แก้ว` : `${glassesToday} แก้ว`}
+            label={p('ดื่มน้ำวันนี้')}
+            value={waterTargetMl !== null ? p('{n} แก้ว', { n: `${glassesToday} / ${Math.ceil(waterTargetMl / GLASS_ML)}` }) : p('{n} แก้ว', { n: glassesToday })}
             sub={waterTargetMl !== null ? <Progress value={glassesToday} target={Math.ceil(waterTargetMl / GLASS_ML)} /> : undefined}
           />
-          <Stat label="ระดับความเสี่ยงสุขภาพ" value={risk.text} color={risk.color} />
+          <Stat label={p('ระดับความเสี่ยงสุขภาพ')} value={p(risk.text)} color={risk.color} />
         </div>
       )}
     </div>

@@ -23,6 +23,7 @@ import PostCard from './PostCard'
 import './Story.css'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import PageTour from '../tour/PageTour'
+import { usePhrase } from '../../i18n/phrases'
 
 /*============================================================================*\
   StoryOverlay — [แก้รอบนี้] หน้าหลักของฟีเจอร์ "สตอรี่"
@@ -51,6 +52,7 @@ interface StoryOverlayProps {
 }
 
 export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initialPostId = null }: StoryOverlayProps) {
+  const p = usePhrase()
   useLockBodyScroll()
 
   const { posts } = usePosts()
@@ -173,24 +175,24 @@ export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initi
             {view === 'activity' && <ActivityPanel onBack={backToFeed} />}
             {view === 'contentSettings' && <ContentSettingsPage onBack={backToFeed} />}
             {view === 'anonymousPosts' && (
-              <PostListPage title="โพสต์ปิดโปรไฟล์" posts={anonymousPosts} emptyMessage="ยังไม่มีโพสต์แบบไม่ระบุตัวตน" onBack={backToFeed} />
+              <PostListPage title={p('โพสต์ปิดโปรไฟล์')} posts={anonymousPosts} emptyMessage={p('ยังไม่มีโพสต์แบบไม่ระบุตัวตน')} onBack={backToFeed} />
             )}
             {view === 'likedPosts' && (
-              <PostListPage title="ที่ถูกใจ" posts={likedPosts} emptyMessage="ยังไม่ได้กดถูกใจโพสต์ไหนเลย" onBack={backToFeed} />
+              <PostListPage title={p('ที่ถูกใจ')} posts={likedPosts} emptyMessage={p('ยังไม่ได้กดถูกใจโพสต์ไหนเลย')} onBack={backToFeed} />
             )}
             {view === 'savedPosts' && (
-              <PostListPage title="บันทึก" posts={savedPosts} emptyMessage="ยังไม่ได้บันทึกโพสต์ไหนเลย กดไอคอนบุ๊กมาร์กขวาของโพสต์เพื่อเก็บไว้ดูทีหลัง" onBack={backToFeed} />
+              <PostListPage title={p('บันทึก')} posts={savedPosts} emptyMessage={p('ยังไม่ได้บันทึกโพสต์ไหนเลย กดไอคอนบุ๊กมาร์กขวาของโพสต์เพื่อเก็บไว้ดูทีหลัง')} onBack={backToFeed} />
             )}
           </>
         )}
 
         {mobileSidebarOpen && <div className="story-sidebar__scrim" onClick={() => setMobileSidebarOpen(false)} />}
         <div className={`story-sidebar${mobileSidebarOpen ? ' story-sidebar--open' : ''}${desktopSidebarHidden ? ' story-sidebar--hidden' : ''}`}>
-          <button className="story-subpage__back story-sidebar__close-mobile" onClick={() => setMobileSidebarOpen(false)}><img src={BADGE_ICONS.close} className="icon-img" alt="" /> ปิดเมนู</button>
+          <button className="story-subpage__back story-sidebar__close-mobile" onClick={() => setMobileSidebarOpen(false)}><img src={BADGE_ICONS.close} className="icon-img" alt="" /> {p('ปิดเมนู')}</button>
           <StorySidebar onNavigate={handleNavigate} active={viewProfileTarget ? undefined : view} />
         </div>
 
-        {view !== 'chat' && <button className="story-compose-fab" data-tour="story-compose" title="สร้างสตอรี่ใหม่" onClick={() => setShowCompose(true)}>+</button>}
+        {view !== 'chat' && <button className="story-compose-fab" data-tour="story-compose" title={p('สร้างสตอรี่ใหม่')} onClick={() => setShowCompose(true)}>+</button>}
       </div>
 
       {showCompose && <ComposeStoryModal onClose={() => setShowCompose(false)} />}
@@ -201,7 +203,7 @@ export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initi
           <div className="story-modal-card" style={{ maxWidth: 520, padding: 0 }}>
             <PostCard post={openedPost} />
             <div style={{ padding: 16 }}>
-              <button className="story-btn-ghost" style={{ width: '100%', padding: '10px 0', borderRadius: 999 }} onClick={() => setOpenedPostId(null)}>ปิด</button>
+              <button className="story-btn-ghost" style={{ width: '100%', padding: '10px 0', borderRadius: 999 }} onClick={() => setOpenedPostId(null)}>{p('ปิด')}</button>
             </div>
           </div>
         </div>
@@ -211,11 +213,11 @@ export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initi
       {showPrivacyToast && (
         <div className="story-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) dismissPrivacyToast() }}>
           <div className="story-modal-card story-privacy-card" role="alertdialog" aria-labelledby="story-privacy-title">
-            <div className="story-modal-card__title">โปรไฟล์ส่วนตัว</div>
+            <div className="story-modal-card__title">{p('โปรไฟล์ส่วนตัว')}</div>
             <div className="story-privacy-card__icon" aria-hidden="true">🔒</div>
-            <p id="story-privacy-title" className="story-privacy-card__text">ผู้โพสต์ปิดโปรไฟล์ไว้ ไม่ได้เปิดเป็นสาธารณะ</p>
-            <p className="story-privacy-card__sub">คุณยังกดถูกใจและแสดงความคิดเห็นในโพสต์ได้ตามปกติ</p>
-            <button className="lb-btn lb-btn--wide" onClick={dismissPrivacyToast}>ตกลง</button>
+            <p id="story-privacy-title" className="story-privacy-card__text">{p('ผู้โพสต์ปิดโปรไฟล์ไว้ ไม่ได้เปิดเป็นสาธารณะ')}</p>
+            <p className="story-privacy-card__sub">{p('คุณยังกดถูกใจและแสดงความคิดเห็นในโพสต์ได้ตามปกติ')}</p>
+            <button className="lb-btn lb-btn--wide" onClick={dismissPrivacyToast}>{p('ตกลง')}</button>
           </div>
         </div>
       )}

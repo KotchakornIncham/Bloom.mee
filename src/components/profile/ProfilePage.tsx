@@ -19,6 +19,7 @@ import { computeBmi, computeBodyType } from '../../utils/bmi'
 import { getBodyTypeImagePath } from '../../config/bodyTypeAssets'
 import { useLanguage } from '../../context/LanguageContext'
 import { useCatalogName } from '../../i18n/catalogNames'
+import { localizePhrase } from '../../i18n/phrases'
 // [ย้ายตามที่ระบุ — ข้อ 12] ปุ่ม "ประวัติไดอะรี่ของฉัน"/"ประวัติเกราะแห่งความ
 // ขอบคุณ" ย้ายจากป้ายลอยมุมซ้ายบนของ ReframerJournalPage.tsx/GratitudeShieldPage.tsx มาไว้
 // ที่นี่แทน — reuse JournalHistoryModal ตัวเดิมเป๊ะ (ย้ายจุดเรียกใช้ ไม่เขียน UI แสดงผลใหม่)
@@ -135,7 +136,7 @@ export default function ProfilePage({
   useEscapeKey(onClose)
 
   const [sparkleId, setSparkleId] = useState<string | null>(null)
-  const { t, tv } = useLanguage()
+  const { t, tv, language } = useLanguage()
   const cn = useCatalogName()
   /** การ์ดแลกซื้อไอเทม — itemCode → จำนวนใบ */
   const { exchangeCards, specialDust, doubleCards, doubleRewardUntil } = useProgression()
@@ -574,7 +575,7 @@ export default function ProfilePage({
                     <span style={{ fontSize: 28, lineHeight: 1 }}>{badge.icon}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 800, color: 'var(--text)' }}>{cn(badge.titleTh)}</div>
-                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{badge.description}</div>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{localizePhrase(badge.description, language)}</div>
                     </div>
                     <span
                       className="tag"

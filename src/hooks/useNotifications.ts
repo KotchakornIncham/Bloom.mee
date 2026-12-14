@@ -10,6 +10,11 @@ import { describeStepChest } from '../config/stepChest'
 import { readStepSettlements, STEP_SETTLED_EVENT, type StepSettlementRecord } from '../services/stepSettlement'
 import { localDateKey } from '../services/api/progression.api'
 import { isSameBangkokDay } from '../utils/progression'
+import { useLanguage } from '../context/LanguageContext'
+import { localizePhrase } from '../i18n/phrases'
+import { localizeCatalogName } from '../i18n/catalogNames'
+
+type Lang = 'th' | 'en'
 
 /*============================================================================*\
   useNotifications — [ไฟล์ใหม่ตามที่ระบุ] แจ้งเตือนรวม "แบบ derived" ล้วนๆ
@@ -44,7 +49,7 @@ export type NotificationKind =
   | 'NEW_FOLLOWER' | 'LIKE_POST' | 'COMMENT_POST' | 'SHARED_POST_TO_YOU'
 
 /** เวลาเตือนให้ทำเควสแต่ละอันของวัน (ชั่วโมง:นาที) — เตือนเมื่อถึงเวลาแล้วและวันนี้ยังไม่ได้ทำ */
-const QUEST_REMINDERS: { code: string; time: string; text: string }[] = [
+export const QUEST_REMINDERS: { code: string; time: string; text: string }[] = [
   { code: 'phys-sunlit-root', time: '07:30', text: 'ได้เวลารับแดดยามเช้าแล้ว มาทำเควส "สังเคราะห์แสง" กัน' },
   { code: 'know-active-focus', time: '09:00', text: 'เริ่มวันด้วยการตั้งเป้าหมาย ถึงเวลาทำเควส "เพ่งสมาธิ / ตั้งเป้าหมาย"' },
   { code: 'phys-hydration-drop', time: '10:00', text: 'ดื่มน้ำสักแก้วไหม? ถึงเวลาทำเควส "น้ำพุหล่อเลี้ยงราก"' },
@@ -91,29 +96,35 @@ const ACTIVITY_ICON: Record<ActivityItem['type'], { icon: string; isImage: boole
 }
 
 /** "ผลสรุปรางวัลก้าวเพื่อสุขภาพเมื่อวาน: เดินได้ 8,420 ก้าว ถึงเป้า ✅ · EXP +84 · เหรียญ +42 · หยดน้ำ +20 · หีบสมบัติ: …" */
-function settlementText(r: StepSettlementRecord, now: Date): string {
+function settlementText(r: StepSettlementRecord, now: Date, lang: Lang): string {
+  const p = (text: string, vars?: Record<string, string | number>) => localizePhrase(text, lang, vars)
   const yesterday = localDateKey(new Date(now.getTime() - 24 * 60 * 60 * 1000))
   const when = r.date === yesterday
-    ? 'เมื่อวาน'
-    : `วันที่ ${new Date(`${r.date}T00:00:00`).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}`
+    ? p('เมื่อวาน')
+    : p('วันที่ {date}', { date: new Date(`${r.date}T00:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'th-TH', { day: 'numeric', month: 'short' }) })
   const parts = [
-    `เดินได้ ${r.steps.toLocaleString()} ก้าว ${r.goalMet ? 'ถึงเป้า ✅' : `(เป้า ${r.goal.toLocaleString()})`}`,
-    `EXP +${r.exp}`, `เหรียญ +${r.coins}`, `หยดน้ำ +${r.waterDrops}`,
+    p('เดินได้ {steps} ก้าว', { steps: r.steps.toLocaleString() }) + ' '
+      + (r.goalMet ? p('ถึงเป้า ✅') : p('(เป้า {goal})', { goal: r.goal.toLocaleString() })),
+    `EXP +${r.exp}`, p('เหรียญ +{n}', { n: r.coins }), p('หยดน้ำ +{n}', { n: r.waterDrops }),
     ...(r.chest ? [describeStepChest(r.chest)] : []),
   ]
-  return `ผลสรุปรางวัลก้าวเพื่อสุขภาพ${when}: ${parts.join(' · ')}`
+  return p('ผลสรุปรางวัลก้าวเพื่อสุขภาพ{when}: {parts}', { when: lang === 'en' ? ` (${when})` : when, parts: parts.join(' · ') })
 }
 
-function activityText(item: ActivityItem): string {
+function activityText(item: ActivityItem, lang: Lang): string {
+  const name = item.actorName
   switch (item.type) {
-    case 'NEW_FOLLOWER': return `${item.actorName} เริ่มติดตามคุณ`
-    case 'LIKE_POST': return `${item.actorName} กดไลค์โพสต์ของคุณ`
-    case 'COMMENT_POST': return `${item.actorName} คอมเมนต์${item.excerpt ? `: "${item.excerpt}"` : 'บนโพสต์ของคุณ'}`
-    case 'SHARED_POST_TO_YOU': return `${item.actorName} แชร์โพสต์มาให้คุณ`
+    case 'NEW_FOLLOWER': return localizePhrase('{name} เริ่มติดตามคุณ', lang, { name })
+    case 'LIKE_POST': return localizePhrase('{name} กดไลค์โพสต์ของคุณ', lang, { name })
+    case 'COMMENT_POST': return item.excerpt
+      ? localizePhrase('{name} คอมเมนต์: "{excerpt}"', lang, { name, excerpt: item.excerpt })
+      : localizePhrase('{name} คอมเมนต์บนโพสต์ของคุณ', lang, { name })
+    case 'SHARED_POST_TO_YOU': return localizePhrase('{name} แชร์โพสต์มาให้คุณ', lang, { name })
   }
 }
 
 export function useNotifications() {
+  const { language } = useLanguage()
   const { questLogs, userData } = useAppContext()
   const { activity, isFollowing } = useSocial()
   const { posts } = usePosts()
@@ -144,7 +155,7 @@ export function useNotifications() {
       const { icon, isImage } = ACTIVITY_ICON[a.type]
       list.push({
         id: `act-${a.id}`, kind: a.type, icon, iconIsImage: isImage,
-        text: activityText(a), createdAt: a.createdAt, postId: a.postId ?? null,
+        text: activityText(a, language), createdAt: a.createdAt, postId: a.postId ?? null,
       })
     }
 
@@ -171,7 +182,7 @@ export function useNotifications() {
       const questIcon = QUEST_ICONS[q.code]
       list.push({
         id: `qu-${q.code}`, kind: 'QUEST_UNLOCKED', icon: questIcon ?? q.icon, iconIsImage: !!questIcon,
-        text: `ปลดล็อกเควสใหม่ "${q.titleTh}" แล้ว`,
+        text: localizePhrase('ปลดล็อกเควสใหม่ "{name}" แล้ว', language, { name: localizeCatalogName(q.titleTh, language) }),
         createdAt: unlockedAt, questTab: CATEGORY_TO_TAB[q.category], questCode: q.code,
       })
     }
@@ -192,7 +203,7 @@ export function useNotifications() {
         const questIcon = QUEST_ICONS[q.code]
         list.push({
           id: `qs-${q.code}-${todayStr}`, kind: 'QUEST_UNLOCKED', icon: questIcon ?? q.icon, iconIsImage: !!questIcon,
-          text: `เควสเสริม "${q.titleTh}" เปิดให้เล่นได้แล้ว`,
+          text: localizePhrase('เควสเสริม "{name}" เปิดให้เล่นได้แล้ว', language, { name: localizeCatalogName(q.titleTh, language) }),
           createdAt: doneDailyToday[need - 1], questTab: tab, questCode: q.code,
         })
       }
@@ -211,7 +222,7 @@ export function useNotifications() {
       const questIcon = QUEST_ICONS[def.code]
       list.push({
         id: `rem-${r.code}-${r.time}-${todayStr}`, kind: 'QUEST_REMINDER', icon: questIcon ?? def.icon, iconIsImage: !!questIcon,
-        text: r.text, createdAt: at.toISOString(), questTab: CATEGORY_TO_TAB[def.category], questCode: def.code,
+        text: localizePhrase(r.text, language), createdAt: at.toISOString(), questTab: CATEGORY_TO_TAB[def.category], questCode: def.code,
       })
     }
 
@@ -221,7 +232,7 @@ export function useNotifications() {
       const stepIcon = QUEST_ICONS['phys-vitality-steps']
       list.push({
         id: `step-settle-${r.date}`, kind: 'STEP_SETTLEMENT', icon: stepIcon ?? '🦶', iconIsImage: !!stepIcon,
-        text: settlementText(r, now), createdAt: r.notifyAt,
+        text: settlementText(r, now, language), createdAt: r.notifyAt,
       })
     }
 
@@ -231,7 +242,9 @@ export function useNotifications() {
       if (nowMs - new Date(post.createdAt).getTime() > FRIEND_STORY_WINDOW_MS) continue
       list.push({
         id: `fs-${post.id}`, kind: 'FRIEND_STORY', icon: BADGE_ICONS.friends, iconIsImage: true,
-        text: `${post.authorName} โพสต์สตอรี่ใหม่${post.content ? `: "${post.content.slice(0, 40)}${post.content.length > 40 ? '…' : ''}"` : ''}`,
+        text: post.content
+          ? localizePhrase('{name} โพสต์สตอรี่ใหม่: "{excerpt}"', language, { name: post.authorName, excerpt: `${post.content.slice(0, 40)}${post.content.length > 40 ? '…' : ''}` })
+          : localizePhrase('{name} โพสต์สตอรี่ใหม่', language, { name: post.authorName }),
         createdAt: post.createdAt, postId: post.id,
       })
     }
@@ -239,7 +252,7 @@ export function useNotifications() {
     return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     // settledVersion: อ่านผลสรุปจาก localStorage ใหม่เมื่อระบบเพิ่งปิดรอบ
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activity, questLogs, posts, userData.id, isFollowing, nowMs, settledVersion])
+  }, [activity, questLogs, posts, userData.id, isFollowing, nowMs, settledVersion, language])
 
   const unreadCount = useMemo(
     () => items.filter((n) => n.createdAt > lastSeenAt).length,

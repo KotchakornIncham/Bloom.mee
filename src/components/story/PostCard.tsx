@@ -14,6 +14,7 @@ import { HeartLeafIcon, CommentIcon, ShareIcon, BookmarkIcon, VerifiedBadge } fr
 import { BADGE_ICONS } from '../../config/iconAssets'
 import { useSavedPost } from '../../utils/savedPosts'
 import UserAvatar from '../ui/UserAvatar'
+import { usePhrase } from '../../i18n/phrases'
 
 /*============================================================================*\
   PostCard — [แก้รอบนี้] การ์ดโพสต์ที่ใช้ซ้ำทุกที่ (ฟีดหลัก/โปรไฟล์/โพสต์ปิดโปรไฟล์/
@@ -36,18 +37,19 @@ function initialOf(name: string): string {
   return name.trim().charAt(0).toUpperCase() || '?'
 }
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string, p: (text: string, vars?: Record<string, string | number>) => string): string {
   const diffMs = Date.now() - new Date(iso).getTime()
   const mins = Math.floor(diffMs / 60_000)
-  if (mins < 1) return 'เมื่อสักครู่'
-  if (mins < 60) return `${mins} นาทีที่แล้ว`
+  if (mins < 1) return p('เมื่อสักครู่')
+  if (mins < 60) return p('{n} นาทีที่แล้ว', { n: mins })
   const hours = Math.floor(mins / 60)
-  if (hours < 24) return `${hours} ชั่วโมงที่แล้ว`
+  if (hours < 24) return p('{n} ชั่วโมงที่แล้ว', { n: hours })
   const days = Math.floor(hours / 24)
-  return `${days} วันที่แล้ว`
+  return p('{n} วันที่แล้ว', { n: days })
 }
 
 export default function PostCard({ post }: { post: PostData }) {
+  const p = usePhrase()
   const { toggleLike } = usePosts()
   const { toggleFollow, followStatus, requestViewProfile, notifyPrivateProfile } = useSocial()
   const { userData } = useUser()
@@ -75,7 +77,7 @@ export default function PostCard({ post }: { post: PostData }) {
     requestViewProfile(post.userId, post.authorName)
   }
 
-  const displayName = post.isAnonymous ? 'ไม่ระบุตัวตน' : post.authorName
+  const displayName = post.isAnonymous ? p('ไม่ระบุตัวตน') : post.authorName
   /** "ถูกใจโดย X และคนอื่นๆ อีก N คน" — ชื่อแรกเลือกเพื่อน/คนอื่นก่อนตัวเอง */
   const firstLiker = post.likedBy.find((l) => l.userId !== userData.id) ?? post.likedBy[0]
   const likeAction = () => { if (!post.likedByMe) setLikeBurst((k) => k + 1); toggleLike(post.id) }
@@ -90,7 +92,7 @@ export default function PostCard({ post }: { post: PostData }) {
           {showFollowBadge && (
             <button
               className="story-avatar__follow-btn"
-              title={`ติดตาม ${post.authorName}`}
+              title={p('ติดตาม {name}', { name: post.authorName })}
               onClick={(e) => { e.stopPropagation(); toggleFollow(post.userId) }}
             >
               +
@@ -103,23 +105,23 @@ export default function PostCard({ post }: { post: PostData }) {
               {displayName}
             </button>
             {post.authorVerified && !post.isAnonymous && <VerifiedBadge />}
-            {isFriendPost && <span className="story-post-card__friend-tag">เพื่อนของคุณ</span>}
-            {status === 'following' && <span className="story-post-card__friend-tag story-post-card__friend-tag--pending">กำลังติดตาม</span>}
+            {isFriendPost && <span className="story-post-card__friend-tag">{p('เพื่อนของคุณ')}</span>}
+            {status === 'following' && <span className="story-post-card__friend-tag story-post-card__friend-tag--pending">{p('กำลังติดตาม')}</span>}
           </div>
           {moodInfo && (
-            <div className="story-post-card__subline"><span aria-hidden="true">{moodInfo.emoji}</span> รู้สึก{moodInfo.label}</div>
+            <div className="story-post-card__subline"><span aria-hidden="true">{moodInfo.emoji}</span> {p('รู้สึก{mood}', { mood: p(moodInfo.label) })}</div>
           )}
         </div>
         <div style={{ position: 'relative' }}>
-          <button className="story-post-card__menu-btn" title="ตัวเลือกโพสต์" aria-label="ตัวเลือกโพสต์" onClick={() => setShowOwnerMenu((v) => !v)}>⋯</button>
+          <button className="story-post-card__menu-btn" title={p('ตัวเลือกโพสต์')} aria-label={p('ตัวเลือกโพสต์')} onClick={() => setShowOwnerMenu((v) => !v)}>⋯</button>
           {showOwnerMenu && (
             <>
               <div className="story-post-card__menu-scrim" onClick={() => setShowOwnerMenu(false)} />
               <div className="story-post-card__menu">
-                {isMe && <button onClick={() => { setShowOwnerMenu(false); setShowEdit(true) }}>✏️ แก้ไขโพสต์</button>}
-                {!isMe && <button onClick={() => { setShowOwnerMenu(false); openAuthorProfile() }}><img src={BADGE_ICONS.profile} className="icon-img" alt="" /> ดูโปรไฟล์</button>}
-                <button onClick={() => { setShowOwnerMenu(false); toggleSaved() }}>{saved ? '🔖 เลิกบันทึก' : '🔖 บันทึกโพสต์'}</button>
-                <button onClick={() => { setShowOwnerMenu(false); setShowShare(true) }}><img src={BADGE_ICONS.share} className="icon-img" alt="" /> ส่งให้เพื่อน</button>
+                {isMe && <button onClick={() => { setShowOwnerMenu(false); setShowEdit(true) }}>{p('✏️ แก้ไขโพสต์')}</button>}
+                {!isMe && <button onClick={() => { setShowOwnerMenu(false); openAuthorProfile() }}><img src={BADGE_ICONS.profile} className="icon-img" alt="" /> {p('ดูโปรไฟล์')}</button>}
+                <button onClick={() => { setShowOwnerMenu(false); toggleSaved() }}>{saved ? p('🔖 เลิกบันทึก') : p('🔖 บันทึกโพสต์')}</button>
+                <button onClick={() => { setShowOwnerMenu(false); setShowShare(true) }}><img src={BADGE_ICONS.share} className="icon-img" alt="" /> {p('ส่งให้เพื่อน')}</button>
               </div>
             </>
           )}
@@ -137,36 +139,36 @@ export default function PostCard({ post }: { post: PostData }) {
           className={`story-ig-btn story-ig-btn--like${post.likedByMe ? ' is-active' : ''}`}
           onClick={likeAction}
           aria-pressed={post.likedByMe}
-          aria-label={post.likedByMe ? 'เลิกถูกใจ' : 'ถูกใจ'}
-          title={post.likedByMe ? 'เลิกถูกใจ' : 'ถูกใจ'}
+          aria-label={post.likedByMe ? p('เลิกถูกใจ') : p('ถูกใจ')}
+          title={post.likedByMe ? p('เลิกถูกใจ') : p('ถูกใจ')}
         >
           <HeartLeafIcon filled={post.likedByMe} key={likeBurst} />
           {likeBurst > 0 && post.likedByMe && <span key={`b${likeBurst}`} className="story-action-pill__burst" aria-hidden="true" />}
         </button>
-        <button className="story-ig-btn" onClick={() => setShowComments(true)} aria-label="คอมเมนต์" title="คอมเมนต์">
+        <button className="story-ig-btn" onClick={() => setShowComments(true)} aria-label={p('คอมเมนต์')} title={p('คอมเมนต์')}>
           <CommentIcon />
         </button>
-        <button className="story-ig-btn" onClick={() => setShowShare(true)} aria-label="ส่งให้เพื่อน" title="ส่งให้เพื่อน">
+        <button className="story-ig-btn" onClick={() => setShowShare(true)} aria-label={p('ส่งให้เพื่อน')} title={p('ส่งให้เพื่อน')}>
           <ShareIcon />
         </button>
         <button
           className={`story-ig-btn story-ig-btn--save${saved ? ' is-active' : ''}`}
           onClick={toggleSaved}
           aria-pressed={saved}
-          aria-label={saved ? 'เลิกบันทึก' : 'บันทึกโพสต์'}
-          title={saved ? 'เลิกบันทึก' : 'บันทึก'}
+          aria-label={saved ? p('เลิกบันทึก') : p('บันทึกโพสต์')}
+          title={saved ? p('เลิกบันทึก') : p('บันทึก')}
         >
           <BookmarkIcon filled={saved} />
         </button>
       </div>
 
       {post.likeCount > 0 && (
-        <button type="button" className="story-post-card__likes" onClick={() => setShowLikers(true)} title="ดูคนที่ถูกใจ">
+        <button type="button" className="story-post-card__likes" onClick={() => setShowLikers(true)} title={p('ดูคนที่ถูกใจ')}>
           {post.likeCount === 1 && firstLiker
-            ? <>ถูกใจโดย <b>{firstLiker.username}</b></>
+            ? <>{p('ถูกใจโดย')} <b>{firstLiker.username}</b></>
             : firstLiker
-              ? <>ถูกใจโดย <b>{firstLiker.username}</b> และคนอื่นๆ อีก <b>{(post.likeCount - 1).toLocaleString()}</b> คน</>
-              : <>ถูกใจ <b>{post.likeCount.toLocaleString()}</b> คน</>}
+              ? <>{p('ถูกใจโดย')} <b>{firstLiker.username}</b> {p('และคนอื่นๆ อีก')} <b>{(post.likeCount - 1).toLocaleString()}</b> {p('คน')}</>
+              : <>{p('ถูกใจ {n} คน', { n: post.likeCount.toLocaleString() })}</>}
         </button>
       )}
 
@@ -184,11 +186,11 @@ export default function PostCard({ post }: { post: PostData }) {
 
       {post.comments.length > 0 && (
         <button type="button" className="story-post-card__view-comments" onClick={() => setShowComments(true)}>
-          ดูความคิดเห็นทั้งหมด {post.comments.length} รายการ
+          {p('ดูความคิดเห็นทั้งหมด {n} รายการ', { n: post.comments.length })}
         </button>
       )}
 
-      <div className="story-post-card__timestamp">{timeAgo(post.createdAt)}</div>
+      <div className="story-post-card__timestamp">{timeAgo(post.createdAt, p)}</div>
 
       {showComments && <CommentsModal post={post} onClose={() => setShowComments(false)} />}
       {showLikers && <LikersModal post={post} onClose={() => setShowLikers(false)} />}

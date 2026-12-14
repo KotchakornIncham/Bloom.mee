@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type FocusEventHandler } from 'react'
+import { useLanguage } from '../../context/LanguageContext'
 
 /*============================================================================*\
   PasswordInput — [ไฟล์ใหม่ — ข้อ 4] input type="password" พร้อมปุ่ม "แสดง/ซ่อนรหัสผ่าน"
@@ -37,6 +38,8 @@ export default function PasswordInput({
   value, onChange, placeholder, style, onFocus, onBlur, required, name, autoComplete, id,
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false)
+  const { t } = useLanguage()
+  const toggleLabel = visible ? t('auth.hidePassword') : t('auth.showPassword')
 
   return (
     <div style={{ position: 'relative', width: '100%' }}>
@@ -56,8 +59,8 @@ export default function PasswordInput({
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
-        title={visible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
-        aria-label={visible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+        title={toggleLabel}
+        aria-label={toggleLabel}
         style={{
           position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)',
           width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center',

@@ -146,7 +146,7 @@ export default function TreeStatsPanel({
             className="tree-stats-panel__section tree-stats-panel__mood-btn"
             style={{ animationDelay: '300ms', width: '100%', padding: '11px', border: '2px solid var(--ti-text, var(--text))', borderRadius: 'var(--r-md)', background: 'color-mix(in srgb, var(--fixed-white) 35%, transparent)', color: 'var(--ti-text, var(--text))', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
             <img src={BADGE_ICONS.tree} className="icon-img" style={{ fontSize: 22 }} alt="" />
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 13 }}>ดูต้นไม้ของฉัน</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 13 }}>{t('treeStats.viewMyTree')}</div>
           </button>
         )}
 

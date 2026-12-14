@@ -8,6 +8,8 @@ import type { LeaderboardPlayer } from '../../config/leaderboardData'
 import { BADGE_ICONS, QUEST_TAB_ICONS } from '../../config/iconAssets'
 import { speciesOf } from '../tree/procedural/species'
 import { getMbtiDescription } from '../../config/mbtiDescriptions'
+import { useLanguage } from '../../context/LanguageContext'
+import { usePhrase } from '../../i18n/phrases'
 
 interface PlayerTreeCardProps {
   player: LeaderboardPlayer
@@ -26,14 +28,16 @@ const toBarPct = visualLevelPct
  */
 export default function PlayerTreeCard({ player, onClose }: PlayerTreeCardProps) {
   // [แก้ตามที่ระบุ] บอกว่าเป็นต้นอะไร + MBTI ของเพื่อนคนนั้น
+  const { language } = useLanguage()
+  const p = usePhrase()
   const species = speciesOf(player.mbtiType as MbtiType)
-  const mbtiInfo = getMbtiDescription(player.mbtiType as MbtiType)
+  const mbtiInfo = getMbtiDescription(player.mbtiType as MbtiType, language)
   // [แก้ตามที่ระบุ — grep 📚/💪/🌸 พบจุดนี้] 3 หมวดตรงกับ QUEST_TAB_ICONS เป๊ะทั้ง 3 ตัว
   // (knowledge/physical/mental) มีไฟล์รูปจริงครบ จึงแทนได้ทั้งแถวโดยไม่ปนอีโมจิ/รูปในแถวเดียวกัน
   const stats = [
-    { img: QUEST_TAB_ICONS.knowledge, icon: '📚', label: 'ด้านการเรียนรู้', val: toBarPct(player.knowledgeStack), color: 'var(--b500)' },
-    { img: QUEST_TAB_ICONS.physical, icon: '💪', label: 'ด้านสุขภาพกาย', val: toBarPct(player.healthStack), color: 'var(--g600)' },
-    { img: QUEST_TAB_ICONS.mental, icon: '🌸', label: 'ด้านสุขภาพจิต', val: toBarPct(player.emotionStack), color: 'var(--purple)' },
+    { img: QUEST_TAB_ICONS.knowledge, icon: '📚', label: p('ด้านการเรียนรู้'), val: toBarPct(player.knowledgeStack), color: 'var(--b500)' },
+    { img: QUEST_TAB_ICONS.physical, icon: '💪', label: p('ด้านสุขภาพกาย'), val: toBarPct(player.healthStack), color: 'var(--g600)' },
+    { img: QUEST_TAB_ICONS.mental, icon: '🌸', label: p('ด้านสุขภาพจิต'), val: toBarPct(player.emotionStack), color: 'var(--purple)' },
   ]
 
   return (
@@ -42,7 +46,7 @@ export default function PlayerTreeCard({ player, onClose }: PlayerTreeCardProps)
     <div className="tree-of-life__tooltip tree-info-panel lb-frame player-tree-card">
       <div className="lb-frame__banner"><img src={BADGE_ICONS.tree} className="icon-img icon-img--lg" alt="" style={{ verticalAlign: 'middle' }} /> {player.username}</div>
       {onClose && (
-        <button className="tree-of-life__tooltip-close" title="ปิด" aria-label="ปิด" onClick={onClose}>
+        <button className="tree-of-life__tooltip-close" title={p('ปิด')} aria-label={p('ปิด')} onClick={onClose}>
           <img src={BADGE_ICONS.close} className="icon-img" alt="" />
         </button>
       )}
@@ -54,15 +58,15 @@ export default function PlayerTreeCard({ player, onClose }: PlayerTreeCardProps)
           <span className="tag" style={{ background: 'var(--ti-row)', color: 'var(--ti-text)' }}><img src={BADGE_ICONS.tree} className="icon-img" alt="" /> Lv.{player.level}</span>
         </div>
         <div style={{ textAlign: 'center', color: 'var(--ti-text)' }}>
-          <div style={{ fontSize: 17, fontWeight: 800 }}>{species.name} <span style={{ fontSize: 13, opacity: 0.75 }}>({species.nameEn})</span></div>
+          <div style={{ fontSize: 17, fontWeight: 800 }}>{language === 'en' ? species.nameEn : <>{species.name} <span style={{ fontSize: 13, opacity: 0.75 }}>({species.nameEn})</span></>}</div>
           <div style={{ fontSize: 13, opacity: 0.85 }}>{player.mbtiType} · {mbtiInfo.nickname}</div>
           <div style={{ fontSize: 12.5, opacity: 0.75, marginTop: 4, lineHeight: 1.5 }}>{species.meaning}</div>
-          <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 4 }}>แตะที่ต้นไม้เพื่อดูลักษณะนิสัย {player.mbtiType}</div>
+          <div style={{ fontSize: 11.5, opacity: 0.6, marginTop: 4 }}>{p('แตะที่ต้นไม้เพื่อดูลักษณะนิสัย {mbti}', { mbti: player.mbtiType })}</div>
         </div>
       </FadeInText>
 
       <FadeInText delayMs={200}>
-        <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--ti-text)', marginBottom: 8 }}>สถิติแยกหมวดหมู่</div>
+        <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--ti-text)', marginBottom: 8 }}>{p('สถิติแยกหมวดหมู่')}</div>
         {stats.map((s) => (
           <div key={s.label} style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 0 }}>

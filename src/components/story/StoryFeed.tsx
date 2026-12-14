@@ -4,6 +4,7 @@ import { useUser } from '../../context/UserContext'
 import { useSocial } from '../../context/SocialContext'
 import PostCard from './PostCard'
 import UserAvatar from '../ui/UserAvatar'
+import { usePhrase } from '../../i18n/phrases'
 
 /*============================================================================*\
   StoryFeed — [ไฟล์ใหม่ — ฟีเจอร์สตอรี่] คอลัมน์ซ้าย (หน้า 1 ของ wireframe)
@@ -17,6 +18,7 @@ function initialOf(name: string): string {
 }
 
 export default function StoryFeed({ onCompose }: { onCompose: () => void }) {
+  const p = usePhrase()
   const { posts, isLoadingPosts } = usePosts()
   const { userData } = useUser()
   const { isFollowing } = useSocial()
@@ -44,13 +46,13 @@ export default function StoryFeed({ onCompose }: { onCompose: () => void }) {
             คู่กันได้ตามที่ระบุ */}
         <button className="story-compose-trigger" onClick={onCompose}>
           <div className="story-avatar story-avatar--sm"><UserAvatar avatarUrl={userData.avatarUrl} fallback={initialOf(userData.username)} /></div>
-          <span className="story-compose-trigger__fake-input">มีอะไรมาเล่าสู่กันฟังไหม?</span>
+          <span className="story-compose-trigger__fake-input">{p('มีอะไรมาเล่าสู่กันฟังไหม?')}</span>
         </button>
 
-        {isLoadingPosts && <div className="story-empty-state">กำลังโหลดฟีด...</div>}
+        {isLoadingPosts && <div className="story-empty-state">{p('กำลังโหลดฟีด...')}</div>}
 
         {!isLoadingPosts && posts.length === 0 && (
-          <div className="story-empty-state">ยังไม่มีสตอรี่ในฟีด เป็นคนแรกที่โพสต์เลยสิ!</div>
+          <div className="story-empty-state">{p('ยังไม่มีสตอรี่ในฟีด เป็นคนแรกที่โพสต์เลยสิ!')}</div>
         )}
 
         {orderedPosts.map((post) => <PostCard key={post.id} post={post} />)}

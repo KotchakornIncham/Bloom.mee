@@ -1,6 +1,8 @@
 import { MBTI_TREE_THEME, type MbtiType } from '../../types'
 import { getMbtiDescription } from '../../config/mbtiDescriptions'
 import { speciesOf } from './procedural/species'
+import { useLanguage } from '../../context/LanguageContext'
+import { usePhrase } from '../../i18n/phrases'
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
 import '../common/InfoPopup.css'
@@ -25,11 +27,13 @@ interface TreeSummaryModalProps {
 export default function TreeSummaryModal({ open, onClose, mbtiType, username }: TreeSummaryModalProps) {
   useLockBodyScroll()
   useEscapeKey(onClose)
+  const { language } = useLanguage()
+  const p = usePhrase()
 
   if (!open) return null
 
   const theme = MBTI_TREE_THEME[mbtiType as MbtiType] ?? MBTI_TREE_THEME.INFP
-  const info = getMbtiDescription(mbtiType)
+  const info = getMbtiDescription(mbtiType, language)
   const species = speciesOf(mbtiType)
 
   return (
@@ -45,14 +49,14 @@ export default function TreeSummaryModal({ open, onClose, mbtiType, username }: 
 
       <div className="tree-mbti-panel" style={{ zIndex: 400 }}>
         <div className="info-popup">
-          <div className="lb-banner tree-mbti-panel__banner">ข้อมูล MBTI</div>
+          <div className="lb-banner tree-mbti-panel__banner">{p('ข้อมูล MBTI')}</div>
           <div className="info-popup__inner">
-            <button onClick={onClose} title="ปิด" className="info-popup__close"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
+            <button onClick={onClose} title={p('ปิด')} aria-label={p('ปิด')} className="info-popup__close"><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>
 
             <div style={{ textAlign: 'center', marginBottom: 14 }}>
               <div className="info-popup__leaf" style={{ fontSize: 32 }}>🍃</div>
               <div style={{ fontFamily: 'Fredoka One', fontSize: 13, color: 'var(--n300)', marginTop: 2 }}>
-                {theme.treeName} ของ {username}
+                {p('{tree} ของ {name}', { tree: p(theme.treeName), name: username })}
               </div>
               <div style={{ fontFamily: 'Fredoka One', fontSize: 22, color: theme.accent, marginTop: 4 }}>
                 {mbtiType ?? 'INFP'} · {info.nickname}
@@ -69,7 +73,7 @@ export default function TreeSummaryModal({ open, onClose, mbtiType, username }: 
               <img src={BADGE_ICONS.tree} alt="" style={{ width: 30, height: 30, objectFit: 'contain', flexShrink: 0 }} />
               <div>
                 <div style={{ fontFamily: 'Fredoka One', fontSize: 14, color: theme.accent }}>
-                  ต้นไม้ประจำตัว: {species.name} <span style={{ color: 'var(--n300)', fontSize: 12 }}>({species.nameEn})</span>
+                  {language === 'en' ? p('ต้นไม้ประจำตัว: {name}', { name: species.nameEn }) : <>ต้นไม้ประจำตัว: {species.name} <span style={{ color: 'var(--n300)', fontSize: 12 }}>({species.nameEn})</span></>}
                 </div>
                 <div style={{ fontSize: 12.5, color: 'var(--n700)', lineHeight: 1.65, marginTop: 2 }}>{species.meaning}</div>
               </div>

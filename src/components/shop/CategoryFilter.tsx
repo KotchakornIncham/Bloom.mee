@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './CategoryFilter.css'
+import { usePhrase } from '../../i18n/phrases'
 
 /*============================================================================*\
   CategoryFilter — แถบ "จำนวนชิ้น + ปุ่มตัวกรองหมวด" (เดิมอยู่ใน ShopSection.tsx อย่างเดียว)
@@ -23,10 +24,11 @@ interface CategoryFilterProps<T extends string> {
 
 export default function CategoryFilter<T extends string>({ count, options, value, onChange, ariaLabel }: CategoryFilterProps<T>) {
   const [open, setOpen] = useState(false)
+  const p = usePhrase()
   const current = options.find((o) => o.id === value) ?? options[0]
   return (
     <div className="shop-toolbar">
-      <span className="shop-toolbar__count">{count} ชิ้น</span>
+      <span className="shop-toolbar__count">{p('{n} ชิ้น', { n: count })}</span>
       <div className="shop-filter">
         <button
           type="button"

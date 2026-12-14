@@ -496,4 +496,16 @@ export const en: Record<TranslationKey, string> = {
   'demo.startFailed': "Couldn't start the demo. Please try again.",
   'demo.banner': "Demo mode — your data is not saved",
   'demo.exit': "Exit to log in",
+
+  // ── launch-run-2 task D ──
+  'tour.back': "Back",
+  'tour.close': "Close",
+  'tour.last': "Got it",
+  'tour.next': "Next",
+  'tour.skip': "Skip",
+  'auth.showPassword': "Show password",
+  'auth.hidePassword': "Hide password",
+  'quests.showSide': "Show side quests",
+  'quests.hideSide': "Hide side quests",
+  'treeStats.viewMyTree': "View my tree",
 }

@@ -12,6 +12,7 @@ import { useMediaLoadProgress } from '../../../hooks/useMediaLoadProgress'
 import { appStorage } from '../../../utils/testerSession'
 import PageTour from '../../tour/PageTour'
 import { useCatalogName } from '../../../i18n/catalogNames'
+import { useLanguage } from '../../../context/LanguageContext'
 
 const C_13 = '#4B5563'
 const C_14 = '#374151'
@@ -368,6 +369,7 @@ export default function LearningQuestMap({
 }: LearningQuestMapProps) {
   const { settings } = useAppContext()
   const cn = useCatalogName()
+  const { t } = useLanguage()
   // [แก้ตามที่ระบุ — แผนที่ไม่ขึ้นบนโทรศัพท์] เดิมจอ ≤640px นับเป็น low-power แล้วไม่แสดงวิดีโอแผนที่เลย
   // ตอนนี้แสดงทุกขนาดจอ — ผู้ที่ขอลดการเคลื่อนไหวเห็นภาพแผนที่นิ่ง (เฟรมแรก) แทนการเล่นวน
   const reducedMotion = usePrefersReducedMotion()
@@ -949,8 +951,8 @@ export default function LearningQuestMap({
           onPointerDown={(e) => e.stopPropagation()}
           aria-expanded={sideOpen}
           aria-controls="learning-side-quests"
-          aria-label={sideOpen ? 'ซ่อนเควสเสริม' : 'แสดงเควสเสริม'}
-          title={sideOpen ? 'ซ่อนเควสเสริม' : 'แสดงเควสเสริม'}
+          aria-label={sideOpen ? t('quests.hideSide') : t('quests.showSide')}
+          title={sideOpen ? t('quests.hideSide') : t('quests.showSide')}
         >
           <img src={BADGE_ICONS.learningTab} alt="" className="learning-quest-map__side-toggle-img" />
         </button>

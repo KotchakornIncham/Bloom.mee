@@ -12,6 +12,7 @@ import { BADGE_ICONS } from '../../config/iconAssets'
 import { ApiError } from '../../services/http'
 import { validatePasswordStrength } from '../../utils/mockAuth'
 import { useLanguage } from '../../context/LanguageContext'
+import { localizePhrase } from '../../i18n/phrases'
 import HomeBackgroundPicker from './HomeBackgroundPicker'
 import PageTour from '../tour/PageTour'
 import { resetTours } from '../../utils/tourProgress'
@@ -132,7 +133,7 @@ export default function SettingsModal({
         <MiniTree theme={theme} size={56} />
         <div>
           <div className="settings-hero__title"><img src={BADGE_ICONS.settings} className="icon-img" alt="" /> {t('settings.title')}</div>
-          {mbtiType && <div className="settings-hero__subtitle" style={{ color: 'var(--text)' }}>{theme.treeName} · {mbtiType}</div>}
+          {mbtiType && <div className="settings-hero__subtitle" style={{ color: 'var(--text)' }}>{localizePhrase(theme.treeName, language)} · {mbtiType}</div>}
         </div>
       </div>
 
