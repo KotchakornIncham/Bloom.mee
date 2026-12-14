@@ -42,7 +42,7 @@ export default function RewardBurst({ items, onClose, zIndex = 3000, note }: {
         <div className="reward-burst__glow" aria-hidden="true" />
         <div className={`reward-burst__items${items.length > 1 ? ' reward-burst__items--multi' : ''}`}>
           {items.map((it, i) => (
-            <div key={it.key} className="reward-burst__item" style={{ animationDelay: `${0.12 + i * 0.12}s` }} aria-label={`${it.label} ${it.amount}`}>
+            <div key={it.key} className="reward-burst__item" style={{ animationDelay: `${0.12 + i * 0.12}s` }} aria-label={`${tr(it.label)} ${it.amount}`}>
               {isImagePath(it.image)
                 ? <img src={it.image} alt="" className="reward-burst__img" />
                 : <span className="reward-burst__emoji" aria-hidden="true">{it.image}</span>}

@@ -115,7 +115,7 @@ export default function ShopItemDialog({ item, coins, tokensOwned, onBuy, onExch
             {req && tokensOwned < req.tokens && (
               <p className="shop-dialog__hint">{p('การ์ดแลกซื้อเป็นรางวัลสุ่มจากการทำเควสประจำวันอย่างสม่ำเสมอ')}</p>
             )}
-            {error && <p className="shop-dialog__error" role="alert">{error}</p>}
+            {error && <p className="shop-dialog__error" role="alert">{p(error)}</p>}
 
             <div className="shop-dialog__actions">
               <button type="button" className="soft-btn soft-btn--ghost" onClick={onClose}>{p('ยกเลิก')}</button>

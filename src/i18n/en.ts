@@ -328,7 +328,7 @@ export const en: Record<TranslationKey, string> = {
   'settings.privacy.mbti': "Show my MBTI",
   'settings.privacy.moodShare': "Share anonymous mood history to improve the app",
   'settings.devicesTitle': "💻 Signed-in devices",
-  'settings.devicesSoon': "Coming soon. Listing signed-in devices and locations needs real backend sessions (mock always has one session)",
+  'settings.devicesSoon': "Coming soon: see the devices you're signed in on.",
   'settings.profile.avatarAlt': "Profile photo",
   'settings.profile.changeAvatar': "🖼️ Change profile photo",
   'settings.profile.emailLockedHint': "Email can't be changed. It's the main identity for your account",

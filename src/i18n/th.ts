@@ -328,7 +328,7 @@ export const th = {
   'settings.privacy.mbti': "แสดงข้อมูล MBTI ของฉัน",
   'settings.privacy.moodShare': "แชร์ประวัติอารมณ์แบบไม่ระบุตัวตนเพื่อพัฒนาระบบ",
   'settings.devicesTitle': "💻 อุปกรณ์ที่เข้าสู่ระบบ",
-  'settings.devicesSoon': "เร็วๆ นี้ ฟีเจอร์นี้ต้องมีระบบ session ฝั่ง backend จริงถึงจะแสดงรายการอุปกรณ์/ตำแหน่งที่ล็อกอินอยู่ได้ถูกต้อง (mock ปัจจุบันมี session เดียวเสมอ)",
+  'settings.devicesSoon': "เร็วๆ นี้: ดูรายการอุปกรณ์ที่ล็อกอินบัญชีนี้อยู่",
   'settings.profile.avatarAlt': "รูปโปรไฟล์",
   'settings.profile.changeAvatar': "🖼️ เปลี่ยนรูปโปรไฟล์",
   'settings.profile.emailLockedHint': "อีเมลเปลี่ยนไม่ได้ ใช้เป็นตัวยืนยันตัวตนหลักของบัญชี",
