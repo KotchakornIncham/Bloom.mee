@@ -313,6 +313,11 @@ export const PHRASES_EN: Record<string, string> = {
   'ตั้งค่าทบทวนเนื้อหาแบบรายเดือนต่อเนื่อง 3 รอบ': 'Set up 3 monthly review rounds in a row',
   'ให้ feedback ทันทีหลังทำกิจกรรมเสร็จ': 'Give feedback right after finishing an activity',
 
+  // ── โพสอิทบนหน้าหลัก (dashboard/PostItLayer) ──
+  'โพสอิทบันทึกความรู้สึก': 'Mood post-its',
+  '(ลากเพื่อย้าย · แตะเพื่ออ่าน)': '(drag to move · tap to read)',
+  'โพสอิท: {text} แตะเพื่ออ่าน ลากเพื่อย้าย': 'Post-it: {text}. Tap to read, drag to move',
+
   // ── ความหมายสายพันธุ์ต้นไม้ (tree/procedural/species.ts meaning) ──
   'กิ่งก้านพริ้วไหวลู่ไปตามลม สื่อถึงความเข้าอกเข้าใจและอารมณ์ที่อ่อนไหว': 'Branches that sway with the wind: empathy and a sensitive heart',
   'สวยงาม ลึกซึ้ง และผลิบานเพื่อสร้างแรงบันดาลใจให้ผู้คนรอบข้าง': 'Beautiful and deep, blooming to inspire the people around it',

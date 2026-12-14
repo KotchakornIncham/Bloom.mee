@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { LazyMotion, domAnimation } from 'framer-motion'
 import { AppProvider } from './context/AppContext'
@@ -35,6 +35,7 @@ const Register = lazy(() => import('./pages/Register'))
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
 const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const MBTISelect = lazy(() => import('./pages/MBTISelect'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 const Dashboard = lazy(() => import('./components/dashboard/Dashboard'))
 /** [experiment — dev only] ต้นไม้ procedural 3D — ผูกกับ import.meta.env.DEV ซึ่ง Vite แทนเป็น false
  *  ตอน build production แล้วตัดทิ้งทั้ง route + dynamic import (three.js ไม่ติดไปใน bundle จริง)
@@ -116,7 +117,8 @@ export default function App() {
                     {TreeSheetPage && <Route path="/dev/tree-sheet" element={<TreeSheetPage />} />}
                     {SpeciesSheetPage && <Route path="/dev/species-sheet" element={<SpeciesSheetPage />} />}
                     {HomeScenesPage && <Route path="/dev/home-scenes" element={<HomeScenesPage />} />}
-                    <Route path="*" element={<Navigate to="/" replace />} />
+                    {/* [launch-run-2 งาน F5] URL ที่ไม่มีอยู่จริง → หน้า 404 ของแอป (เดิมเด้งกลับหน้าแรกเงียบๆ) */}
+                    <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Suspense>
               </ErrorBoundary>

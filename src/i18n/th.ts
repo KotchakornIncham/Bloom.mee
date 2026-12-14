@@ -508,6 +508,11 @@ export const th = {
   'quests.showSide': "แสดงเควสเสริม",
   'quests.hideSide': "ซ่อนเควสเสริม",
   'treeStats.viewMyTree': "ดูต้นไม้ของฉัน",
+  'notFound.title': "ไม่พบหน้านี้",
+  'notFound.subtitle': "404",
+  'notFound.body': "ลิงก์นี้อาจพิมพ์ผิด หรือหน้านี้ถูกย้ายไปแล้ว",
+  'notFound.goHome': "กลับหน้าหลัก",
+  'notFound.goStart': "กลับหน้าแรก",
   'checkin.wateredToday': "💧 วันนี้รดน้ำต้นไม้แล้ว (ได้ EXP รดน้ำวันละครั้ง) เช็คอินรอบนี้ยังบันทึกอารมณ์ได้ตามปกติ",
 } as const
 

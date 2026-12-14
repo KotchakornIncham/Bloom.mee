@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavSafeMaxY } from '../../hooks/useNavSafeMaxY'
 import type { PostItData } from '../../types'
+import { usePhrase } from '../../i18n/phrases'
 
 /*============================================================================*\
   PostItLayer — [แก้ตามที่ระบุ] โพสอิทบันทึกความรู้สึก ลอยอยู่บนหน้าจอหลัก
@@ -30,6 +31,7 @@ export default function PostItLayer({ postIts, onOpen, onMove }: PostItLayerProp
   const dragRef = useRef<{ id: string; startX: number; startY: number; moved: boolean } | null>(null)
   /** ตำแหน่งระหว่างลาก (ยังไม่บันทึก) — ปล่อยนิ้วแล้วค่อยส่ง onMove ครั้งเดียว */
   const [dragPos, setDragPos] = useState<{ id: string; x: number; y: number } | null>(null)
+  const ph = usePhrase()
   /** โพสอิทที่ถูกแตะ/ลากล่าสุดขึ้นมาอยู่บนสุด */
   const [topId, setTopId] = useState<string | null>(null)
 
@@ -70,7 +72,7 @@ export default function PostItLayer({ postIts, onOpen, onMove }: PostItLayerProp
   if (postIts.length === 0) return null
 
   return (
-    <div className="postit-layer" aria-label="โพสอิทบันทึกความรู้สึก">
+    <div className="postit-layer" data-user-content aria-label={ph('โพสอิทบันทึกความรู้สึก')}>
       {postIts.map((p, i) => {
         const dragging = dragPos?.id === p.id
         const x = dragging ? dragPos.x : clamp(p.positionX)
@@ -80,8 +82,8 @@ export default function PostItLayer({ postIts, onOpen, onMove }: PostItLayerProp
             key={p.id}
             type="button"
             className={`postit-layer__note${dragging ? ' is-dragging' : ''}`}
-            title={`${p.content}\n(ลากเพื่อย้าย · แตะเพื่ออ่าน)`}
-            aria-label={`โพสอิท: ${p.content} แตะเพื่ออ่าน ลากเพื่อย้าย`}
+            title={`${p.content}\n${ph('(ลากเพื่อย้าย · แตะเพื่ออ่าน)')}`}
+            aria-label={ph('โพสอิท: {text} แตะเพื่ออ่าน ลากเพื่อย้าย', { text: p.content })}
             onPointerDown={(e) => handlePointerDown(e, p)}
             onPointerMove={handlePointerMove}
             onPointerUp={(e) => handlePointerUp(e, p)}

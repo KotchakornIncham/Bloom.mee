@@ -508,5 +508,10 @@ export const en: Record<TranslationKey, string> = {
   'quests.showSide': "Show side quests",
   'quests.hideSide': "Hide side quests",
   'treeStats.viewMyTree': "View my tree",
+  'notFound.title': "Page not found",
+  'notFound.subtitle': "404",
+  'notFound.body': "The link may be mistyped, or the page has moved.",
+  'notFound.goHome': "Back to home",
+  'notFound.goStart': "Back to start",
   'checkin.wateredToday': "💧 Your tree is already watered today (watering EXP is once a day). This check-in still saves your mood.",
 }
