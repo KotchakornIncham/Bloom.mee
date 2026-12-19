@@ -110,7 +110,7 @@ function settlementText(r: StepSettlementRecord, now: Date, lang: Lang): string 
     p('เดินได้ {steps} ก้าว', { steps: r.steps.toLocaleString() }) + ' '
       + (r.goalMet ? p('ถึงเป้า ✅') : p('(เป้า {goal})', { goal: r.goal.toLocaleString() })),
     `EXP +${r.exp}`, p('เหรียญ +{n}', { n: r.coins }), p('หยดน้ำ +{n}', { n: r.waterDrops }),
-    ...(r.chest ? [describeStepChest(r.chest)] : []),
+    ...(r.chest ? [describeStepChest(r.chest, lang)] : []),
   ]
   return p('ผลสรุปรางวัลก้าวเพื่อสุขภาพ{when}: {parts}', { when: lang === 'en' ? ` (${when})` : when, parts: parts.join(' · ') })
 }

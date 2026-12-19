@@ -1205,6 +1205,11 @@ export const PHRASES_EN: Record<string, string> = {
   'ข้อความใหม่': 'New messages',
   '{name} ส่งโพสต์ถึงคุณในแชท': '{name} sent you a post in chat',
   '{name} ส่งข้อความถึงคุณ: "{excerpt}"': '{name} sent you a message: "{excerpt}"',
+  // launch-run-4 H6 — ข้อความรางวัลหีบสมบัติ + เวลาที่เหลือของการ์ดคูณสอง
+  'หีบสมบัติ: {v0}': 'Treasure chest: {v0}',
+  '{m} นาที': '{m} min',
+  '{h} ชม. {m} นาที': '{h} h {m} min',
+  '{h} ชม.': '{h} h',
 
   // ── ความหมายสายพันธุ์ต้นไม้ (tree/procedural/species.ts meaning) ──
   'กิ่งก้านพริ้วไหวลู่ไปตามลม สื่อถึงความเข้าอกเข้าใจและอารมณ์ที่อ่อนไหว': 'Branches that sway with the wind: empathy and a sensitive heart',

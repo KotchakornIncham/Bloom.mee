@@ -69,16 +69,21 @@ for (const { vp, lang, theme } of COMBOS) {
       await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 })
       await skip(page, 5000)
       // ธีม: ตั้งผ่าน settings ที่แอปเก็บ (bloom:settings.darkMode) แล้วโหลดใหม่
-      await page.evaluate((dark) => {
+      // โหมดทดลอง = tester session เก็บค่าใน sessionStorage (appStorage) → ตั้งทั้งสองที่ แล้วโหลดใหม่
+      await page.evaluate(({ dark, l }) => {
         const s = JSON.parse(sessionStorage.getItem('bloom:settings') || localStorage.getItem('bloom:settings') || '{}')
         s.darkMode = dark
         const raw = JSON.stringify(s)
         sessionStorage.setItem('bloom:settings', raw)
         localStorage.setItem('bloom:settings', raw)
-      }, theme === 'dark')
+        sessionStorage.setItem('bloom:language', JSON.stringify(l))
+        localStorage.setItem('bloom:language', JSON.stringify(l))
+      }, { dark: theme === 'dark', l: lang })
       await page.reload()
       await skip(page, 3000)
       expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe(theme)
+      // ยืนยันว่าภาษาเปลี่ยนจริง (รอบก่อนชุด EN อาจรันเป็นไทย เพราะตั้งแค่ localStorage)
+      await expect(page.locator('[data-tour="nav-home"]')).toContainText(lang === 'en' ? /Home/ : /หน้าแรก/, { timeout: 5000 })
 
       if (!SKIP_MAIN) {
       await check('home')

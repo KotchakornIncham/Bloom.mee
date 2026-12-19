@@ -6,6 +6,7 @@
   [รออนุมัติ] ตารางสุ่มด้านล่างเป็นค่าเริ่มต้นที่เสนอ — ผู้ดูแลโปรเจกต์ยังไม่ได้กำหนดอัตรา ปรับได้ที่นี่จุดเดียว
 \*============================================================================*/
 import { exchangeCardLabel } from './exchangeItems'
+import { currentLanguage, localizePhrase } from '../i18n/phrases'
 
 /** ปุ่ม "แลกซื้อ" ในป็อปอัปการ์ด → ขอเปิดป็อปอัปสินค้าในร้าน (detail = itemCode) — Dashboard ฟังแล้ว
  *  ปิดหน้าเควส เปิดร้านที่ไอเทมนั้น (หน้าเกมอยู่ลึก ไม่มี callback ส่งต่อถึง Dashboard) */
@@ -55,13 +56,18 @@ export interface StepChestReward {
 }
 
 /** ข้อความผลหีบ เช่น "หีบสมบัติ: เหรียญโบนัส +30" (ม้วนกระดาษสรุป/แจ้งเตือนสรุปเมื่อวาน) */
-export function describeStepChest(c: StepChestReward): string {
-  if (c.kind === 'EXCHANGE_CARD') return `หีบสมบัติ: ${c.cardItemCode ? exchangeCardLabel(c.cardItemCode) : 'การ์ดแลกซื้อไอเทม'}`
-  if (c.kind === 'BONUS_COINS') return `หีบสมบัติ: เหรียญโบนัส +${c.amount}`
-  if (c.kind === 'WATER_DROPS') return `หีบสมบัติ: หยดน้ำ +${c.amount}`
-  if (c.kind === 'SPECIAL_DUST') return `หีบสมบัติ: ผงพิเศษ +${c.amount}`
-  if (c.kind === 'DOUBLE_CARD') return `หีบสมบัติ: การ์ดคูณสอง +${c.amount}`
-  return `หีบสมบัติ: EXP โบนัส +${c.amount}`
+/*  [launch-run-4 H6] แปลตามภาษา — เดิมสร้างสตริงไทยตรงๆ ("หีบสมบัติ: ผงพิเศษ +1") จึงหลุดในโหมดอังกฤษ
+    lang ไม่ส่ง = ภาษาที่เลือกอยู่ตอนนี้ · ผู้เรียกที่รู้ภาษาเอง (แจ้งเตือนสรุป) ส่งมาได้ */
+export function describeStepChest(c: StepChestReward, lang: 'th' | 'en' = currentLanguage()): string {
+  const p = (text: string, v0?: string | number) => localizePhrase(text, lang, v0 === undefined ? undefined : { v0 })
+  const inner =
+    c.kind === 'EXCHANGE_CARD' ? (c.cardItemCode ? exchangeCardLabel(c.cardItemCode, lang) : p('การ์ดแลกซื้อไอเทม'))
+      : c.kind === 'BONUS_COINS' ? p('เหรียญโบนัส +{v0}', c.amount)
+        : c.kind === 'WATER_DROPS' ? p('หยดน้ำ +{v0}', c.amount)
+          : c.kind === 'SPECIAL_DUST' ? p('ผงพิเศษ +{v0}', c.amount)
+            : c.kind === 'DOUBLE_CARD' ? p('การ์ดคูณสอง +{v0}', c.amount)
+              : p('EXP โบนัส +{v0}', c.amount)
+  return p('หีบสมบัติ: {v0}', inner)
 }
 
 /** สุ่มจากตาราง — cardsUnlocked=false ตัดช่องการ์ดออก */

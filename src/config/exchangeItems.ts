@@ -1,4 +1,6 @@
 import { DECORATION_ITEM_META } from './decorationItems'
+import { ITEM_NAMES_EN } from '../i18n/catalogNames'
+import { currentLanguage, localizePhrase } from '../i18n/phrases'
 
 /*============================================================================*\
   exchangeItems.ts — "การ์ดแลกซื้อ" (Exchange Card) สำหรับของ 🟡พิเศษ / 🟣หายาก ในร้านค้า
@@ -46,17 +48,20 @@ export const EXCHANGE_CARD_DROP_CHANCE = 0.15
 export const DEEP_ROOT_CARD_CHANCE = 0.5
 export const DEEP_ROOT_BONUS_COINS = 60
 
-export function exchangeItemName(code: string): string {
+/** [launch-run-4 H6] ชื่อไอเทมตามภาษา — อังกฤษจับคู่ด้วย item code (ITEM_NAMES_EN) ไม่แปลจากคำไทย
+ *  เดิมคืนชื่อไทยเสมอ จึงหลุดเป็นภาษาไทยในโหมดอังกฤษ (ป็อปอัปการ์ด/ม้วนกระดาษรางวัล/คลังไอเทม) */
+export function exchangeItemName(code: string, lang: 'th' | 'en' = currentLanguage()): string {
+  if (lang === 'en' && ITEM_NAMES_EN[code]) return ITEM_NAMES_EN[code]
   return DECORATION_ITEM_META[code]?.nameTh ?? code
 }
 
-/** ชื่อการ์ด เช่น "การ์ดแลกซื้อมังกรไฟ" */
-export function exchangeCardLabel(code: string): string {
-  return `การ์ดแลกซื้อ${exchangeItemName(code)}`
+/** ชื่อการ์ด เช่น "การ์ดแลกซื้อมังกรไฟ" / "Exchange card: Fire Dragon" */
+export function exchangeCardLabel(code: string, lang: 'th' | 'en' = currentLanguage()): string {
+  return localizePhrase('การ์ดแลกซื้อ{v0}', lang, { v0: exchangeItemName(code, lang) })
 }
 
-export function tierLabel(tier: ExchangeTier): string {
-  return tier === 'SPECIAL' ? 'ของพิเศษ' : 'ของหายาก'
+export function tierLabel(tier: ExchangeTier, lang: 'th' | 'en' = currentLanguage()): string {
+  return localizePhrase(tier === 'SPECIAL' ? 'ของพิเศษ' : 'ของหายาก', lang)
 }
 
 /** สุ่มไอเทมเป้าหมายของการ์ด — ไอเทมที่ใช้การ์ดน้อยใบออกบ่อยกว่า */
