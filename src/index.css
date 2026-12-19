@@ -50,6 +50,8 @@
   --fixed-white: #FFFFFF;
   /* ดำตายตัว ไม่กลับสีตอน dark mode (คู่กับ --fixed-white) — ตัวหนังสือบนการ์ดพื้นขาวตายตัว เช่น ชื่อไอเทมในร้าน */
   --fixed-black: #1A1F1B;
+  /* [launch-run-4 H1] ตัวหนังสือรองบนพื้นขาวตายตัว (ไม่กลับสีตอน dark) — 5.47:1 บน #FFF แทน --n300 ที่ได้ 2.37:1 */
+  --fixed-muted: #616C63;
 
   --coin: #F4C430; --exp: #FFD60A;
   --blue: #4CC9F0; --pink: #FF85A1; --purple: #C77DFF;
@@ -63,7 +65,9 @@
   --bg-modal:   rgba(0,0,0,.45);
   --text:       var(--n900);
   --text-sub:   var(--n500);
-  --text-muted: var(--n300);
+  /* [launch-run-4 H1] เดิม var(--n300) #9BAD9F = 2.0–2.4:1 บนพื้นขาว/เทาอ่อน (ไม่ผ่าน WCAG AA 4.5:1)
+     → โทนเดิมที่เข้มขึ้นน้อยที่สุดที่ผ่านทุกพื้นที่วัดได้ (#FFF 5.47 · #F4F7F2 5.06 · #E8EDE5 4.60) */
+  --text-muted: #616C63;
   --border:     var(--n100);
   --border-mid: var(--n200);
   --input-bg:   var(--white);
@@ -238,7 +242,8 @@
   --bg-modal:   rgba(0,0,0,.65);
   --text:       #E8F5EC;
   --text-sub:   #7EAD8C;
-  --text-muted: #4A6B52;
+  /* [launch-run-4 H1] เดิม #4A6B52 = 2.5–3.0:1 บนพื้นเขียวเข้ม → #869C8B (≥4.59 บน #0F1A13 #192A1E #0F1E15 #1E3324) */
+  --text-muted: #869C8B;
   --border:     rgba(255,255,255,.08);
   --border-mid: rgba(255,255,255,.13);
   --input-bg:   #1F3328;

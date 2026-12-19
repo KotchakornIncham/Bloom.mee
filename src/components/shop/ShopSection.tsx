@@ -204,7 +204,7 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
                 </div>
 
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: 14, color: 'var(--fixed-black)', marginBottom: 2 }}>{cn(item.nameTh)}</div>
-                <div style={{ fontSize: 10, color: 'var(--n300)', marginBottom: exchangeReq && !owned ? 6 : 12 }}>{language === 'th' ? item.name : '\u00a0'}</div>
+                <div style={{ fontSize: 10, color: 'var(--fixed-muted)', marginBottom: exchangeReq && !owned ? 6 : 12 }}>{language === 'th' ? item.name : '\u00a0'}</div>
                 {exchangeReq && !owned && (
                   // ของพิเศษ/หายาก: ต้องมีการ์ดแลกซื้อ — บอกสถานะล็อกชัดเจนบนการ์ด
                   <div className="shop-card__token-req" title={p('ต้องใช้การ์ดแลกซื้อ {n} ใบ', { n: exchangeReq.tokens })}>
@@ -228,7 +228,7 @@ export default function ShopSection({ coins = 0, inventoryData = [], onBuy = () 
                     style={{
                       width: '100%', padding: '8px', border: 'none', borderRadius: 'var(--r-sm)', cursor: 'pointer',
                       background: canAfford ? 'linear-gradient(135deg, var(--coin), var(--exp))' : 'var(--n100)',
-                      color: canAfford ? 'var(--b700)' : 'var(--n300)',
+                      color: canAfford ? 'var(--b700)' : 'var(--fixed-muted)', /* H1: เดิม --n300 = 1.99:1 */
                       fontFamily: 'var(--font-display)', fontSize: 13,
                       boxShadow: canAfford ? 'var(--sh-coin)' : 'none',
                     }}>
