@@ -21,7 +21,8 @@ import type { ChatMessage } from '../utils/chatStore'
   (backend ไม่มี read receipt — เก็บเวลาที่เปิดอ่านล่าสุดในเครื่อง แยกตามบัญชี)
 \*============================================================================*/
 
-export const THREAD_POLL_MS = 4_000
+/** 3 วิ (โจทย์ 3-5 วิ) — 4 วิวัดจริงได้ ~4.9 วิ เฉียดเกณฑ์ "เห็นภายใน 6 วิ" จึงลดเหลือ 3 */
+export const THREAD_POLL_MS = 3_000
 export const LIST_POLL_MS = 20_000
 const LIST_MAX_BACKOFF_MS = 120_000
 
