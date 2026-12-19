@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
     ต้องไม่มีคำขอไป /api เลยตลอดโหมดทดลอง · มีแถบ "โหมดทดลอง ข้อมูลไม่ถูกบันทึก" + ทางออกกลับหน้า Login
     ภาพหน้าจอ → ../launch-run-2/qa-screenshots/<project>-demo-*.png */
 
-const SHOTS = '../launch-run-2/qa-screenshots'
+const SHOTS = '../launch-run-3/qa-screenshots' // [launch-run-3] ไม่ทับหลักฐานรอบก่อน
 
 test('ปุ่มลองเล่นแบบทดลอง: ไม่เรียก backend มีแถบแจ้ง และออกกลับไปล็อกอินได้', async ({ page }, testInfo) => {
   const apiCalls: string[] = []

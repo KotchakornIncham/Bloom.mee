@@ -7,7 +7,7 @@ import { forceEnglish, skipTours, thaiOnScreen } from './i18nScan'
     รันทั้งภาษาไทย/อังกฤษ × desktop/phone-360 (2 โปรเจกต์ใน playwright.live.config.ts)
     ภาพหน้าจอแต่ละขั้น → ../launch-run-2/qa-screenshots/journey-<lang>-<project>-<step>.png */
 
-const SHOTS = '../launch-run-2/qa-screenshots'
+const SHOTS = '../launch-run-3/qa-screenshots' // [launch-run-3] ไม่ทับหลักฐานรอบก่อน
 const PASSWORD = 'LaunchPass123!'
 const NEW_PASSWORD = 'LaunchPass456!'
 
