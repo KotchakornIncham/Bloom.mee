@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useUser } from '../../context/UserContext'
 import { usePosts } from '../../context/PostContext'
 import { useSocial } from '../../context/SocialContext'
@@ -9,6 +9,8 @@ import { ShareIcon } from './storyIcons'
 import { WaterStreakBadge } from '../friends/FriendWater'
 import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
 import { tr } from '../../i18n/phrases'
+import { isMockMode } from '../../services/http'
+import { markChatSeen, useLiveThread, type LiveChatMessage } from '../../hooks/useLiveChat'
 
 /*============================================================================*\
   ChatThreadPage — [ใหม่ตามที่ระบุ] ห้องแชทกับเพื่อน 1 คน (แสดงแทนที่หน้าฟีด)
@@ -27,17 +29,56 @@ export default function ChatThreadPage({ friendId, friendName, onBack, onOpenPos
   const { userData } = useUser()
   const { posts } = usePosts()
   const { isFriend, requestViewProfile } = useSocial()
+  // [launch-run-4 H4] โหมด live = backend จริง + polling · mock/ผู้ทดสอบ = เก็บในเครื่องเหมือนเดิม
+  const live = !isMockMode()
   const threads = useChatThreads(userData.id)
-  const messages = threads[friendId]?.messages ?? []
+  const liveThread = useLiveThread(userData.id, friendId, live)
+  const localMessages = threads[friendId]?.messages
+  const messages: LiveChatMessage[] = useMemo(
+    () => (live ? liveThread.messages : (localMessages ?? [])),
+    [live, liveThread.messages, localMessages],
+  )
   const [text, setText] = useState('')
-  const endRef = useRef<HTMLDivElement | null>(null)
+  const listRef = useRef<HTMLDivElement | null>(null)
+  /** ผู้ใช้อยู่ท้ายห้องไหม — ถ้ากำลังเลื่อนอ่านข้อความเก่า ข้อความใหม่ต้องไม่ดึงจอลงเอง */
+  const atBottomRef = useRef(true)
+  const [newBelow, setNewBelow] = useState(false)
+  const lastIdRef = useRef<string | null>(null)
 
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }) }, [messages.length])
+  const scrollToBottom = () => {
+    const el = listRef.current
+    if (el) el.scrollTop = el.scrollHeight
+    atBottomRef.current = true
+    setNewBelow(false)
+  }
+  const onScroll = () => {
+    const el = listRef.current
+    if (!el) return
+    atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
+    if (atBottomRef.current) setNewBelow(false)
+  }
+
+  useLayoutEffect(() => {
+    const last = messages.at(-1)
+    if (!last || last.id === lastIdRef.current) return
+    const first = lastIdRef.current === null
+    lastIdRef.current = last.id
+    if (first || last.from === 'me' || atBottomRef.current) scrollToBottom()
+    else setNewBelow(true)
+  }, [messages])
+
+  // เปิดห้องอยู่ = อ่านแล้วถึงข้อความล่าสุด (ใช้คิดตัวเลขยังไม่อ่านในรายการแชท/กระดิ่ง)
+  useEffect(() => {
+    if (!live) return
+    const latest = messages.filter((m) => !m.pending && !m.failed).at(-1)
+    if (latest) markChatSeen(userData.id, friendId, latest.createdAt)
+  }, [live, messages, userData.id, friendId])
 
   const canChat = isFriend(friendId)
   const handleSend = () => {
     if (!text.trim() || !canChat) return
-    sendChatMessage(userData.id, friendId, friendName, { text: text.trim() })
+    if (live) void liveThread.send({ text: text.trim() }).catch(() => { /* ฟองข้อความขึ้น "ส่งไม่สำเร็จ" */ })
+    else sendChatMessage(userData.id, friendId, friendName, { text: text.trim() })
     setText('')
   }
 
@@ -53,26 +94,30 @@ export default function ChatThreadPage({ friendId, friendName, onBack, onOpenPos
         {canChat && <WaterStreakBadge friendId={friendId} friendName={friendName} onWater={() => onViewTree(friendId)} />}
       </div>
 
-      <div className="story-chat__messages">
-        {messages.length === 0 && <div className="story-empty-state">{tr('เริ่มพูดคุยกับ')} {friendName} {tr('ได้เลย 🌱')}</div>}
+      <div className="story-chat__messages" ref={listRef} onScroll={onScroll} data-testid="chat-messages">
+        {messages.length === 0 && (!live || liveThread.loaded) && <div className="story-empty-state">{tr('เริ่มพูดคุยกับ')} {friendName} {tr('ได้เลย 🌱')}</div>}
         {messages.map((m) => {
           const mine = m.from === 'me'
           const post = m.postId ? posts.find((p) => p.id === m.postId) : null
           return (
-            <div key={m.id} className={`story-chat__msg${mine ? ' story-chat__msg--me' : ''}`}>
+            <div key={m.id} className={`story-chat__msg${mine ? ' story-chat__msg--me' : ''}${m.pending ? ' story-chat__msg--pending' : ''}`} data-message-id={m.pending ? undefined : m.id}>
               {m.postId ? (
                 post
                   ? <PostPreviewMini post={post} onClick={() => onOpenPost(post.id)} />
                   : <div className="story-chat__bubble story-chat__bubble--muted">{tr('โพสต์นี้ถูกลบไปแล้ว')}</div>
               ) : (
-                <div className="story-chat__bubble">{m.text}</div>
+                <div className="story-chat__bubble" data-user-content>{m.text}</div>
               )}
-              <span className="story-chat__time">{formatDate(new Date(m.createdAt), currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })}</span>
+              <span className="story-chat__time">
+                {m.failed ? tr('ส่งไม่สำเร็จ') : m.pending ? tr('กำลังส่ง...') : formatDate(new Date(m.createdAt), currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })}
+              </span>
             </div>
           )
         })}
-        <div ref={endRef} />
       </div>
+      {newBelow && (
+        <button className="story-chat__new-below" onClick={scrollToBottom} data-testid="chat-new-below">{tr('ข้อความใหม่ ↓')}</button>
+      )}
 
       <div className="story-chat__composer">
         <input

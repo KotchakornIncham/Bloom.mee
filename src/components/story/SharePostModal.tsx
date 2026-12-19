@@ -9,6 +9,8 @@ import { sendChatMessage } from '../../utils/chatStore'
 import PostPreviewMini from './PostPreviewMini'
 import UserAvatar from '../ui/UserAvatar'
 import { usePhrase } from '../../i18n/phrases'
+import { isMockMode } from '../../services/http'
+import { encodePostShare, postMessage } from '../../services/api/message.api'
 
 /*============================================================================*\
   SharePostModal — ปุ่ม p('ส่ง') ในโพสต์ → เลือกเพื่อนแล้วส่งโพสต์เข้าแชทของเพื่อนคนนั้น
@@ -30,8 +32,16 @@ export default function SharePostModal({ post, onClose }: { post: PostData; onCl
 
   const handleSend = (friendId: string, friendName: string) => {
     if (sentTo.includes(friendId)) return
-    sendChatMessage(userData.id, friendId, friendName, { postId: post.id })
-    if (note.trim()) sendChatMessage(userData.id, friendId, friendName, { text: note.trim() })
+    if (isMockMode()) {
+      sendChatMessage(userData.id, friendId, friendName, { postId: post.id })
+      if (note.trim()) sendChatMessage(userData.id, friendId, friendName, { text: note.trim() })
+    } else {
+      // [launch-run-4 H4] โหมด live: ส่งเข้าแชทจริงที่ backend (เดิมเก็บแค่ในเครื่องผู้ส่ง เพื่อนไม่เคยเห็น)
+      const text = note.trim()
+      void postMessage(friendId, encodePostShare(post.id))
+        .then(() => (text ? postMessage(friendId, text) : undefined))
+        .catch(() => { /* กิจกรรม "แชร์ให้คุณ" ยังถูกส่งผ่าน sharePostToFriend ด้านล่าง */ })
+    }
     sharePostToFriend(post.id, friendId)
     setSentTo((prev) => [...prev, friendId])
   }

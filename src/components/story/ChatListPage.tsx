@@ -10,6 +10,9 @@ import UserAvatar from '../ui/UserAvatar'
 import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
 import { isSameBangkokDay } from '../../utils/progression'
 import { tr } from '../../i18n/phrases'
+import { isMockMode } from '../../services/http'
+import { decodePostShare } from '../../services/api/message.api'
+import { isUnread, useChatSeen, useConversations } from '../../hooks/useLiveChat'
 
 /*============================================================================*\
   ChatListPage — [ใหม่ตามที่ระบุ] เมนู "แชท" (ต่อจาก "เพื่อน") แสดงแทนที่หน้าฟีด
@@ -34,18 +37,38 @@ export default function ChatListPage({ onBack, onOpenChat }: ChatListPageProps) 
   const { friends } = useSocial()
   const { posts } = usePosts()
   const threads = useChatThreads(userData.id)
+  // [launch-run-4 H4] โหมด live: รายการห้องจาก GET /messages (ดึงซ้ำทุก 20 วิ) + จุด "ยังไม่อ่าน"
+  const live = !isMockMode()
+  const { rows: liveRows } = useConversations(userData.id)
+  const seen = useChatSeen(userData.id)
 
-  const conversations = useMemo(
-    () => Object.values(threads).filter((t) => t.messages.length > 0).sort((a, b) => lastMessageAt(b).localeCompare(lastMessageAt(a))),
-    [threads],
-  )
+  type Row = { friendId: string; friendName: string; at: string; last?: { from: string; text?: string; postId?: string }; unread: boolean }
+  const conversations = useMemo<Row[]>(() => {
+    if (live) {
+      return (liveRows ?? []).map((r) => {
+        const postId = decodePostShare(r.lastMessage.content)
+        return {
+          friendId: r.friend.id,
+          friendName: r.friend.username,
+          at: r.lastMessage.createdAt,
+          last: { from: r.lastMessage.senderId === userData.id ? 'me' : r.friend.id, ...(postId ? { postId } : { text: r.lastMessage.content }) },
+          unread: isUnread(r, seen),
+        }
+      })
+    }
+    return Object.values(threads)
+      .filter((t) => t.messages.length > 0)
+      .sort((a, b) => lastMessageAt(b).localeCompare(lastMessageAt(a)))
+      .map((t) => ({ friendId: t.friendId, friendName: t.friendName, at: lastMessageAt(t), last: t.messages.at(-1), unread: false }))
+  }, [live, liveRows, seen, threads, userData.id])
+  const talkedTo = new Set(conversations.map((c) => c.friendId))
   const { resolveMany, nameOf } = useSocialProfiles()
   const newChatFriends = resolveMany(friends)
-    .filter((p) => !threads[p.id]?.messages.length)
+    .filter((p) => !talkedTo.has(p.id))
     .map((p) => ({ ...p, username: nameOf(p) }))
 
-  const preview = (friendId: string) => {
-    const last = threads[friendId]?.messages.at(-1)
+  const preview = (row: Row) => {
+    const last = row.last
     if (!last) return ''
     const prefix = last.from === 'me' ? tr('คุณ: ') : ''
     if (last.postId) {
@@ -70,15 +93,16 @@ export default function ChatListPage({ onBack, onOpenChat }: ChatListPageProps) 
 
       <div className="story-chat-list">
         {conversations.map((t) => (
-          <button key={t.friendId} className="story-chat-list__row" onClick={() => onOpenChat(t.friendId, t.friendName)}>
+          <button key={t.friendId} className={`story-chat-list__row${t.unread ? ' story-chat-list__row--unread' : ''}`} onClick={() => onOpenChat(t.friendId, t.friendName)} data-testid="chat-list-row" data-unread={t.unread ? 'true' : undefined}>
             <div className="story-avatar story-avatar--sm">{t.friendName.trim().charAt(0).toUpperCase()}</div>
             <span className="story-chat-list__body">
               <span className="story-chat-list__name">{t.friendName}</span>
-              <span className="story-chat-list__preview">{preview(t.friendId)}</span>
+              <span className="story-chat-list__preview" data-user-content>{preview(t)}</span>
             </span>
             {/* [ใหม่ตามที่ระบุ] เพื่อนที่เราเคยรดน้ำให้ — หยดน้ำ (สีตามสถานะ) + จำนวนวัน / กู้คืนหยดน้ำ */}
             <WaterStreakChip friendId={t.friendId} />
-            <span className="story-chat-list__time">{timeShort(lastMessageAt(t))}</span>
+            <span className="story-chat-list__time">{timeShort(t.at)}</span>
+            {t.unread && <span className="story-chat-list__unread-dot" role="status" aria-label={tr('ข้อความใหม่')} />}
           </button>
         ))}
       </div>

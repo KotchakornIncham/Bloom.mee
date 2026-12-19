@@ -852,3 +852,38 @@ button.story-tag { cursor: pointer; font-family: inherit; }
   overflow-wrap: anywhere;
 }
 [data-theme="dark"] .other-profile__bio { color: var(--fixed-white); }
+
+/* [launch-run-4 H4] แชทเรียลไทม์ (polling) — ข้อความกำลังส่ง + ปุ่ม "ข้อความใหม่" เมื่อผู้ใช้เลื่อนอ่านของเก่าอยู่ */
+.story-chat { position: relative; }
+.story-chat__msg--pending { opacity: 0.7; }
+.story-chat__new-below {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--chat-composer-h, 64px) + 10px);
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--story-edge);
+  background: var(--leaf-soft-strong);
+  color: var(--lb-card-text);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.story-chat-list__row--unread .story-chat-list__name,
+.story-chat-list__row--unread .story-chat-list__preview { font-weight: 800; }
+.story-chat-list__unread-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--exp), var(--coin));
+}
+/* ตัวเลขห้องแชทที่ยังไม่อ่าน บนปุ่มเมนู "แชท" */
+.story-grid-btn { position: relative; }
+.story-grid-btn__badge {
+  position: absolute; top: -6px; right: -4px;
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: var(--fs-xs); font-weight: 800;
+  background: linear-gradient(135deg, var(--exp), var(--coin));
+  color: var(--n900);
+}

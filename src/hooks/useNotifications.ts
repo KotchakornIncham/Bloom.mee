@@ -13,6 +13,8 @@ import { isSameBangkokDay } from '../utils/progression'
 import { useLanguage } from '../context/LanguageContext'
 import { localizePhrase } from '../i18n/phrases'
 import { localizeCatalogName } from '../i18n/catalogNames'
+import { useChatUnread } from './useLiveChat'
+import { decodePostShare } from '../services/api/message.api'
 
 type Lang = 'th' | 'en'
 
@@ -47,6 +49,8 @@ type Lang = 'th' | 'en'
 export type NotificationKind =
   | 'QUEST_UNLOCKED' | 'QUEST_REMINDER' | 'FRIEND_STORY' | 'STEP_SETTLEMENT'
   | 'NEW_FOLLOWER' | 'LIKE_POST' | 'COMMENT_POST' | 'SHARED_POST_TO_YOU'
+  /** [launch-run-4 H4] ห้องแชทที่มีข้อความใหม่ยังไม่ได้เปิดอ่าน (GET /messages ดึงซ้ำทุก 20 วิ) */
+  | 'NEW_MESSAGE'
 
 /** เวลาเตือนให้ทำเควสแต่ละอันของวัน (ชั่วโมง:นาที) — เตือนเมื่อถึงเวลาแล้วและวันนี้ยังไม่ได้ทำ */
 export const QUEST_REMINDERS: { code: string; time: string; text: string }[] = [
@@ -128,6 +132,7 @@ export function useNotifications() {
   const { questLogs, userData } = useAppContext()
   const { activity, isFollowing } = useSocial()
   const { posts } = usePosts()
+  const { unreadRows: unreadChats } = useChatUnread(userData.id)
   // นาฬิกาเดินทุกนาที — ให้แจ้งเตือนตามเวลา (QUEST_REMINDER) โผล่เองเมื่อถึงเวลาโดยไม่ต้องรีเฟรช
   const [nowMs, setNowMs] = useState(() => Date.now())
   useEffect(() => {
@@ -249,10 +254,23 @@ export function useNotifications() {
       })
     }
 
+    // [launch-run-4 H4] ข้อความแชทใหม่ — หนึ่งรายการต่อห้อง (ข้อความล่าสุด) หายเองเมื่อเปิดห้องนั้น
+    for (const row of unreadChats) {
+      const isPost = decodePostShare(row.lastMessage.content) !== null
+      const content = row.lastMessage.content
+      list.push({
+        id: `msg-${row.lastMessage.id}`, kind: 'NEW_MESSAGE', icon: '💬', iconIsImage: false,
+        text: isPost
+          ? localizePhrase('{name} ส่งโพสต์ถึงคุณในแชท', language, { name: row.friend.username })
+          : localizePhrase('{name} ส่งข้อความถึงคุณ: "{excerpt}"', language, { name: row.friend.username, excerpt: `${content.slice(0, 40)}${content.length > 40 ? '…' : ''}` }),
+        createdAt: row.lastMessage.createdAt,
+      })
+    }
+
     return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     // settledVersion: อ่านผลสรุปจาก localStorage ใหม่เมื่อระบบเพิ่งปิดรอบ
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activity, questLogs, posts, userData.id, isFollowing, nowMs, settledVersion, language])
+  }, [activity, questLogs, posts, userData.id, isFollowing, nowMs, settledVersion, language, unreadChats])
 
   const unreadCount = useMemo(
     () => items.filter((n) => n.createdAt > lastSeenAt).length,

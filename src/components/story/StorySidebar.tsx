@@ -3,6 +3,7 @@ import { useUser } from '../../context/UserContext'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import UserAvatar from '../ui/UserAvatar'
 import { usePhrase } from '../../i18n/phrases'
+import { useChatUnread } from '../../hooks/useLiveChat'
 
 /*============================================================================*\
   StorySidebar — คอลัมน์ขวา (หน้า 1 ของ wireframe): การ์ดโปรไฟล์ + ปุ่มเมนู
@@ -41,6 +42,8 @@ const GRID_ITEMS: { view: StoryView; icon: ReactNode; label: string }[] = [
 export default function StorySidebar({ onNavigate, active }: StorySidebarProps) {
   const p = usePhrase()
   const { userData } = useUser()
+  // [launch-run-4 H4] จำนวนห้องแชทที่มีข้อความใหม่ (ดึงซ้ำเองทุก 20 วิ — hooks/useLiveChat.ts)
+  const { unreadCount } = useChatUnread(userData.id)
 
   return (
     <>
@@ -53,6 +56,9 @@ export default function StorySidebar({ onNavigate, active }: StorySidebarProps) 
           <button key={item.view} className={`story-grid-btn${active === item.view ? ' is-active' : ''}`} onClick={() => onNavigate(item.view)} aria-current={active === item.view ? 'page' : undefined}>
             {/* [แก้ตามที่ระบุ] ไม่ใส่อีโมจิหน้าเมนู */}
             {p(item.label)}
+            {item.view === 'chat' && unreadCount > 0 && (
+              <span className="story-grid-btn__badge" data-testid="chat-unread-badge" aria-label={p('ข้อความใหม่')}>{unreadCount > 9 ? '9+' : unreadCount}</span>
+            )}
           </button>
         ))}
       </div>
