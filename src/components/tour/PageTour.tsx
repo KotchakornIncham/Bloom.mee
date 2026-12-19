@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { EventData, Step } from 'react-joyride'
 import { useUser } from '../../context/UserContext'
 import { TOURS, tourTargetSelector, type TourId, type TourStepConfig } from '../../config/tourSteps'
@@ -84,6 +84,10 @@ export default function PageTour({ tourId, enabled = true, delayMs = 700 }: Page
   const { userData, isLoggedIn, isGuest } = useUser()
   const { language, t } = useLanguage()
   const userId = userData.id
+  // [launch-run-3 งาน B] ข้อมูลบัญชีไว้ตัดสินเมื่อเครื่องนี้ไม่เคยมีบันทึกทัวร์ของบัญชีนี้ (ดู tourProgress.ts)
+  const account = useRef(userData)
+  useEffect(() => { account.current = userData }, [userData])
+  const accountSeen = hasSeenTour(userId, tourId, userData)
   const [steps, setSteps] = useState<Step[] | null>(null)
   const [resetTick, setResetTick] = useState(0)
 
@@ -94,11 +98,13 @@ export default function PageTour({ tourId, enabled = true, delayMs = 700 }: Page
   }, [])
 
   useEffect(() => {
-    if (!enabled || !(isLoggedIn || isGuest) || hasSeenTour(userId, tourId)) return
+    if (!enabled || !(isLoggedIn || isGuest) || hasSeenTour(userId, tourId, account.current)) return
+    // [launch-run-3 งาน B] ล็อกอินแล้วแต่โปรไฟล์ยังโหลดไม่เสร็จ (id ว่าง) → ยังไม่รู้ว่าบัญชีนี้ดูทัวร์แล้วหรือยัง อย่าเพิ่งเริ่ม
+    if (isLoggedIn && !isGuest && !userId) return
     let cancelled = false
     let timer = 0
     const tryStart = () => {
-      if (cancelled) return
+      if (cancelled || account.current.id !== userId || hasSeenTour(userId, tourId, account.current)) return
       const busy = (activeTourId && activeTourId !== tourId) || document.querySelector(BLOCKING_POPUPS)
       if (busy) { timer = window.setTimeout(tryStart, QUEUE_RETRY_MS); return }
       const available = (TOURS[tourId] ?? []).filter((s) => s.target === 'center' || document.querySelector(tourTargetSelector(s.target)))
@@ -108,7 +114,7 @@ export default function PageTour({ tourId, enabled = true, delayMs = 700 }: Page
     }
     timer = window.setTimeout(tryStart, delayMs)
     return () => { cancelled = true; window.clearTimeout(timer) }
-  }, [enabled, isLoggedIn, isGuest, userId, tourId, delayMs, resetTick, language])
+  }, [enabled, isLoggedIn, isGuest, userId, tourId, delayMs, resetTick, language, accountSeen])
 
   // หน้าถูกปิดระหว่างทัวร์ → ปล่อยคิวให้ทัวร์อื่น (ยังไม่นับว่าดูแล้ว เปิดหน้าใหม่จะเห็นอีก)
   useEffect(() => () => { if (activeTourId === tourId) activeTourId = null }, [tourId])

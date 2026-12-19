@@ -84,6 +84,8 @@ export function toUserData(raw: Record<string, unknown>, prev?: UserData): UserD
     // null จาก backend = "ยังไม่ได้เลือก MBTI" ต้องคงเป็น null (หน้าเลือก MBTI จึงขึ้น) — เดิมใช้ ??
     // ทำให้ null กลายเป็นค่าเริ่มต้น INFP แล้วผู้ใช้ใหม่ข้ามหน้าเลือก MBTI ใช้ค่าเดิมเฉพาะเมื่อ response ไม่มี field นี้
     mbtiType: (('mbtiType' in raw ? raw.mbtiType ?? null : base.mbtiType) as MbtiType | null),
+    // [launch-run-3 งาน B] feature detect: ส่งมาเมื่อ backend มีคอลัมน์แล้วเท่านั้น
+    ...('tourCompletedAt' in raw ? { tourCompletedAt: (raw.tourCompletedAt as string | null) ?? null } : base.tourCompletedAt !== undefined ? { tourCompletedAt: base.tourCompletedAt } : {}),
     ...localOnly,
   }
 }

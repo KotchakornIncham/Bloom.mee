@@ -288,6 +288,9 @@ export interface UserData {
    *  แต่ละอันซึ่งเป็นคนละ field กัน — อันนั้นซ่อนเฉพาะโพสต์ อันนี้ปิดทั้งบัญชี)
    *  [ต้องเพิ่มคอลัมน์ users.is_profile_private ฝั่ง backend จริง] */
   isProfilePrivate: boolean
+  /** [launch-run-3 งาน B] เวลาที่บัญชีผ่านทัวร์สอนใช้งาน — backend ยังไม่มีคอลัมน์นี้ (ข้อเสนอ users.tour_completed_at
+   *  ใน DECISIONS-3) · มีค่า = ไม่แสดงทัวร์บนเครื่องใหม่ · ไม่มี field = ใช้กฎสำรองใน tourProgress.ts */
+  tourCompletedAt?: string | null
 }
 
 export const DEFAULT_USER_DATA: UserData = {
