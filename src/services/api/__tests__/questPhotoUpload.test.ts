@@ -9,6 +9,8 @@ type Call = { method: string; url: string; body: unknown }
 let calls: Call[] = []
 let putStatus = 200
 let signCount = 0
+/** [launch-run-3 C] คำตอบ GET /api/quests (null = ตอบ {} แบบเดิม → ใช้ตารางหน้าเว็บ) */
+let questsRows: unknown[] | null = null
 
 const USER = { id: 'u1', username: 'mint', level: 2, exp: 150, coins: 30, streak: 1, knowledgeStack: 0, emotionStack: 0, healthStack: 0 }
 const PHOTO = 'data:image/jpeg;base64,/9j/4AAQ'
@@ -20,6 +22,7 @@ beforeEach(() => {
   calls = []
   putStatus = 200
   signCount = 0
+  questsRows = null
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
     const method = init.method ?? 'GET'
     if (url.startsWith('data:')) return new Response(new Blob(['x'], { type: 'image/jpeg' }))
@@ -34,6 +37,7 @@ beforeEach(() => {
       return Response.json({ log: { id: 'l1', status: 'COMPLETED', quest: { code: 'phys-hydration-drop' } }, user: USER })
     }
     if (url === '/api/users/me') return Response.json(USER)
+    if (url === '/api/quests' && questsRows) return Response.json(questsRows)
     return Response.json({})
   }))
   window.localStorage.setItem('bloom:auth-token', 'tkn')
@@ -43,6 +47,24 @@ afterEach(() => {
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
   window.localStorage.clear()
+})
+
+describe('[launch-run-3 C] จำนวนรูปตาม backend (feature detect)', () => {
+  it('backend ตั้ง requiresPhotos = 0 ให้เควสแคลอรี่ → ไม่ขอ URL/ไม่ PUT รูปเลย และส่ง photoPaths: []', async () => {
+    questsRows = [{ code: 'phys-balanced-nutrients', controlType: 'PHOTO', config: { requiresPhotos: 0 } }]
+    const quest = await import('../quest.api')
+    await quest.completeQuest({ questCode: 'phys-balanced-nutrients', payload: { meals: 3, photos: [] } })
+    expect(calls.some((c) => c.url === '/api/quests/photo-upload-url' || c.method === 'PUT')).toBe(false)
+    const complete = calls.find((c) => c.url === '/api/quest-logs/complete')
+    expect(complete?.body).toEqual({ questCode: 'phys-balanced-nutrients', payload: { meals: 3, photoPaths: [] } })
+  })
+
+  it('backend ยังบังคับ 1 รูป → อัปโหลด 1 รูปตามเดิม', async () => {
+    questsRows = [{ code: 'phys-balanced-nutrients', controlType: 'PHOTO', config: { requiresPhotos: 1 } }]
+    const quest = await import('../quest.api')
+    await quest.completeQuest({ questCode: 'phys-balanced-nutrients', payload: { meals: 3, photos: [PHOTO] } })
+    expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1)
+  })
 })
 
 describe('เควสถ่ายรูป (live)', () => {
@@ -70,7 +92,8 @@ describe('เควสถ่ายรูป (live)', () => {
     const quest = await import('../quest.api')
     await expect(quest.completeQuest({ questCode: 'phys-hydration-drop', payload: { photos: [PHOTO] } }))
       .rejects.toMatchObject({ code: 'QUEST_PHOTO_MISSING' })
-    expect(calls).toEqual([])
+    // [launch-run-3 C] อ่านกติกาจำนวนรูปจาก GET /api/quests ได้ (อ่านอย่างเดียว) แต่ต้องไม่อัปโหลด/ไม่ complete
+    expect(calls.filter((c) => !(c.method === 'GET' && c.url === '/api/quests'))).toEqual([])
   })
 
   it('เควสที่ไม่ใช่รูปส่ง payload เดิม (ไม่มี photoPaths)', async () => {

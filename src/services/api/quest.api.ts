@@ -121,6 +121,32 @@ export const QUEST_LOG_LOOKBACK_DAYS = 60
 /** เพดานจำนวนหน้าต่อการโหลด (100 รายการ/หน้า) */
 export const QUEST_LOG_MAX_PAGES = 10
 
+/*  [launch-run-3 งาน C] จำนวนรูปที่ "backend" กำหนดจริง (GET /api/quests → controlType + config.requiresPhotos)
+    ใช้แทนค่าในตารางหน้าเว็บเมื่ออ่านได้ — ให้หน้าเว็บ deploy ก่อนการเปลี่ยน config ฝั่ง backend ได้ (feature detect):
+    เช่นเควสแคลอรี่ (phys-balanced-nutrients) จะไม่ถ่ายรูปเลยก็ต่อเมื่อ backend ตั้ง requiresPhotos = 0 แล้วเท่านั้น
+    คืน null = ไม่รู้ (โหมด mock หรือโหลดไม่สำเร็จ) → ผู้เรียกใช้ค่าในตารางหน้าเว็บ (requiredPhotoCount) */
+interface BackendPhotoRule { isPhoto: boolean; requiresPhotos: number }
+let backendPhotoRules: Promise<Map<string, BackendPhotoRule>> | null = null
+
+export function backendPhotoRule(questCode: string): Promise<BackendPhotoRule | null> {
+  if (isMockMode()) return Promise.resolve(null)
+  if (!backendPhotoRules) {
+    backendPhotoRules = http.get<Array<Record<string, unknown>>>('/quests').then((rows) => new Map(
+      (Array.isArray(rows) ? rows : []).map((q) => {
+        const isPhoto = q.controlType === 'PHOTO'
+        const configured = (q.config as { requiresPhotos?: unknown } | null | undefined)?.requiresPhotos
+        const requiresPhotos = !isPhoto ? 0 : typeof configured === 'number' && configured >= 0 ? Math.floor(configured) : 1
+        return [String(q.code), { isPhoto, requiresPhotos }] as const
+      }),
+    ))
+    backendPhotoRules.catch(() => { backendPhotoRules = null })
+  }
+  return backendPhotoRules.then((m) => m.get(questCode) ?? null, () => null)
+}
+
+/** สำหรับทดสอบ */
+export function resetBackendPhotoRules() { backendPhotoRules = null }
+
 /** รหัส error ฝั่งหน้าเว็บของเควสถ่ายรูป (โหมด live) — ProgressContext ใช้แยกแสดงข้อความให้ผู้ใช้ */
 export const QUEST_PHOTO_ERROR_CODES = { missing: 'QUEST_PHOTO_MISSING', uploadFailed: 'QUEST_PHOTO_UPLOAD_FAILED' } as const
 
@@ -163,9 +189,11 @@ async function uploadQuestPhoto(photo: string): Promise<string> {
 /** [โหมด live] แทน payload.photos (data URL/URL ที่เกมส่งมา) ด้วย payload.photoPaths ที่อัปโหลดแล้ว
  *  จำนวนรูปที่ส่ง = requiresPhotos ของเควส — รูปไม่ครบ/อัปโหลดล้มเหลว → throw (ไม่เรียก /quest-logs/complete) */
 async function withUploadedPhotos(questCode: string, payload: Record<string, unknown> | undefined): Promise<Record<string, unknown> | undefined> {
-  const required = requiredPhotoCount(questCode)
+  const rule = await backendPhotoRule(questCode)
+  const required = rule ? rule.requiresPhotos : requiredPhotoCount(questCode)
   const { photos, ...rest } = payload ?? {}
-  if (required === 0) return payload ? rest : undefined
+  // เควส PHOTO ที่ backend ตั้ง requiresPhotos = 0 ยังต้องส่ง photoPaths เป็นอาร์เรย์ว่าง (backend ตรวจ Array.isArray)
+  if (required === 0) return rule?.isPhoto ? { ...rest, photoPaths: [] } : payload ? rest : undefined
   const list = Array.isArray(photos) ? photos.filter((p): p is string => typeof p === 'string' && p.length > 0) : []
   if (list.length < required) {
     throw new ApiError(400, 'ยังไม่มีรูปยืนยันครบตามที่เควสกำหนด เควสนี้ยังไม่ถูกนับว่าสำเร็จ ลองถ่ายรูปใหม่อีกครั้ง',

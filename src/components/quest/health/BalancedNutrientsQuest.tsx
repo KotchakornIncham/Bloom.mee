@@ -9,6 +9,7 @@ import { findQuestByCode } from '../../../config/questCatalog'
 import { getBodyTypeImagePath } from '../../../config/bodyTypeAssets'
 import CameraCapture from '../shared/CameraCapture'
 import { analyzeFoodPhoto, describeFoodAnalysisError, isFoodPhotoAnalysisConfigured } from '../../../services/aiSummaryService'
+import { backendPhotoRule, requiredPhotoCount } from '../../../services/api/quest.api'
 import FoodMenuPicker, { type PickedFood } from './FoodMenuPicker'
 import type { QuestPlayPayload } from '../../../types.mental'
 import '../../leaderboard/leaderboardRow.css'
@@ -125,6 +126,20 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
   /** รูปเต็มก่อนย่อ — ใช้ตอนกด "กลับไปหน้ารูป" จากหน้าเลือกเมนู (เปิดหน้าตรวจรูปเดิมอีกครั้ง) */
   const [rawPhoto, setRawPhoto] = useState<string | null>(null)
   const [verifying, setVerifying] = useState(false)
+  /* [launch-run-3 งาน C] โหมดไม่ถ่ายรูป: ปิด AI วิเคราะห์รูป (VITE_ENABLE_AI_FOOD_VISION) และ backend ไม่บังคับรูป
+     (requiresPhotos = 0 — feature detect จาก GET /quests) → ข้ามกล้อง/อัปโหลดทั้งหมด ไปหน้าเลือกเมนูทันที
+     ถ้า backend ยังบังคับ 1 รูป (ก่อนเปลี่ยน config ตาม DEPLOY_CHECKLIST-3) คงขั้นถ่ายรูปไว้ ไม่งั้นส่งเควสไม่ผ่าน */
+  const aiVision = isFoodPhotoAnalysisConfigured()
+  const [photoFree, setPhotoFree] = useState(false)
+  const [menuOnlyOpen, setMenuOnlyOpen] = useState(false)
+  useEffect(() => {
+    if (aiVision) return
+    let alive = true
+    void backendPhotoRule(QUEST_CODE).then((rule) => {
+      if (alive) setPhotoFree((rule ? rule.requiresPhotos : requiredPhotoCount(QUEST_CODE)) === 0)
+    })
+    return () => { alive = false }
+  }, [aiVision])
   const [showHistory, setShowHistory] = useState(false)
   /** มื้อที่แตะดูรูปเต็มในหน้าประวัติวันนี้ */
   const [viewingMeal, setViewingMeal] = useState<MealLog | null>(null)
@@ -158,6 +173,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
   }
 
   const handleOpenCamera = () => {
+    if (photoFree) { setAnalysisError(null); setMenuOnlyOpen(true); return }
     // [เพิ่มรอบนี้ — ตามสเปกใหม่] เล่นเสียงชัตเตอร์ตอนกดเปิดกล้องจากการ์ดมื้ออาหาร (ไฟล์มีจริง
     // ดูสรุปท้ายบทสนทนา) — CameraCapture.tsx เองก็เล่นเสียงเดียวกันซ้ำอีกครั้งตอนกดถ่ายจริง
     // ข้างในเป็นปกติ ไม่ใช่บั๊ก
@@ -215,9 +231,10 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
   }
 
   const handlePickFood = (food: PickedFood) => {
-    if (!pendingPhoto) return
-    const photo = pendingPhoto
+    if (!pendingPhoto && !menuOnlyOpen) return
+    const photo = pendingPhoto ?? ''
     setPendingPhoto(null)
+    setMenuOnlyOpen(false)
     setRawPhoto(null)
     setMeals((prev) => [
       ...prev,
@@ -249,10 +266,10 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
     <div className="balanced-nutrients">
       {/* [แก้ตามที่ระบุ] เปิดหน้าเลือกเมนูอยู่ → มีกากบาทแค่บนป็อปอัพ (ซ่อนกากบาทของหน้าเควสด้านหลัง) */}
       <PageTour tourId="quest:phys-balanced-nutrients" />
-      {!pendingPhoto && <button onClick={onClose} title={tr('ปิด')} className="balanced-nutrients__close" data-tour="quest-close" aria-label={tr('ปิดเควสแคลอรี่ตาม BMI')}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>}
+      {!pendingPhoto && !menuOnlyOpen && <button onClick={onClose} title={tr('ปิด')} className="balanced-nutrients__close" data-tour="quest-close" aria-label={tr('ปิดเควสแคลอรี่ตาม BMI')}><img src={BADGE_ICONS.close} className="icon-img" alt="" /></button>}
 
       {/* [แก้ตามที่ระบุ] ป้ายชื่อเควสลอยกึ่งกลางด้านบนแบบกระดานจัดอันดับ เหมือนเควสอื่น (GameShell) */}
-      {!cameraOpen && !pendingPhoto && (
+      {!cameraOpen && !pendingPhoto && !menuOnlyOpen && (
         <div className="balanced-nutrients__pill lb-banner top-center-pill">
           {/* [แก้ตามที่ระบุ] รูปเควส Calories.png แทนอีโมจิ 🥗 */}
           {QUEST_ICONS[QUEST_CODE]
@@ -263,7 +280,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
       )}
 
       {/* [แก้ตามที่ระบุ] ระหว่างถ่าย/ตรวจรูป แสดงแค่หน้ากล้อง-หน้าตรวจรูป กด "บันทึก" แล้วค่อยกลับมาหน้านี้ */}
-      {!cameraOpen && !pendingPhoto && (
+      {!cameraOpen && !pendingPhoto && !menuOnlyOpen && (
       <div className="balanced-nutrients__content">
         <h1 className="balanced-nutrients__title">{tr('แคลอรี่ตาม BMI')}</h1>
         <p className="balanced-nutrients__flavor">
@@ -310,14 +327,15 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
           className="balanced-nutrients__photo-frame balanced-nutrients__photo-frame--button"
           onClick={handleOpenCamera}
           disabled={verifying}
-          aria-label={tr('ถ่ายภาพมื้ออาหาร')}
+          aria-label={photoFree ? tr('บันทึกมื้ออาหาร') : tr('ถ่ายภาพมื้ออาหาร')}
+          data-testid="food-log-meal"
         >
           {verifying ? (
             <span className="balanced-nutrients__verifying-spinner" aria-hidden="true" />
           ) : (
-            <span className="balanced-nutrients__photo-empty" aria-hidden="true">📷</span>
+            <span className="balanced-nutrients__photo-empty" aria-hidden="true">{photoFree ? '🍽️' : '📷'}</span>
           )}
-          <span className="balanced-nutrients__meal-label">{verifying ? tr('🔎 กำลังวิเคราะห์...') : tr('ถ่ายภาพ')}</span>
+          <span className="balanced-nutrients__meal-label">{verifying ? tr('🔎 กำลังวิเคราะห์...') : photoFree ? tr('เลือกเมนูที่ทาน') : tr('ถ่ายภาพ')}</span>
         </button>
         <button className="balanced-nutrients__history-link" onClick={() => setShowHistory(true)}>
           {tr('ประวัติวันนี้')}
@@ -349,6 +367,9 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
       {pendingPhoto && (
         <FoodMenuPicker photo={pendingPhoto} userId={userData.id} onConfirm={handlePickFood} onBack={handleBackToPhoto} />
       )}
+      {menuOnlyOpen && !pendingPhoto && (
+        <FoodMenuPicker photo={null} userId={userData.id} onConfirm={handlePickFood} onBack={() => setMenuOnlyOpen(false)} />
+      )}
 
       {showHistory && (
         <div className="balanced-nutrients__history" onClick={() => { setShowHistory(false); setViewingMeal(null) }}>
@@ -366,7 +387,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
               <div className="balanced-nutrients__history-list">
                 {[...meals].reverse().map((m) => (
                   <button key={m.id} className="balanced-nutrients__history-row" onClick={() => setViewingMeal(m)} aria-label={tr('ดูรายละเอียดมื้อเวลา {v0}', { v0: formatTime(m.approvedAt) })}>
-                    <img src={m.photo} alt="" />
+                    {m.photo ? <img src={m.photo} alt="" /> : <span className="balanced-nutrients__history-noimg" aria-hidden="true">🍽️</span>}
                     <span className="balanced-nutrients__history-info">
                       <span className="balanced-nutrients__history-name">
                         {mealTitle(m)} - {m.calories.toLocaleString()} kcal
@@ -381,8 +402,8 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
 
             {viewingMeal && (
               <div className="balanced-nutrients__meal-detail" role="dialog" aria-label={tr('รายละเอียดมื้ออาหาร')}>
-                <img src={viewingMeal.photo} alt={tr('รูปมื้ออาหาร')} className="balanced-nutrients__meal-detail-photo" />
-                <div className="balanced-nutrients__history-meta">{tr('ถ่ายเมื่อ')} {formatTime(viewingMeal.approvedAt)}</div>
+                {viewingMeal.photo && <img src={viewingMeal.photo} alt={tr('รูปมื้ออาหาร')} className="balanced-nutrients__meal-detail-photo" />}
+                <div className="balanced-nutrients__history-meta">{viewingMeal.photo ? tr('ถ่ายเมื่อ') : tr('บันทึกเมื่อ')} {formatTime(viewingMeal.approvedAt)}</div>
                 <ul className="balanced-nutrients__meal-detail-list">
                   {(viewingMeal.items && viewingMeal.items.length > 0
                     ? viewingMeal.items

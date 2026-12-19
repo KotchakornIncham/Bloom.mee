@@ -25,7 +25,8 @@ export interface PickedFood {
 }
 
 interface FoodMenuPickerProps {
-  photo: string
+  /** รูปมื้ออาหาร — null = โหมดไม่ถ่ายรูป (launch-run-3 งาน C: ปิด AI วิเคราะห์รูป + backend ไม่บังคับรูป) */
+  photo: string | null
   userId: string
   onConfirm: (food: PickedFood) => void
   /** กลับไปหน้ารูปที่เพิ่งถ่าย */
@@ -143,13 +144,13 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
     <div className="food-picker" role="dialog" aria-label={tr('เลือกเมนูที่ทาน')}>
       <div className="food-picker__card lb-card">
         <div className="lb-banner food-picker__banner">{tr('เลือกเมนูที่ทาน')}</div>
-        <button className="food-picker__close" onClick={onBack} title={tr('กลับไปหน้ารูป')} aria-label={tr('กลับไปหน้ารูป')}>
+        <button className="food-picker__close" onClick={onBack} title={photo ? tr('กลับไปหน้ารูป') : tr('ปิด')} aria-label={photo ? tr('กลับไปหน้ารูป') : tr('ปิด')}>
           <img src={BADGE_ICONS.close} alt="" />
         </button>
 
         {/* ── จานนี้มีอะไรบ้าง ── */}
         <div className="food-picker__plate">
-          <img src={photo} alt={tr('รูปมื้ออาหาร')} className="food-picker__photo" />
+          {photo && <img src={photo} alt={tr('รูปมื้ออาหาร')} className="food-picker__photo" />}
           <div className="food-picker__plate-body">
             <div className="food-picker__section-title">{tr('จานนี้มี')}</div>
             {plate.length === 0 ? (
@@ -247,7 +248,7 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
         <div className="food-picker__footer">
           <div className="food-picker__total">{tr('รวม')} <strong>{totalKcal.toLocaleString()}</strong> kcal</div>
           <div className="food-picker__actions">
-            <button className="lb-btn lb-btn--ghost" onClick={onBack}>{tr('กลับไปหน้ารูป')}</button>
+            <button className="lb-btn lb-btn--ghost" onClick={onBack}>{photo ? tr('กลับไปหน้ารูป') : tr('ยกเลิก')}</button>
             <button className="lb-btn" onClick={handleConfirm} disabled={plate.length === 0}>{tr('บันทึก')}</button>
           </div>
           <p className="food-picker__note">{tr('แคลอรี่เป็นค่าประมาณของจานทั่วไป ใช้ติดตามคร่าวๆ')}</p>
