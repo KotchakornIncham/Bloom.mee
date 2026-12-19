@@ -48,6 +48,15 @@ describe('Balanced Nutrients photo step', () => {
     expect(screen.getByTestId('food-menu-picker').getAttribute('data-photo')).toBe('none')
   })
 
+  it('clicking before the backend rule has loaded still goes to the menu picker (no camera flash)', async () => {
+    state.aiConfigured = false; state.backendRequires = 0
+    render(<BalancedNutrientsQuest onComplete={vi.fn()} onClose={vi.fn()} />)
+    fireEvent.click(screen.getByTestId('food-log-meal'))
+    await act(async () => { await Promise.resolve(); await Promise.resolve() })
+    expect(screen.queryByTestId('camera-capture')).toBeNull()
+    expect(screen.getByTestId('food-menu-picker')).toBeTruthy()
+  })
+
   it('AI off but backend still requires a photo → keeps the photo step (quest must stay submittable)', async () => {
     state.aiConfigured = false; state.backendRequires = 1
     await openMeal()

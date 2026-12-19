@@ -30,9 +30,12 @@ async function tourAppears(page: Page, ms: number) {
 }
 
 async function logout(page: Page) {
+  await skipTours(page, 1500)
   await page.locator('[data-tour="home-settings"]').first().click()
-  await page.waitForTimeout(800)
-  await page.locator('.settings-logout-btn').first().click()
+  await skipTours(page, 4000) // ทัวร์หน้าตั้งค่า (บัญชีใหม่) ขึ้นช้า
+  const btn = page.locator('.settings-logout-btn').first()
+  await btn.scrollIntoViewIfNeeded()
+  await btn.click().catch(() => btn.click({ force: true }))
   await page.locator('.logout-lb-card__confirm').click()
   await expect.poll(() => page.evaluate(() => localStorage.getItem('bloom:auth-token')), { timeout: 10_000 }).toBeFalsy()
 }

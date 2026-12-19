@@ -130,15 +130,20 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
      (requiresPhotos = 0 — feature detect จาก GET /quests) → ข้ามกล้อง/อัปโหลดทั้งหมด ไปหน้าเลือกเมนูทันที
      ถ้า backend ยังบังคับ 1 รูป (ก่อนเปลี่ยน config ตาม DEPLOY_CHECKLIST-3) คงขั้นถ่ายรูปไว้ ไม่งั้นส่งเควสไม่ผ่าน */
   const aiVision = isFoodPhotoAnalysisConfigured()
-  const [photoFree, setPhotoFree] = useState(false)
+  /** null = ยังโหลดกติกาจาก backend ไม่เสร็จ */
+  const [photoFree, setPhotoFree] = useState<boolean | null>(aiVision ? false : null)
   const [menuOnlyOpen, setMenuOnlyOpen] = useState(false)
+  const resolvePhotoFree = async (): Promise<boolean> => {
+    if (aiVision) return false
+    const rule = await backendPhotoRule(QUEST_CODE)
+    return (rule ? rule.requiresPhotos : requiredPhotoCount(QUEST_CODE)) === 0
+  }
   useEffect(() => {
     if (aiVision) return
     let alive = true
-    void backendPhotoRule(QUEST_CODE).then((rule) => {
-      if (alive) setPhotoFree((rule ? rule.requiresPhotos : requiredPhotoCount(QUEST_CODE)) === 0)
-    })
+    void resolvePhotoFree().then((free) => { if (alive) setPhotoFree(free) })
     return () => { alive = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aiVision])
   const [showHistory, setShowHistory] = useState(false)
   /** มื้อที่แตะดูรูปเต็มในหน้าประวัติวันนี้ */
@@ -172,8 +177,11 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
     setCameraOpen(true)
   }
 
-  const handleOpenCamera = () => {
-    if (photoFree) { setAnalysisError(null); setMenuOnlyOpen(true); return }
+  const handleOpenCamera = async () => {
+    // กดก่อนกติกาโหลดเสร็จ → รอผลก่อน (ไม่งั้นกล้องเปิดทั้งที่ backend ไม่ต้องการรูป)
+    const free = photoFree ?? await resolvePhotoFree()
+    if (photoFree === null) setPhotoFree(free)
+    if (free) { setAnalysisError(null); setMenuOnlyOpen(true); return }
     // [เพิ่มรอบนี้ — ตามสเปกใหม่] เล่นเสียงชัตเตอร์ตอนกดเปิดกล้องจากการ์ดมื้ออาหาร (ไฟล์มีจริง
     // ดูสรุปท้ายบทสนทนา) — CameraCapture.tsx เองก็เล่นเสียงเดียวกันซ้ำอีกครั้งตอนกดถ่ายจริง
     // ข้างในเป็นปกติ ไม่ใช่บั๊ก
@@ -325,7 +333,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
         <button
           type="button"
           className="balanced-nutrients__photo-frame balanced-nutrients__photo-frame--button"
-          onClick={handleOpenCamera}
+          onClick={() => { void handleOpenCamera() }}
           disabled={verifying}
           aria-label={photoFree ? tr('บันทึกมื้ออาหาร') : tr('ถ่ายภาพมื้ออาหาร')}
           data-testid="food-log-meal"
