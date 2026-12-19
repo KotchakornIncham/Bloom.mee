@@ -48,7 +48,7 @@ function formatTime(iso: string): string {
  * [แก้ตามที่ระบุ] เปิดเป็นหน้าเต็มจอแบบหน้าตั้งค่า (portal ไปที่ body — เดิมเป็น position:absolute
  * ในกล่องแม่ พอเปิดจากหน้าโปรไฟล์ที่เลื่อนยาวจึงไปโผล่ด้านบนสุดของหน้า มองไม่เห็น = "เปิดไม่ได้")
  * กรอบ/สีแบบกระดานจัดอันดับ มีปุ่มกากบาทปิด แต่ละรายการแสดง ชื่อเรื่อง · วันที่ · เวลา
- * แตะรายการเพื่ออ่านฉบับเต็ม (สลับอ่าน "ต้นฉบับ"/"AI สรุปใหม่" + แชร์ได้)
+ * แตะรายการเพื่ออ่านฉบับเต็ม (สลับอ่าน "ต้นฉบับ"/"ข้อความให้กำลังใจ" + แชร์ได้)
  */
 export default function JournalHistoryModal({ theme, title, entries, onClose }: JournalHistoryModalProps) {
   const colors = THEME_ACCENT[theme]
@@ -229,7 +229,7 @@ function StorybookReader({ colors, entry, onBack }: StorybookReaderProps) {
 
       <div className="storybook-reader__toggle" role="tablist">
         <button role="tab" aria-selected={viewMode === 'original'} className={viewMode === 'original' ? 'storybook-reader__toggle-btn storybook-reader__toggle-btn--active' : 'storybook-reader__toggle-btn'} onClick={() => setViewMode('original')}>{tr('ต้นฉบับ')}</button>
-        <button role="tab" aria-selected={viewMode === 'reframed'} className={viewMode === 'reframed' ? 'storybook-reader__toggle-btn storybook-reader__toggle-btn--active' : 'storybook-reader__toggle-btn'} onClick={() => setViewMode('reframed')}>{tr('AI สรุปใหม่')}</button>
+        <button role="tab" aria-selected={viewMode === 'reframed'} className={viewMode === 'reframed' ? 'storybook-reader__toggle-btn storybook-reader__toggle-btn--active' : 'storybook-reader__toggle-btn'} onClick={() => setViewMode('reframed')}>{tr('ข้อความให้กำลังใจ')}</button>
       </div>
 
       <div className="storybook-reader__actions">

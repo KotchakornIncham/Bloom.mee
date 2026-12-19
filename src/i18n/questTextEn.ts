@@ -92,8 +92,8 @@ export const QUEST_TEXT_EN: Record<string, Partial<Record<QuestTextField, string
     howTo: 'When you need calm, the screen switches to a circle that grows and shrinks (or leaves in the wind). Breathe with the 4-7-8 rhythm: in for 4 s, hold for 7 s, out for 8 s, for 2 minutes.',
   },
   'ment-reframer-journal': {
-    desc: 'Write out your feelings and let AI help you see things from a more balanced view',
-    howTo: 'Write your story in your own way, bright days and gloomy days, joy and sorrow. Every story you choose to share has power. Slowly put your feelings into words and let the page hold them. If a thought feels heavy, AI will help you look at it from a new angle to lighten your heart.',
+    desc: 'Write out your feelings and get a note that helps you see things from a more balanced view',
+    howTo: 'Write your story in your own way, bright days and gloomy days, joy and sorrow. Every story you choose to share has power. Slowly put your feelings into words and let the page hold them. If a thought feels heavy, a gentle note will invite you to look at it from a new angle to lighten your heart.',
   },
   'ment-gratitude-shield': {
     desc: 'Write thanks for 1 good thing before bed for 14 days in a row to unlock a tree aura',
