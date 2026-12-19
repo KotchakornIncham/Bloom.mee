@@ -13,7 +13,9 @@ import { forceEnglish, skipTours, thaiOnScreen } from './i18nScan'
     ผล: ../launch-run-3/quest-submit-en-<project>.json (ไทยที่เหลือ + เควสไหนไปถึงหน้ารางวัล) */
 
 const PASSWORD = 'LaunchPass123!'
-const SHOTS = '../launch-run-3/qa-screenshots'
+// โฟลเดอร์ผลลัพธ์ของรอบนั้น (ค่าเริ่ม launch-run-3 เหมือนเดิม) — รอบ 4: QSE_RUN=launch-run-4
+const RUN_DIR = `../${process.env.QSE_RUN ?? 'launch-run-3'}`
+const SHOTS = `${RUN_DIR}/qa-screenshots`
 test.use({ actionTimeout: 5000 })
 
 /** ปุ่มที่ "พาไปข้างหน้า" — เรียงตามความสำคัญ */
@@ -92,7 +94,7 @@ test('EN mode: submit every quest and scan results for Thai', async ({ page }, t
   test.setTimeout(30 * 60_000)
   const found: Record<string, string[]> = {}
   const reached: Record<string, string> = {}
-  const save = () => writeFileSync(`../launch-run-3/quest-submit-en-${testInfo.project.name}.json`, JSON.stringify({ reached, found }, null, 2))
+  const save = () => writeFileSync(`${RUN_DIR}/quest-submit-en-${testInfo.project.name}.json`, JSON.stringify({ reached, found }, null, 2))
   const record = async (view: string) => {
     await page.waitForTimeout(500)
     const left = [...(await thaiOnScreen(page)), ...(await documentTitleThai(page))]
