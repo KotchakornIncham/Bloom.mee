@@ -806,6 +806,9 @@ body.keyboard-open .action-menu-container { display: none; }
 .story-post-card--ig .story-carousel { margin: 0 -16px; background: #0d0d0d; overflow: hidden; }
 .story-post-card--ig .story-carousel__slide { position: relative; aspect-ratio: 4 / 5; max-height: 80vh; overflow: hidden; }
 .story-carousel__slide { position: relative; overflow: hidden; }
+/* [launch-run-4 H2] โพสต์รูปเดียวไม่มี track (flex 100%) → aspect-ratio 4/5 + max-height 80vh ทำให้เบราว์เซอร์
+   ย่อความกว้างกรอบตามสัดส่วน (เดสก์ท็อป 640 สูง → กว้าง 512) แล้วชิดซ้าย ขวาเป็นแถบดำ · บังคับเต็มกว้างเหมือนโพสต์หลายรูป */
+.story-carousel--single .story-carousel__slide { width: 100%; }
 .story-carousel__slide .story-carousel__backdrop {
   position: absolute; inset: -8%; width: 116%; height: 116%; max-width: none; object-fit: cover;
   filter: blur(22px) brightness(.75) saturate(1.1); pointer-events: none;
