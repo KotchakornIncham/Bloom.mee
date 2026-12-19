@@ -85,7 +85,14 @@
        --gpf-safe-bottom    ระยะกันชนที่เนื้อหา/ปุ่มลอยต้องเว้น = ขอบบนของแถบ + ช่องว่าง 10px */
   --action-bar-offset: 25px;
   --action-bar-height: calc(var(--action-bar-offset) + var(--nav-height, 60px) + env(safe-area-inset-bottom, 0px));
-  --gpf-safe-bottom: calc(var(--action-bar-height) + 10px);
+  /* [launch-run-4 H5] แถบโหมดทดลอง (DemoModeBanner) ลอยเหนือแถบเมนู — ตอนแสดงตั้ง --demo-banner-h ที่ :root
+     เนื้อหาทุกหน้าที่เว้น --gpf-safe-bottom จึงพ้นทั้งแถบเมนูและแถบนี้ (เดิมแถบนี้บังปุ่มล่างสุด เช่น ออกจากระบบ) */
+  --demo-banner-h: 0px;
+  --gpf-safe-bottom: calc(var(--action-bar-height) + 10px + var(--demo-banner-h));
+  /* [launch-run-4 H5] ความสูงเต็มจอ — 100vh บนมือถือรวมแถบ URL ที่ยุบ/ขยาย (เนื้อหาท้ายจอล้นใต้แถบ) → ใช้ dvh เมื่อรองรับ */
+  --vh-full: 100vh;
+  /* ระยะกันชนด้านบน (รอยบาก/Dynamic Island ของ iPhone) */
+  --safe-top: env(safe-area-inset-top, 0px);
 
   /* เงาอมเขียวอ้างอิงโทเคนเขียวแทนค่า rgba ดิบ (เดิมเป็นเขียวอมฟ้าชุดเก่าฝังตายตัว) */
   --sh-card:  0 2px 12px color-mix(in srgb, var(--g800) 9%, transparent), 0 1px 3px color-mix(in srgb, var(--g800) 5%, transparent);
@@ -494,6 +501,11 @@ input, select, textarea { font-family: var(--font-body); }
   transition: transform .15s ease;
 }
 :is(.quest-section-root, .game-shell, .camera-fullscreen-container) button:has(> img:only-child:is([src*="Cross."], [src*="Return."])):hover > img { transform: scale(1.08); }
+
+/* [launch-run-4 H5] ความสูงเต็มจอแบบ dynamic viewport เมื่อเบราว์เซอร์รองรับ */
+@supports (height: 100dvh) {
+  :root { --vh-full: 100dvh; }
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    ธีมกระดานจัดอันดับ (ใช้ซ้ำทั่วแอป) — การ์ด/ปุ่ม/ตัวหนังสือชุดเดียวกับกรอบ .lb-frame

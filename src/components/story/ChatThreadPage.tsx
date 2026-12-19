@@ -10,6 +10,7 @@ import { WaterStreakBadge } from '../friends/FriendWater'
 import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
 import { tr } from '../../i18n/phrases'
 import { isMockMode } from '../../services/http'
+import { useKeyboardOpenClass } from '../../hooks/useKeyboardOpenClass'
 import { markChatSeen, useLiveThread, type LiveChatMessage } from '../../hooks/useLiveChat'
 
 /*============================================================================*\
@@ -39,6 +40,7 @@ export default function ChatThreadPage({ friendId, friendName, onBack, onOpenPos
     [live, liveThread.messages, localMessages],
   )
   const [text, setText] = useState('')
+  useKeyboardOpenClass() // [launch-run-4 H5] คีย์บอร์ดเปิด → ซ่อนแถบเมนูล่าง ช่องพิมพ์ชิดคีย์บอร์ด
   const listRef = useRef<HTMLDivElement | null>(null)
   /** ผู้ใช้อยู่ท้ายห้องไหม — ถ้ากำลังเลื่อนอ่านข้อความเก่า ข้อความใหม่ต้องไม่ดึงจอลงเอง */
   const atBottomRef = useRef(true)

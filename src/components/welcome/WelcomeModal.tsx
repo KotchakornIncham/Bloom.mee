@@ -70,7 +70,7 @@ export default function WelcomeModal() {
     <div
       ref={rootRef}
       style={{
-        minHeight: '100vh',
+        minHeight: 'var(--vh-full)',
         position: 'relative',
         overflowX: 'hidden',
         display: 'flex',

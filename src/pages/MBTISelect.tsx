@@ -38,7 +38,7 @@ export default function MBTISelect() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', position: 'relative', padding: '48px 20px', overflow: 'hidden' }}>
+    <div style={{ minHeight: 'var(--vh-full)', position: 'relative', padding: '48px 20px', overflow: 'hidden' }}>
       <SceneBackground />
       <PageTour tourId="mbti" enabled={!selected} />
 

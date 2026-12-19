@@ -756,8 +756,14 @@ button.story-tag { cursor: pointer; font-family: inherit; }
 [data-theme="dark"] .story-chat__msg--me .story-chat__bubble { background: linear-gradient(180deg, var(--g600), var(--g700)); color: var(--fixed-white); }
 .story-chat__bubble--muted { opacity: .6; font-style: italic; }
 .story-chat__time { font-size: 10.5px; color: var(--text-muted); padding: 0 4px; }
+/* [launch-run-4 H5] ช่องพิมพ์แชทต้องอยู่เหนือแถบเมนูล่างเสมอ — เดิมห้องแชทไม่เว้นที่ (หน้าอื่นเว้นด้วย
+   --gpf-safe-bottom แล้ว) แถบเมนูจึงบังช่องพิมพ์+ปุ่มส่งบนมือถือ · --gpf-safe-bottom รวม safe-area ของ iPhone แล้ว
+   คีย์บอร์ดเปิด (visualViewport เตี้ยลง — ChatThreadPage ตั้ง body.keyboard-open) → ซ่อนแถบเมนูและไม่ต้องเว้นที่ */
+.story-chat { padding-bottom: var(--gpf-safe-bottom); }
+body.keyboard-open .story-chat { padding-bottom: 0; }
+body.keyboard-open .action-menu-container { display: none; }
 .story-chat__composer {
-  display: flex; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 8px; padding: 10px 14px;
   border-top: 2px solid var(--story-edge); background: var(--leaf-soft);
 }
 [data-theme="dark"] .story-chat__composer { background: var(--g800); }
@@ -859,7 +865,7 @@ button.story-tag { cursor: pointer; font-family: inherit; }
 .story-chat__new-below {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--chat-composer-h, 64px) + 10px);
+  bottom: calc(var(--gpf-safe-bottom) + 76px);
   transform: translateX(-50%);
   z-index: 2;
   padding: 6px 14px;

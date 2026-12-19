@@ -1,4 +1,8 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+
+/** ความสูงแถบ (36px) + ระยะห่าง — ใช้ทั้งเว้นที่ (--demo-banner-h) */
+const DEMO_BANNER_H = 46
 import { useUser } from '../../context/UserContext'
 import { useLanguage } from '../../context/LanguageContext'
 import { isTesterSession } from '../../utils/testerSession'
@@ -18,7 +22,16 @@ export default function DemoModeBanner() {
   const { t } = useLanguage()
   const navigate = useNavigate()
 
-  if (!isLoggedIn || !isTesterSession()) return null
+  const show = isLoggedIn && isTesterSession()
+  // [launch-run-4 H5] ประกาศความสูงแถบนี้ให้ --gpf-safe-bottom (index.css) — ทุกหน้าเว้นที่พ้นแถบนี้ด้วย
+  useEffect(() => {
+    if (!show) return
+    const root = document.documentElement
+    root.style.setProperty('--demo-banner-h', `${DEMO_BANNER_H}px`)
+    return () => { root.style.removeProperty('--demo-banner-h') }
+  }, [show])
+
+  if (!show) return null
 
   const exit = () => {
     // ย้ายไปหน้า Login ก่อน แล้วให้หน้า Login เป็นคนออกจากโหมดทดลองตอน mount (state.exitDemo)
@@ -32,8 +45,8 @@ export default function DemoModeBanner() {
       role="status"
       data-testid="demo-banner"
       style={{
-        // ล่างกลางจอ เหนือแถบเมนูล่างของหน้า Home (ด้านบนมีแถบเลเวล/เหรียญ — วางบนแล้วบังบนจอ 360px)
-        position: 'fixed', bottom: 'calc(96px + env(safe-area-inset-bottom))', left: '50%', transform: 'translateX(-50%)',
+        // ล่างกลางจอ เหนือแถบเมนูล่าง (อิงโทเคนกลาง --action-bar-height ที่รวม safe-area แล้ว แทนเลขตายตัว 96px)
+        position: 'fixed', bottom: 'calc(var(--action-bar-height, 85px) + 14px)', left: '50%', transform: 'translateX(-50%)',
         whiteSpace: 'nowrap',
         zIndex: 9999, display: 'flex', alignItems: 'center', gap: 8, maxWidth: 'calc(100vw - 16px)',
         padding: '4px 6px 4px 12px', borderRadius: 999, background: 'rgba(122, 74, 20, 0.92)', color: '#fff',

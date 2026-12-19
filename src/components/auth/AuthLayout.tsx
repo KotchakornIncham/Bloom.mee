@@ -28,7 +28,7 @@ export default function AuthLayout({ title, subtitle, logoFallback, maxWidth = 4
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: 'var(--vh-full)',
         position: 'relative',
         overflowX: 'hidden',
         display: 'flex',

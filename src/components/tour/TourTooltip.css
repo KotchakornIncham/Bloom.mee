@@ -178,7 +178,7 @@
   .bloom-tour__content {
     font-size: 14px;
     line-height: 1.55;
-    max-height: calc(100vh - 150px);
+    max-height: calc(var(--vh-full) - 150px);
     overflow-y: auto;
     overscroll-behavior: contain;
   }

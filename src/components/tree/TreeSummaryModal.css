@@ -11,7 +11,7 @@
   right: 110px;
   transform: translateY(-50%);
   width: min(320px, calc(100vw - 32px));
-  max-height: calc(100vh - 190px);
+  max-height: calc(var(--vh-full) - 190px);
   max-height: calc(100dvh - 190px);
   overflow-y: auto;
   animation: treeMbtiPanelInRight .32s cubic-bezier(.22,1,.36,1) both;
@@ -56,7 +56,7 @@
     top: 16px;
     right: 84px;
     transform: none;
-    max-height: calc(100vh - 190px);
+    max-height: calc(var(--vh-full) - 190px);
     max-height: calc(100dvh - 190px);
     animation-name: treeMbtiPanelInSide;
   }

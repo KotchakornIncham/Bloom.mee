@@ -348,7 +348,7 @@ export default function MoodCheckIn({ onSubmit = () => {}, onSkip = () => {}, ch
         /* เนื้อหาเลื่อนขึ้นลงได้ แต่ไม่แสดงแถบเลื่อน */
         .mood-checkin-card {
           padding: 34px 24px 24px;
-          max-height: calc(100vh - 34px - var(--gpf-safe-bottom, 90px) - 8px);
+          max-height: calc(var(--vh-full) - 34px - var(--gpf-safe-bottom, 90px) - 8px);
           max-height: calc(100dvh - 34px - var(--gpf-safe-bottom, 90px) - 8px);
           overflow-y: auto;
           -webkit-overflow-scrolling: touch;

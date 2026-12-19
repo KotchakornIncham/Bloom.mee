@@ -6,7 +6,7 @@
 
 .dashboard {
   position: relative;
-  min-height: 100vh;
+  min-height: var(--vh-full);
   min-height: 100dvh;   /* กันแถบ URL ของเบราว์เซอร์มือถือกินพื้นที่ */
   padding-bottom: 90px;
 }
@@ -164,8 +164,8 @@
 }
 .dashboard__panel--right {
   right: 16px;
-  max-height: calc(100vh - 190px);/* [แก้ตามที่ระบุ] เดิมใช้ 100vh - 160px แต่บนมือถือมีแถบ URL ของเบราว์เซอร์กินพื้นที่
-     ทำให้แผงขวาเลยล้นจอออกไปนิดหน่อย เปลี่ยนเป็น 100vh - 190px ให้เหลือพื้นที่ว่าง
+  max-height: calc(var(--vh-full) - 190px);/* [แก้ตามที่ระบุ] เดิมใช้ var(--vh-full) - 160px แต่บนมือถือมีแถบ URL ของเบราว์เซอร์กินพื้นที่
+     ทำให้แผงขวาเลยล้นจอออกไปนิดหน่อย เปลี่ยนเป็น var(--vh-full) - 190px ให้เหลือพื้นที่ว่าง
      ด้านบน/ล่างเท่ากัน (95px) */
   overflow-y: auto;
   overflow-x: hidden;
@@ -198,7 +198,7 @@
   .dashboard__panel { top: 8px; }
   .dashboard__panel--left,
   .dashboard__panel--right { font-size: var(--fs-xs); max-width: 44vw; }
-  .dashboard__panel--right { max-height: calc(100vh - 190px); }
+  .dashboard__panel--right { max-height: calc(var(--vh-full) - 190px); }
   .dashboard__oracle-nudge { font-size: var(--fs-xs); padding: 8px 14px; }
 }
 /* ═══════════════════════════════════════════
@@ -360,7 +360,7 @@
   overflow: visible;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 190px);
+  max-height: calc(var(--vh-full) - 190px);
   max-height: calc(100dvh - 190px);
 }
 .dashboard__right-cluster .dashboard__panel--right > .tree-info-panel { flex: 0 1 auto; min-height: 0; }
@@ -502,7 +502,7 @@
   .dashboard__right-cluster {
     top: calc(8px + var(--hud-h, 44px) + 10px);
   }
-  .dashboard__panel--right { max-height: calc(100vh - var(--hud-h, 44px) - 200px); }
+  .dashboard__panel--right { max-height: calc(var(--vh-full) - var(--hud-h, 44px) - 200px); }
 }
 
 /* [แก้ตามที่ระบุ] หน้าต้นไม้ของเพื่อน: ปุ่มกลับบ้าน + ป้ายชื่อใช้หน้าตาป้ายกระดานจัดอันดับ (.lb-banner)
@@ -643,7 +643,7 @@
 /* ═══════════════════════════════════════════
    [Responsive — มือถือ/สมาร์ทวอทช์]
    ═══════════════════════════════════════════ */
-/* 100vh บนมือถือรวมแถบ URL ที่ยุบ/ขยายได้ → แผงล้นจอ ใช้ dvh เมื่อเบราว์เซอร์รองรับ */
+/* var(--vh-full) บนมือถือรวมแถบ URL ที่ยุบ/ขยายได้ → แผงล้นจอ ใช้ dvh เมื่อเบราว์เซอร์รองรับ */
 @supports (height: 100dvh) {
   @media (max-width: 768px) {
     .dashboard__panel--right { max-height: calc(100dvh - var(--hud-h, 44px) - 200px); }

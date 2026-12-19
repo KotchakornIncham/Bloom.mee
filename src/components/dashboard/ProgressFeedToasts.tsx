@@ -98,6 +98,11 @@ export default function ProgressFeedToasts({ current, onDismiss, soundEnabled }:
         @keyframes progressFeedMarquee { from { transform: translateX(0); } to { transform: translateX(-100%); } }
         @keyframes progressFeedIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes progressFeedOut { to { opacity: 0; } }
+        /* [launch-run-4 H5] จอแคบ: คอลัมน์ปุ่มขวาบนอยู่ระดับเดียวกับโทสต์ → เว้นด้านขวาเท่าความกว้างคอลัมน์
+           (--right-cluster-w วัดจริงใน Dashboard.tsx) โทสต์จึงไม่ทับ/ไม่รับคลิกแทนปุ่มตั้งค่า/กระดิ่ง */
+        @media (max-width: 768px) {
+          .progress-feed { left: 0; right: calc(var(--right-cluster-w, 72px) + 4px); padding: 0 4px 0 8px; }
+        }
         @media (max-width: 480px) { .progress-feed-toast { font-size: 14px; padding: 9px 0; } }
         @media (max-width: 300px) { .progress-feed-toast { font-size: 12px; padding: 6px 0; } }
         /* ลดการเคลื่อนไหว: ไม่วิ่ง แสดงข้อความนิ่งตรงกลาง (ตัดบรรทัดได้) แล้วจางออก */

@@ -1,0 +1,147 @@
+import { expect, test, type Page } from '@playwright/test'
+import { writeFileSync, mkdirSync } from 'node:fs'
+import { findOverlaps, type OverlapIssue } from './overlapCheck'
+
+/*  [launch-run-4 H5] แถบเมนูล่าง/แถบบน/โทสต์ ต้องไม่บังปุ่มหรือช่องกรอก — โหมดทดลอง (mock ไม่เรียก backend)
+    viewport 360x740 · 390x844 (iPhone) · 430x932 × ไทย/อังกฤษ × สว่าง/มืด
+    หน้าหลัก: หน้าแรก, ตั้งค่า, ร้านค้า, โปรไฟล์, สตอรี่ (ฟีด/เพื่อน/รายการแชท/ห้องแชท)
+    เควสทุกอัน: OVERLAP_QUESTS=1 (เปิดหน้าเควสแต่ละอันแล้วตรวจ)
+    กรองชุด: OVERLAP_ONLY="360x740-th-light" · ผล: ../launch-run-4/overlap-<ชุด>.json + ภาพหน้าที่พัง */
+
+const OUT = '../launch-run-4'
+const SHOTS = `${OUT}/qa-screenshots`
+const VIEWPORTS = [{ w: 360, h: 740 }, { w: 390, h: 844 }, { w: 430, h: 932 }]
+const COMBOS = VIEWPORTS.flatMap((vp) => (['th', 'en'] as const).flatMap((lang) => (['light', 'dark'] as const).map((theme) => ({ vp, lang, theme }))))
+const ONLY = process.env.OVERLAP_ONLY?.split(',')
+const WITH_QUESTS = process.env.OVERLAP_QUESTS === '1'
+
+async function skip(page: Page, ms = 1500) {
+  const until = Date.now() + ms
+  while (Date.now() < until) {
+    const btn = page.locator('.bloom-tour__skip')
+    if (await btn.isVisible().catch(() => false)) { await btn.click().catch(() => {}); await page.waitForTimeout(250); continue }
+    await page.waitForTimeout(250)
+  }
+}
+
+async function escapeAll(page: Page) {
+  for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(120) }
+}
+
+async function goHome(page: Page) {
+  await escapeAll(page)
+  await page.locator('[data-tour="nav-home"] a').click({ timeout: 5000 }).catch(() => {})
+  await page.waitForTimeout(400)
+  await skip(page, 800)
+}
+
+for (const { vp, lang, theme } of COMBOS) {
+  const name = `${vp.w}x${vp.h}-${lang}-${theme}`
+  if (ONLY && !ONLY.includes(name)) continue
+  test.describe(`overlap ${name}`, () => {
+    test.use({ viewport: { width: vp.w, height: vp.h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+    test(`no fixed bar covers controls · ${name}`, async ({ page }) => {
+      test.setTimeout(WITH_QUESTS ? 15 * 60_000 : 5 * 60_000)
+      await page.addInitScript((l) => {
+        localStorage.setItem('bloom:data-version', 'user-test-2026-10-06')
+        localStorage.setItem('bloom:language', JSON.stringify(l))
+      }, lang)
+      const results: Record<string, OverlapIssue[]> = {}
+      const check = async (label: string) => {
+        await page.waitForTimeout(500)
+        const issues = await findOverlaps(page)
+        results[label] = issues
+        if (issues.length) await page.screenshot({ path: `${SHOTS}/h5-${name}-${label.replace(/[^\w-]+/g, '_')}.png` }).catch(() => {})
+      }
+
+      await page.goto('/login')
+      await page.getByRole('button', { name: /ลองเล่นแบบทดลอง|Try the demo|demo/i }).first().click()
+      await skip(page, 4000)
+      await page.locator('.mbti-select-card').first().click({ timeout: 20_000 }).catch(() => {})
+      await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 })
+      await skip(page, 5000)
+      // ธีม: ตั้งผ่าน settings ที่แอปเก็บ (bloom:settings.darkMode) แล้วโหลดใหม่
+      await page.evaluate((dark) => {
+        const s = JSON.parse(sessionStorage.getItem('bloom:settings') || localStorage.getItem('bloom:settings') || '{}')
+        s.darkMode = dark
+        const raw = JSON.stringify(s)
+        sessionStorage.setItem('bloom:settings', raw)
+        localStorage.setItem('bloom:settings', raw)
+      }, theme === 'dark')
+      await page.reload()
+      await skip(page, 3000)
+      expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe(theme)
+
+      await check('home')
+
+      await page.locator('[data-tour="home-settings"]').first().click().catch(() => {})
+      await skip(page, 1500)
+      await check('settings')
+      await goHome(page)
+
+      await page.locator('[data-tour="nav-shop"] a').click().catch(() => {})
+      await skip(page, 1500)
+      await check('shop')
+      await goHome(page)
+
+      await page.locator('[data-tour="nav-profile"] a').click().catch(() => {})
+      await skip(page, 1500)
+      await check('profile')
+      await goHome(page)
+
+      await page.locator('[data-tour="nav-story"] a').click().catch(() => {})
+      await skip(page, 1500)
+      await check('story-feed')
+      const menu = async (label: RegExp) => {
+        await page.getByRole('button', { name: /^(เมนู|Menu)$/ }).first().click().catch(() => {})
+        await page.waitForTimeout(300)
+        await page.locator('.story-sidebar .story-grid-btn', { hasText: label }).first().click().catch(() => {})
+        await skip(page, 1000)
+      }
+      await menu(/^(เพื่อน|Friends)/)
+      await check('story-friends')
+      await menu(/^(แชท|Chat)/)
+      await check('story-chat-list')
+      await page.locator('.story-chat-new__item, [data-testid="chat-list-row"]').first().click().catch(() => {})
+      await skip(page, 800)
+      await check('story-chat-thread')
+      await goHome(page)
+
+      if (WITH_QUESTS) {
+        const openTab = async (tab: number) => {
+          await goHome(page)
+          await page.locator('[data-tour="nav-quests"] a').click()
+          await skip(page, 1500)
+          await page.locator('.quest-floating-menu button').nth(tab).click().catch(() => {})
+          await skip(page, 1500)
+          await page.locator('[data-tour="learning-side-toggle"]').click({ timeout: 1000 }).catch(() => {})
+        }
+        await page.locator('[data-tour="nav-quests"] a').click()
+        await skip(page, 1500)
+        const tabCount = await page.locator('.quest-floating-menu button').count()
+        const itemSel = '.quest-gate-view__row, .learning-quest-map__node, .learning-quest-map__side-item'
+        for (let tab = 0; tab < tabCount; tab++) {
+          await openTab(tab)
+          await check(`quests-tab${tab}`)
+          const count = await page.locator(itemSel).count()
+          for (let i = 0; i < count; i++) {
+            if (i > 0) await openTab(tab)
+            const item = page.locator(itemSel).nth(i)
+            if (await item.isDisabled().catch(() => true)) continue
+            const title = ((await item.getAttribute('title').catch(() => null)) || (await item.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').slice(0, 24)
+            await item.click({ force: true }).catch(() => {})
+            await skip(page, 1200)
+            await check(`quest-t${tab}-${i}-${title}`)
+          }
+        }
+      }
+
+      mkdirSync(OUT, { recursive: true })
+      writeFileSync(`${OUT}/overlap-${name}${WITH_QUESTS ? '-quests' : ''}.json`, JSON.stringify(results, null, 2))
+      const total = Object.values(results).reduce((n, l) => n + l.length, 0)
+      console.log(`[H5] ${name}: ${Object.keys(results).length} screens, ${total} issues`)
+      for (const [label, list] of Object.entries(results)) for (const it of list) console.log(`  ${label}: ${it.kind} ${it.target} ← ${it.by} @${it.rect}`)
+      if (process.env.OVERLAP_REPORT_ONLY !== '1') expect(total, 'fixed bars covering controls').toBe(0)
+    })
+  })
+}

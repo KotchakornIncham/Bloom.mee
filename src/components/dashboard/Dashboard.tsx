@@ -204,6 +204,22 @@ export default function Dashboard() {
     return () => { observer.disconnect(); root.style.removeProperty('--hud-h') }
     // แถบคะแนนแสดงเฉพาะบางสถานะ (ไม่แสดงตอนดูต้นไม้เพื่อน/ยังไม่ล็อกอิน) — วัดใหม่เมื่อมันโผล่กลับมา
   }, [viewingPlayer, isLoggedIn, isGuest])
+  /* [launch-run-4 H5] ความกว้างจริงของคอลัมน์ปุ่มขวาบน (ตั้งค่า/กระดิ่ง/ฯลฯ) → --right-cluster-w
+     โทสต์ข่าวเพื่อน ("เลื่อนเป็นอันดับ…") บนจอแคบเว้นที่ด้านขวาเท่านี้ ไม่ทับปุ่มควบคุมอีก */
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>('.dashboard__right-cluster')
+    if (!el) return
+    const root = document.documentElement
+    const apply = () => {
+      const r = el.getBoundingClientRect()
+      root.style.setProperty('--right-cluster-w', `${Math.round(Math.max(0, window.innerWidth - r.left))}px`)
+    }
+    apply()
+    const observer = new ResizeObserver(apply)
+    observer.observe(el)
+    window.addEventListener('resize', apply)
+    return () => { observer.disconnect(); window.removeEventListener('resize', apply); root.style.removeProperty('--right-cluster-w') }
+  }, [viewingPlayer, isLoggedIn, isGuest])
 
   /* [แก้ตามที่ระบุ — เปิดเควสไม่ลื่น] โหลดโค้ดของแผงหลัก (เควส/ร้านค้า/โปรไฟล์/เช็คอินอารมณ์)
      ล่วงหน้าตอนหน้า Home ว่าง — กดเปิดครั้งแรกจะขึ้นทันทีพร้อมกันทั้งหน้า ไม่มีช่วงจอว่าง
