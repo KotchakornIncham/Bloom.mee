@@ -581,7 +581,7 @@ export default function StepJourneyGame({ finish, exit }: QuestGameProps) {
             todaySteps={todaySteps}
             dailyStepTarget={dailyStepTarget}
             stretchStepTarget={getDailyStepGoal(bmi).max}
-            bonusLabel={STEP_BONUS_LABEL[classifyStepBmiTier(bmi)]}
+            bonusLabel={tr(STEP_BONUS_LABEL[classifyStepBmiTier(bmi)])}
             todayDistance={(() => { const m = stepsToDistanceMeters(todaySteps, userData.height, userData.gender); return m == null ? null : formatDistance(m) })()}
             bmi={bmi}
             mapName={visualMapDef?.name || ''}

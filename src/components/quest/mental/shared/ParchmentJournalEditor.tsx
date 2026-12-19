@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTypewriter } from '../../../../hooks/useTypewriter'
 import { playSfx, stopSfx } from '../../../../utils/audioPlayer'
-import { tr } from '../../../../i18n/phrases'
+import { currentLanguage, localizeGenerated, tr } from '../../../../i18n/phrases'
 
 const C_1 = '#2D2013'
 const C_2 = '#C7A34F'
@@ -55,7 +55,7 @@ export default function ParchmentJournalEditor({
   const [stage, setStage] = useState<Stage>('ask')
   const [text, setText] = useState('')
   const [reflection, setReflection] = useState<string | null>(null)
-  const { displayedText, isDone } = useTypewriter(reflection ?? '', 24, 200, () => playSfx('KEYPRESS'), () => stopSfx('KEYPRESS'))
+  const { displayedText, isDone } = useTypewriter(localizeGenerated(reflection, currentLanguage()), 24, 200, () => playSfx('KEYPRESS'), () => stopSfx('KEYPRESS'))
 
   useEffect(() => {
     if (stage !== 'reflecting') return

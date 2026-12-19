@@ -60,7 +60,7 @@ export default function OtherProfileView({ userId, username, onBack, onViewTree,
           onClick={() => toggleFollow(userId)}
           title={status === 'following' || status === 'friend' ? tr('แตะเพื่อเลิกติดตาม') : undefined}
         >
-          {FOLLOW_LABEL[status]}
+          {tr(FOLLOW_LABEL[status])}
         </button>
         {status === 'friend' && onOpenChat && (
           <button className="story-follow-btn" onClick={() => onOpenChat(userId, username)}>{tr('💬 แชท')}</button>

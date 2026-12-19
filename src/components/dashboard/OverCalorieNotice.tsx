@@ -25,9 +25,9 @@ export default function OverCalorieNotice({ streakDays }: OverCalorieNoticeProps
   const reducedMotion = usePrefersReducedMotion()
   const messages = [
     tr('คุณทานเกินแคลอรี่ที่กำหนดติดต่อกัน {v0} วันแล้ว', { v0: streakDays }),
-    'ก้อนหินจึงเริ่มทับถมบนผืนดินของต้นไม้',
-    'โปรดทานให้ตรงกับจำนวนแคลอรี่ที่กำหนด',
-    'เพื่อเคลียร์ก้อนหินออกจากผืนดิน',
+    tr('ก้อนหินจึงเริ่มทับถมบนผืนดินของต้นไม้'),
+    tr('โปรดทานให้ตรงกับจำนวนแคลอรี่ที่กำหนด'),
+    tr('เพื่อเคลียร์ก้อนหินออกจากผืนดิน'),
   ]
   const [index, setIndex] = useState(0)
   const [phase, setPhase] = useState<Phase>('enter')

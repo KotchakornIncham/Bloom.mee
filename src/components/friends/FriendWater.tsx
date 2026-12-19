@@ -78,7 +78,7 @@ interface WaterDropButtonProps {
 export function WaterDropButton({ summary, friendName, onClick, celebrateKey }: WaterDropButtonProps) {
   const status = summary?.status ?? 'none'
   const streak = summary?.streak ?? 0
-  const label = tr('{v0} · รดน้ำให้ {v1} ต่อเนื่อง {v2} วัน', { v0: STATUS_LABEL[status], v1: friendName, v2: streak })
+  const label = tr('{v0} · รดน้ำให้ {v1} ต่อเนื่อง {v2} วัน', { v0: tr(STATUS_LABEL[status]), v1: friendName, v2: streak })
   return (
     <button type="button" className="game-icon-btn fw-button" data-tour="friend-water" onClick={onClick} title={label} aria-label={label}>
       <span key={celebrateKey} className={`fw-button__drop${celebrateKey ? ' fw-button__drop--celebrate' : ''}`}>
@@ -246,13 +246,13 @@ export function WaterStreakBadge({ friendId, friendName, onWater }: { friendId: 
             <WaterDrop status={status} size={28} />
             <div>
               <b>{tr('รดน้ำให้กันต่อเนื่อง')} {streak} {tr('วัน')}</b>
-              <span>{since ? tr('ตั้งแต่ {v0}', { v0: since }) : STATUS_LABEL[status]}</span>
+              <span>{since ? tr('ตั้งแต่ {v0}', { v0: since }) : tr(STATUS_LABEL[status])}</span>
             </div>
           </div>
           <ul className="fw-stats__rows">
             <li><span>{tr('วันนี้')}</span><b>{summary?.wateredToday ? tr('คุณรดแล้ว') : tr('คุณยังไม่รด')} · {summary?.friendWateredToday ? tr('เพื่อนรดแล้ว') : tr('เพื่อนยังไม่รด')}</b></li>
           </ul>
-          {since && <p className="fw-stats__note">{STATUS_LABEL[status]}</p>}
+          {since && <p className="fw-stats__note">{tr(STATUS_LABEL[status])}</p>}
           <button type="button" className="fw-stats__water" onClick={() => { setOpen(false); onWater() }}>
             💧 {needsRecover ? tr('กู้คืนหยดน้ำ') : tr('รดน้ำต้นไม้')}
           </button>
@@ -268,7 +268,7 @@ export function WaterStreakChip({ friendId }: { friendId: string }) {
   if (!summary || summary.myTotal + summary.theirTotal === 0) return null
   const recover = summary.status === 'broken'
   return (
-    <span className={`fw-chip${recover ? ' fw-chip--recover' : ''}`} title={STATUS_LABEL[summary.status]}>
+    <span className={`fw-chip${recover ? ' fw-chip--recover' : ''}`} title={tr(STATUS_LABEL[summary.status])}>
       <WaterDrop status={summary.status} size={14} />
       <span className={`fw-count fw-count--${summary.status}`}>{summary.streak}</span>
       {recover && <span className="fw-chip__recover">{tr('กู้คืนหยดน้ำ')}</span>}

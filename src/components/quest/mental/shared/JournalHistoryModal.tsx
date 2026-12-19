@@ -10,7 +10,7 @@ import { BADGE_ICONS } from '../../../../config/iconAssets'
 import '../../../leaderboard/leaderboardRow.css'
 import { formatPostItDate, postItMonthNames, postItYearLabel } from '../../../../utils/postitDate'
 import { currentDateLanguage } from '../../../../utils/dateFormat'
-import { tr } from '../../../../i18n/phrases'
+import { currentLanguage, localizeGenerated, tr } from '../../../../i18n/phrases'
 
 const C_1 = '#C7A34F'
 const C_2 = '#F3E6C8'
@@ -112,7 +112,7 @@ export default function JournalHistoryModal({ theme, title, entries, onClose }: 
                 ) : (
                   filteredEntries.map((entry) => (
                     <button key={entry.id} className="journal-history__item" onClick={() => { playSfx('CARD_FLIP'); setReadingEntry(entry) }}>
-                      <span className="journal-history__item-title">{entry.title || tr('บันทึกไม่มีชื่อ')}</span>
+                      <span className="journal-history__item-title" data-user-content>{tr(entry.title) || tr('บันทึกไม่มีชื่อ')}</span>
                       <span className="journal-history__item-meta">
                         <span>{formatDate(entry.createdAt)}</span>
                         <span>{tr('เวลา')} {formatTime(entry.createdAt)}</span>
@@ -185,7 +185,8 @@ interface StorybookReaderProps {
 function StorybookReader({ colors, entry, onBack }: StorybookReaderProps) {
   const [viewMode, setViewMode] = useState<'original' | 'reframed'>('reframed')
   const [showSparkle, setShowSparkle] = useState(true)
-  const text = viewMode === 'reframed' ? entry.aiReframedText : entry.originalText
+  // [launch-run-3 A] คำสะท้อน AI (mock) เก็บเป็นไทย → แปลตอนแสดง · ต้นฉบับ = ข้อความที่ผู้ใช้พิมพ์ ไม่แปล
+  const text = viewMode === 'reframed' ? localizeGenerated(entry.aiReframedText, currentLanguage()) : entry.originalText
   const { displayedText, isDone } = useTypewriter(text, 22, 250, () => playSfx('KEYPRESS'), () => stopSfx('KEYPRESS'))
 
   useState(() => {
@@ -219,8 +220,8 @@ function StorybookReader({ colors, entry, onBack }: StorybookReaderProps) {
       </div>
 
       <div className="storybook-reader__paper" style={{ background: colors.paper }}>
-        <h3 className="storybook-reader__paper-title" style={{ color: colors.ink }}>{entry.title}</h3>
-        <p className="storybook-reader__paper-text" style={{ color: colors.ink }}>
+        <h3 className="storybook-reader__paper-title" style={{ color: colors.ink }} data-user-content>{tr(entry.title)}</h3>
+        <p className="storybook-reader__paper-text" style={{ color: colors.ink }} {...(viewMode === 'original' ? { 'data-user-content': '' } : {})}>
           {displayedText}
           {!isDone && <span className="storybook-reader__caret" style={{ background: colors.ink }} />}
         </p>

@@ -1,6 +1,7 @@
 import type { MoodEntryData } from '../../../types'
 import type { OracleCard } from './oracleCardData'
 import { seededRandom } from '../../../utils/seededRandom'
+import { CORE_LINES_EN, PREFIXES_EN, SUFFIXES_EN } from './oracleMessagesEn'
 
 /*============================================================================*\
   oracleMessageGenerator.ts — [ไฟล์ใหม่] เครื่องปั้นข้อความให้กำลังใจ "1,000+ แบบไม่ซ้ำ"
@@ -332,8 +333,14 @@ export const COMBINATIONS_PER_MOOD: Record<Mood, number> = Object.fromEntries(
 
 export const TOTAL_COMBINATIONS = MOODS.reduce((sum, m) => sum + COMBINATIONS_PER_MOOD[m], 0)
 
-function pick<T>(pool: T[], rng: () => number): T {
-  return pool[Math.floor(rng() * pool.length)]
+function pickIndex(length: number, rng: () => number): number {
+  return Math.floor(rng() * length)
+}
+
+/** [launch-run-3 งาน A] สำหรับเทส: คลังทั้งสองภาษา */
+export const ORACLE_POOLS = {
+  th: { PREFIXES, CORE_LINES, SUFFIXES },
+  en: { PREFIXES: PREFIXES_EN, CORE_LINES: CORE_LINES_EN, SUFFIXES: SUFFIXES_EN },
 }
 
 /**
@@ -341,11 +348,13 @@ function pick<T>(pool: T[], rng: () => number): T {
  * seedKey เดิม (เช่น `${moodEntry.id}-${card.id}`) จะได้ข้อความเดิมเป๊ะเสมอ (deterministic)
  * เปลี่ยน seedKey (วันใหม่/ไพ่ใหม่) จะได้ข้อความชุดใหม่ที่ต่างออกไปตามอารมณ์นั้นจริงๆ
  */
-export function generateOracleMessage(card: OracleCard, mood: Mood, seedKey: string): string {
+export function generateOracleMessage(card: OracleCard, mood: Mood, seedKey: string, language: 'th' | 'en' = 'th', cardTitle: string = card.title): string {
   const rng = seededRandom(seedKey)
-  const prefix = pick(PREFIXES[mood], rng)
-  const core = pick(CORE_LINES[mood], rng)
-  const suffix = pick(SUFFIXES[mood], rng)
+  // [launch-run-3 งาน A] สุ่ม index ครั้งเดียวจากคลังไทย แล้วหยิบตามภาษา (คลังอังกฤษเรียงตรงกันทุกช่อง)
+  const pool = ORACLE_POOLS[language]
+  const prefix = pool.PREFIXES[mood][pickIndex(PREFIXES[mood].length, rng)]
+  const core = pool.CORE_LINES[mood][pickIndex(CORE_LINES[mood].length, rng)]
+  const suffix = pool.SUFFIXES[mood][pickIndex(SUFFIXES[mood].length, rng)]
   // แยกเป็นบรรทัด — หน้าไพ่พิมพ์ทีละบรรทัดบนกระดาษที่คลี่ออก (OracleCardsPage)
-  return `${prefix} "${card.title}"\n${core}\n${suffix}`
+  return `${prefix} "${cardTitle}"\n${core}\n${suffix}`
 }

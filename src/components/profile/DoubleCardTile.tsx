@@ -64,7 +64,7 @@ export default function DoubleCardTile({ count, activeUntil }: { count: number; 
       ) : (
         <button type="button" className="double-tile__use" onClick={() => setConfirming(true)}>{tr('ใช้')}</button>
       ))}
-      {error && <small className="double-tile__error" role="alert">{error}</small>}
+      {error && <small className="double-tile__error" role="alert">{tr(error)}</small>}
     </div>
   )
 }

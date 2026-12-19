@@ -71,7 +71,7 @@ export default function CrossPollinationGame({ finish }: QuestGameProps) {
         <div className="qg-chips">
           {domains.map((d) => (
             <button key={d.id} className={`qg-chip${from === d.id ? ' is-active' : ''}`} onClick={() => setFrom(d.id)}>
-              {d.emoji} {d.label}
+              {d.emoji} {tr(d.label)}
             </button>
           ))}
         </div>
@@ -82,7 +82,7 @@ export default function CrossPollinationGame({ finish }: QuestGameProps) {
         <div className="qg-chips">
           {domains.map((d) => (
             <button key={d.id} className={`qg-chip${to === d.id ? ' is-active' : ''}`} onClick={() => setTo(d.id)}>
-              {d.emoji} {d.label}
+              {d.emoji} {tr(d.label)}
             </button>
           ))}
         </div>
@@ -111,7 +111,7 @@ export default function CrossPollinationGame({ finish }: QuestGameProps) {
           <div className="qg-chips" style={{ marginTop: 10 }}>
             {customDomains.map((d) => (
               <button key={d.id} type="button" className="qg-chip" onClick={() => removeSubject(d.id)} aria-label={tr('ลบวิชา {v0}', { v0: d.label })}>
-                {d.emoji} {d.label} ✕
+                {d.emoji} {tr(d.label)} ✕
               </button>
             ))}
           </div>

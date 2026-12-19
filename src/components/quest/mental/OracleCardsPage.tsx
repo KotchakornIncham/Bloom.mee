@@ -14,7 +14,7 @@ import '../../leaderboard/leaderboardRow.css'
 
 import { BADGE_ICONS, QUEST_ICONS } from '../../../config/iconAssets'
 import PageTour from '../../tour/PageTour'
-import { tr } from '../../../i18n/phrases'
+import { currentLanguage, tr } from '../../../i18n/phrases'
 
 /** กระดาษข้อความไพ่คลี่จนสุด (ms) — ต้องตรงกับแอนิเมชัน oracleUnroll ใน OracleCardsPage.css */
 const ORACLE_UNROLL_MS = 1100
@@ -42,7 +42,7 @@ export default function OracleCardsPage({ moodEntry, onComplete, onClose }: Orac
   const [selectedCard, setSelectedCard] = useState<OracleCard | null>(null)
 
   const affirmationText = selectedCard
-    ? generateOracleMessage(selectedCard, moodEntry.mood, `${moodEntry.id}-${selectedCard.id}`)
+    ? generateOracleMessage(selectedCard, moodEntry.mood, `${moodEntry.id}-${selectedCard.id}`, currentLanguage(), tr(selectedCard.title))
     : ''
 
   // เริ่มพิมพ์หลังกระดาษคลี่เสร็จ (ORACLE_UNROLL_MS) แล้วพิมพ์ไล่ทีละบรรทัด
@@ -187,7 +187,7 @@ export default function OracleCardsPage({ moodEntry, onComplete, onClose }: Orac
               <div className="lb-banner oracle-card__banner">{tr('ไพ่ของคุณวันนี้')}</div>
               <div className="oracle-card__header">
                 <span className="oracle-card__large-icon">{selectedCard.icon}</span>
-                <h2 className="oracle-card__large-title">{selectedCard.title}</h2>
+                <h2 className="oracle-card__large-title">{tr(selectedCard.title)}</h2>
               </div>
 
               {/* กระดาษม้วนคลี่ออก (แบบเดียวกับม้วนรางวัลก้าวเพื่อสุขภาพ) แต่เป็นกระดาษเรียบ ไม่มีเส้นขอบ/บรรทัด
@@ -203,7 +203,7 @@ export default function OracleCardsPage({ moodEntry, onComplete, onClose }: Orac
                     {isTypewriterDone && (
                       <div className="oracle-scroll__mission">
                         <span className="oracle-scroll__mission-label">{tr('⚡ ภารกิจ 2 นาทีวันนี้')}</span>
-                        <p className="oracle-scroll__mission-text">{selectedCard.twoMinuteTask}</p>
+                        <p className="oracle-scroll__mission-text">{tr(selectedCard.twoMinuteTask)}</p>
                       </div>
                     )}
                   </div>

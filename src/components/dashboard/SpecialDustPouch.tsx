@@ -73,7 +73,7 @@ export default function SpecialDustPouch({ onClose }: { onClose: () => void }) {
       >
         <img src={SPECIAL_DUST_ICON} alt="" />
       </button>
-      {stage === 'idle' && <p className="dust-pouch__hint">{error ?? tr('แตะถุงเพื่อโปรยผงวิบวับใส่ต้นไม้ ✨')}</p>}
+      {stage === 'idle' && <p className="dust-pouch__hint">{error ? tr(error) : tr('แตะถุงเพื่อโปรยผงวิบวับใส่ต้นไม้ ✨')}</p>}
 
       {stage !== 'idle' && (
         <div className="dust-pouch__stream" aria-hidden="true">

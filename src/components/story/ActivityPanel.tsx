@@ -70,7 +70,7 @@ export default function ActivityPanel({ onBack }: { onBack: () => void }) {
       ) : (
         groups.map((group) => (
           <div key={group.key}>
-            <div className="story-activity-group-label">{BUCKET_LABEL[group.key]}</div>
+            <div className="story-activity-group-label">{tr(BUCKET_LABEL[group.key])}</div>
             {group.items.map((item) => {
               const alreadyFollowing = isFollowing(item.actorId)
               const showFollowBtn = item.type === 'NEW_FOLLOWER' && !alreadyFollowing

@@ -25,8 +25,8 @@ export default function LearningGiftPopup() {
   const item = learningGift.kind === 'EXCHANGE_CARD' && learningGift.cardItemCode
     ? { image: ITEM_ICONS[learningGift.cardItemCode] ?? BADGE_ICONS.item, amount: '×1', label: exchangeCardLabel(learningGift.cardItemCode) }
     : learningGift.kind === 'BONUS_COINS'
-      ? { image: BADGE_ICONS.coins, amount: `+${learningGift.amount}`, label: 'เหรียญโบนัส' }
-      : { image: BADGE_ICONS.water, amount: `+${learningGift.amount}`, label: 'หยดน้ำ' }
+      ? { image: BADGE_ICONS.coins, amount: `+${learningGift.amount}`, label: tr('เหรียญโบนัส') }
+      : { image: BADGE_ICONS.water, amount: `+${learningGift.amount}`, label: tr('หยดน้ำ') }
   return (
     <RewardBurst
       onClose={() => {

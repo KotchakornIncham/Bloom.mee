@@ -1,5 +1,6 @@
 import type { MapDef } from '../../../../types.journey'
 import { generateMapRoute, type FeatureKind } from './mapgen/generateMapScene'
+import { tr } from '../../../../i18n/phrases'
 
 /*============================================================================*\
   mapPlaces — [ใหม่ตามที่ระบุ] ชื่อสถานที่ของแต่ละแผนที่ (ปราสาทหิน ป่าพิศวง ...) ที่เดียว
@@ -75,8 +76,14 @@ export function placesOf(mapDef: Pick<MapDef, 'id' | 'generated'>): (MapPlace & 
     const layout = generateMapRoute(mapDef.generated.seed)
     const pct = (v: number) => (v / layout.world) * 100
     return layout.features.flatMap((f) => (f.label
-      ? [{ id: f.id, text: f.label, icon: FEATURE_ICON[f.kind] ?? '📍', x: pct(f.x), y: pct(f.y), labelY: pct(f.y - f.r * 1.1) }]
+      ? [{ id: f.id, text: tr(f.label), icon: FEATURE_ICON[f.kind] ?? '📍', x: pct(f.x), y: pct(f.y), labelY: pct(f.y - f.r * 1.1) }]
       : []))
   }
-  return (PAINTED_PLACES[mapDef.id] ?? []).map((q) => ({ ...q, labelY: q.y }))
+  // [launch-run-3 A] แปลชื่อสถานที่ตามภาษาปัจจุบัน (ตารางเก็บเป็นไทย)
+  return (PAINTED_PLACES[mapDef.id] ?? []).map((q) => ({ ...q, text: tr(q.text), labelY: q.y }))
+}
+
+/** สำหรับทดสอบ: ชื่อสถานที่ทั้งหมด (แผนที่ภาพวาด) */
+export function allPaintedPlaceNames(): string[] {
+  return Object.values(PAINTED_PLACES).flatMap((list) => list.map((q) => q.text))
 }
