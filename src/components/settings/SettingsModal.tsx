@@ -758,7 +758,8 @@ function SubModalTemplate({ title, onClose, children }: { title: string, onClose
         <div className="settings-section" style={{ background: SETTINGS_SOFT_TINT }}>
           {children}
         </div>
-        <button type="button" onClick={onClose} className="settings-logout-btn" style={{ marginTop: 20 }}>
+        {/* [launch-run-3 G2-04] ปุ่มปิดลอยติดเหนือแถบเมนูล่าง (sticky) — เดิมจอ 360px แถบเมนูทับปุ่มจนต้องเลื่อนสุดหน้า */}
+        <button type="button" onClick={onClose} className="settings-logout-btn" data-testid="submodal-close" style={{ marginTop: 20, position: 'sticky', bottom: 'calc(var(--gpf-safe-bottom, 100px) + 8px)', zIndex: 1 }}>
           {t('common.close')}
         </button>
       </div>

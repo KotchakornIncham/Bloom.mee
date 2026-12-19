@@ -13,6 +13,7 @@ import { isQuestDoneNow } from '../../../../utils/questCompletion'
 import '../games.css'
 import './TenYearForest.css'
 import { formatDate, currentDateLanguage, bangkokDay } from '../../../../utils/dateFormat'
+import { bangkokDateString } from '../../../../utils/progression'
 import { tr } from '../../../../i18n/phrases'
 
 /*  ป่าแห่งสิบปี (Ten-Year Forest) → "ปฏิทินการเรียนรู้" ของแต่ละคน
@@ -31,10 +32,10 @@ const TEN_YEAR_FOREST_STREAK_DAYS = 21
 const REACTION_EMOJI = { good: '👍', neutral: '😐', bad: '👎' } as const
 const WEEKDAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส']
 
-const dayKey = (iso: string | Date) => {
-  const d = new Date(iso)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
+/** [launch-run-3 G2-07] คีย์วันตามเวลาไทย (Asia/Bangkok) ไม่ใช่โซนเวลาเครื่อง — ตรงกับ backend */
+const dayKey = (iso: string | Date) => bangkokDateString(new Date(iso))
+/** คีย์ของช่องปฏิทิน (ปี/เดือน/วันตรงตัว ไม่แปลงโซนเวลา) */
+const cellKey = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 const formatDayLong = (key: string) => formatDate(bangkokDay(key), currentDateLanguage(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 const formatTime = (iso: string) => formatDate(new Date(iso), currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
@@ -58,7 +59,7 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
   // eslint-disable-next-line react-hooks/purity -- เวลาตอนเปิดหน้า ใช้แยกอดีต/อนาคตและวันนี้
   const now = useMemo(() => Date.now(), [])
   const todayKey = dayKey(new Date(now))
-  const [month, setMonth] = useState(() => { const d = new Date(now); return { y: d.getFullYear(), m: d.getMonth() } })
+  const [month, setMonth] = useState(() => { const [y, m] = dayKey(new Date(now)).split('-').map(Number); return { y, m: m - 1 } })
   /** วันที่กดดูอยู่ (null = ปิดป็อปอัป) */
   const [selected, setSelected] = useState<string | null>(null)
   /** [เพิ่มตามที่ระบุ] ป็อปอัป "เป้าหมาย" / "สิ่งที่จะทบทวน" + เป้าหมายที่กดดูรายละเอียดอยู่ */
@@ -111,7 +112,7 @@ export default function TenYearForestGame({ exit, finish }: QuestGameProps) {
     const first = new Date(month.y, month.m, 1)
     const daysIn = new Date(month.y, month.m + 1, 0).getDate()
     const out: (string | null)[] = Array(first.getDay()).fill(null)
-    for (let d = 1; d <= daysIn; d++) out.push(dayKey(new Date(month.y, month.m, d)))
+    for (let d = 1; d <= daysIn; d++) out.push(cellKey(month.y, month.m, d))
     return out
   }, [month])
 

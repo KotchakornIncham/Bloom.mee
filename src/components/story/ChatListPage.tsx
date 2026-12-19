@@ -8,6 +8,7 @@ import { lastMessageAt, useChatThreads } from '../../utils/chatStore'
 import { WaterStreakChip } from '../friends/FriendWater'
 import UserAvatar from '../ui/UserAvatar'
 import { formatDate, currentDateLanguage } from '../../utils/dateFormat'
+import { isSameBangkokDay } from '../../utils/progression'
 import { tr } from '../../i18n/phrases'
 
 /*============================================================================*\
@@ -18,8 +19,8 @@ import { tr } from '../../i18n/phrases'
 function timeShort(iso: string): string {
   if (!iso) return ''
   const d = new Date(iso)
-  const now = new Date()
-  if (d.toDateString() === now.toDateString()) return formatDate(d, currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })
+  // [launch-run-3 G2-07] "วันนี้" ตามเวลาไทย ไม่ใช่โซนเวลาเครื่อง
+  if (isSameBangkokDay(d)) return formatDate(d, currentDateLanguage(), { hour: '2-digit', minute: '2-digit' })
   return formatDate(d, currentDateLanguage(), { day: 'numeric', month: 'short' })
 }
 
