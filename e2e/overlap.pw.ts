@@ -14,6 +14,9 @@ const VIEWPORTS = [{ w: 360, h: 740 }, { w: 390, h: 844 }, { w: 430, h: 932 }]
 const COMBOS = VIEWPORTS.flatMap((vp) => (['th', 'en'] as const).flatMap((lang) => (['light', 'dark'] as const).map((theme) => ({ vp, lang, theme }))))
 const ONLY = process.env.OVERLAP_ONLY?.split(',')
 const WITH_QUESTS = process.env.OVERLAP_QUESTS === '1'
+/** รันเฉพาะแท็บเควสเดียว (0,1,2…) — แบ่งรอบให้สั้น เครื่องหน่วยความจำน้อย · ข้ามหน้าหลักด้วย OVERLAP_SKIP_MAIN=1 */
+const ONLY_TAB = process.env.OVERLAP_TAB !== undefined ? Number(process.env.OVERLAP_TAB) : null
+const SKIP_MAIN = process.env.OVERLAP_SKIP_MAIN === '1'
 
 async function skip(page: Page, ms = 1500) {
   const until = Date.now() + ms
@@ -39,7 +42,7 @@ for (const { vp, lang, theme } of COMBOS) {
   const name = `${vp.w}x${vp.h}-${lang}-${theme}`
   if (ONLY && !ONLY.includes(name)) continue
   test.describe(`overlap ${name}`, () => {
-    test.use({ viewport: { width: vp.w, height: vp.h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+    test.use({ viewport: { width: vp.w, height: vp.h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, actionTimeout: 8000 })
     test(`no fixed bar covers controls · ${name}`, async ({ page }) => {
       test.setTimeout(WITH_QUESTS ? 15 * 60_000 : 5 * 60_000)
       await page.addInitScript((l) => {
@@ -47,10 +50,15 @@ for (const { vp, lang, theme } of COMBOS) {
         localStorage.setItem('bloom:language', JSON.stringify(l))
       }, lang)
       const results: Record<string, OverlapIssue[]> = {}
+      const partSuffix = `${WITH_QUESTS ? '-quests' : ''}${ONLY_TAB !== null ? `-tab${ONLY_TAB}` : ''}`
       const check = async (label: string) => {
+        console.log(`[H5] checking ${label}`)
         await page.waitForTimeout(500)
         const issues = await findOverlaps(page)
         results[label] = issues
+        // บันทึกทุกหน้า — ถ้าถูกปิดกลางคัน (หน่วยความจำ) ยังรู้ว่าตรวจถึงไหนแล้ว
+        mkdirSync(OUT, { recursive: true })
+        writeFileSync(`${OUT}/overlap-${name}${partSuffix}.partial.json`, JSON.stringify(results, null, 2))
         if (issues.length) await page.screenshot({ path: `${SHOTS}/h5-${name}-${label.replace(/[^\w-]+/g, '_')}.png` }).catch(() => {})
       }
 
@@ -72,6 +80,7 @@ for (const { vp, lang, theme } of COMBOS) {
       await skip(page, 3000)
       expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe(theme)
 
+      if (!SKIP_MAIN) {
       await check('home')
 
       await page.locator('[data-tour="home-settings"]').first().click().catch(() => {})
@@ -106,13 +115,22 @@ for (const { vp, lang, theme } of COMBOS) {
       await skip(page, 800)
       await check('story-chat-thread')
       await goHome(page)
+      }
 
       if (WITH_QUESTS) {
         const openTab = async (tab: number) => {
-          await goHome(page)
-          await page.locator('[data-tour="nav-quests"] a').click()
-          await skip(page, 1500)
-          await page.locator('.quest-floating-menu button').nth(tab).click().catch(() => {})
+          // เมนูเควสลอยเป็นปุ่มสลับ (กดซ้ำ = ปิด) → ลองจนกว่าหน้าเควสหมวดนั้นจะเปิดจริง
+          for (let attempt = 0; attempt < 3; attempt++) {
+            await goHome(page)
+            await page.locator('[data-tour="nav-quests"] a').click().catch(() => {})
+            const btn = page.locator('.quest-floating-menu button').nth(tab)
+            if (!(await btn.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false))) {
+              await skip(page, 800)
+              continue
+            }
+            await btn.click().catch(() => {})
+            if (await page.locator('.quest-section-root').waitFor({ state: 'visible', timeout: 5000 }).then(() => true).catch(() => false)) break
+          }
           await skip(page, 1500)
           await page.locator('[data-tour="learning-side-toggle"]').click({ timeout: 1000 }).catch(() => {})
         }
@@ -121,9 +139,12 @@ for (const { vp, lang, theme } of COMBOS) {
         const tabCount = await page.locator('.quest-floating-menu button').count()
         const itemSel = '.quest-gate-view__row, .learning-quest-map__node, .learning-quest-map__side-item'
         for (let tab = 0; tab < tabCount; tab++) {
+          if (ONLY_TAB !== null && tab !== ONLY_TAB) continue
           await openTab(tab)
           await check(`quests-tab${tab}`)
+          await page.screenshot({ path: `${SHOTS}/h5-${name}-quests-tab${tab}-overview.png` }).catch(() => {})
           const count = await page.locator(itemSel).count()
+          console.log(`[H5] tab ${tab}: ${count} quest entries`)
           for (let i = 0; i < count; i++) {
             if (i > 0) await openTab(tab)
             const item = page.locator(itemSel).nth(i)
@@ -137,7 +158,7 @@ for (const { vp, lang, theme } of COMBOS) {
       }
 
       mkdirSync(OUT, { recursive: true })
-      writeFileSync(`${OUT}/overlap-${name}${WITH_QUESTS ? '-quests' : ''}.json`, JSON.stringify(results, null, 2))
+      writeFileSync(`${OUT}/overlap-${name}${partSuffix}.json`, JSON.stringify(results, null, 2))
       const total = Object.values(results).reduce((n, l) => n + l.length, 0)
       console.log(`[H5] ${name}: ${Object.keys(results).length} screens, ${total} issues`)
       for (const [label, list] of Object.entries(results)) for (const it of list) console.log(`  ${label}: ${it.kind} ${it.target} ← ${it.by} @${it.rect}`)

@@ -28,8 +28,10 @@
 
 .quest-floating-menu {
   position: absolute;
-  bottom: calc(var(--nav-height) + 8px);
-  left: 0;                   /* [แก้] ตรงกับปุ่ม "เควส" ซึ่งเป็นปุ่มซ้ายสุดของแถบพอดี */
+  /* [launch-run-4 H5] แบนเนอร์โหมดทดลองอยู่เหนือแถบเมนู (สูง --demo-banner-h + ระยะห่าง) — เดิมบังปุ่ม "ด้านสุขภาพจิต"
+     ยกเมนูขึ้นพ้นแบนเนอร์ (ไม่มีแบนเนอร์ = --demo-banner-h เป็น 0 ตำแหน่งเดิม) */
+  bottom: calc(var(--nav-height) + 8px + var(--demo-banner-h, 0px) * 1.35);
+  left: 0;                  /* [แก้] ตรงกับปุ่ม "เควส" ซึ่งเป็นปุ่มซ้ายสุดของแถบพอดี */
   display: flex;
   flex-direction: column;
   gap: 4px;
