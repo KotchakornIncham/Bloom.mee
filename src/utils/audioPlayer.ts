@@ -1,4 +1,5 @@
-import { isSfxSuppressed } from './sfxGate'
+import { isSfxSuppressed, setSfxLevel } from './sfxGate'
+import { suspendUiSounds } from './uiSounds'
 import { createTrackedAudio, isMissingSourceError, isSoundMissing, markSoundMissing } from './soundAvailability'
 /**
  * audioPlayer.ts
@@ -87,9 +88,15 @@ let lastSpecialSfxAt = 0
 export function markSpecialSfx(): void { lastSpecialSfxAt = performance.now() }
 export function msSinceSpecialSfx(): number { return performance.now() - lastSpecialSfxAt }
 
+/** [H7] ความดังที่ขอเป็น 0 (เช่น sfxVolume × 0.5 ตอน sfxVolume = 0) = ไม่เล่นเลย
+ *  ไม่ใช่เล่นที่ volume 0 — iOS ไม่สน HTMLAudioElement.volume จะดังเต็มเสมอ */
+function isSilent(volume: number | undefined): boolean {
+  return volume !== undefined && !(volume > 0)
+}
+
 export function playSfx(key: SfxKey, options: PlaySfxOptions = {}): void {
   if (key !== 'CLICK') markSpecialSfx()
-  if (options.enabled === false || isSfxSuppressed()) return
+  if (options.enabled === false || isSfxSuppressed() || isSilent(options.volume)) return
   // [แก้ตามที่ระบุ] เสียงพิมพ์ใช้เสียงสังเคราะห์ชุดใหม่ (ติ๊กนุ่มๆ) แทนไฟล์ keypress.mp3 เดิม
   if (key === 'KEYPRESS') {
     uiSounds.keypress(options.enabled, options.volume)
@@ -198,7 +205,7 @@ export function resumeLoopingSfx(): void {
 }
 
 export function startLoopingSfx(key: SfxKey, options: PlaySfxOptions = {}): void {
-  if (options.enabled === false || isSfxSuppressed()) return
+  if (options.enabled === false || isSfxSuppressed() || isSilent(options.volume)) return
   const fileName = SFX_FILES[key]
   if (!fileName || isSoundMissing(fileName)) return
 
@@ -227,7 +234,39 @@ export function stopLoopingSfx(key: SfxKey): void {
     audio.pause()
     audio.currentTime = 0
     pausedLoops.delete(audio)
+    silencedLoops.delete(audio)
   }
+}
+
+/** เสียงวนที่ถูกหยุดเพราะผู้ใช้เลื่อนเสียงเอฟเฟกต์เป็น 0 — เล่นต่อเมื่อเลื่อนกลับขึ้น (ถ้าหน้านั้นยังเปิดอยู่) */
+const silencedLoops = new Set<HTMLAudioElement>()
+
+/**
+ * [launch-run-4 H7] ใช้ระดับเสียงเอฟเฟกต์ใหม่ "ทันที" กับเสียงที่กำลังเล่นอยู่ด้วย ไม่ใช่แค่เสียงถัดไป
+ * 0 → หยุดเสียงสั้นที่ค้าง, หยุด+mute เสียงวน (ไฟ/ป่า), พัก AudioContext ของเสียงสังเคราะห์
+ * >0 → เล่นเสียงวนที่หยุดไว้ต่อ (เสียงสั้นตัวถัดไปเล่นตามปกติ)
+ * AudioProvider เรียกทุกครั้งที่ settings.sfxVolume เปลี่ยน (รวมตอนโหลดหน้าจากค่าที่บันทึกไว้)
+ */
+export function applySfxLevel(level: number): void {
+  setSfxLevel(level)
+  if (!(level > 0)) {
+    stopAllSfx()
+    loopingAudio.forEach((audio) => {
+      audio.muted = true
+      if (!audio.paused) {
+        audio.pause()
+        silencedLoops.add(audio)
+      }
+    })
+    synthCtx?.suspend().catch(() => {})
+    suspendUiSounds()
+    return
+  }
+  loopingAudio.forEach((audio) => { audio.muted = false })
+  if (typeof document === 'undefined' || !document.hidden) {
+    silencedLoops.forEach((audio) => { audio.play().catch(() => {}) })
+  }
+  silencedLoops.clear()
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

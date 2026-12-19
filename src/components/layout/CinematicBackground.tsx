@@ -222,7 +222,8 @@ export default function CinematicBackground({
      ปลดล็อกเสียงได้ก็ต่อเมื่อ soundEnabled=true เท่านั้น (ถ้าผู้ใช้ปิดเสียงไว้ตั้งแต่แรก
      ไม่ต้อง unlock อะไรเลย รอจนกว่าจะเปิดเสียงใน SettingsModal แล้วค่อย unlock รอบถัดไป) */
   useEffect(() => {
-    if (!soundEnabled) return
+    // [H7] เพลง 0 ก็ไม่ปลดล็อก/ไม่เริ่มเล่น (เดิมคลิกแรกเล่นเสียงแวดล้อม + เปิดเสียงวิดีโอแม้ตั้ง 0)
+    if (!soundEnabled || !(musicVolume > 0)) return
     const enableAudio = () => {
       if (audioRef.current && !audioEnabled) {
         audioRef.current.play().then(() => setAudioEnabled(true)).catch(() => {})
@@ -238,22 +239,25 @@ export default function CinematicBackground({
       window.removeEventListener('click', enableAudio)
       window.removeEventListener('touchstart', enableAudio)
     }
-  }, [audioEnabled, soundEnabled])
+  }, [audioEnabled, soundEnabled, musicVolume])
 
   // [ข้อกำหนดข้อ 3] เชื่อมระบบเสียงของพื้นหลัง (ambient audio + วิดีโอ) เข้ากับ
   // soundEnabled จาก SettingsModal โดยตรง — ปิดเสียงคือปิดจริง ไม่ใช่แค่ volume ต่ำ
   useEffect(() => {
     const effectiveVolume = soundEnabled ? Math.min(1, Math.max(0, musicVolume / 100)) * 0.5 : 0 // เบาไว้ก่อนเสมอ (แวดล้อม ไม่ใช่เพลงหลัก)
+    // [launch-run-4 H7] เพลง 0 = หยุดจริง + muted (iOS ไม่สน .volume ถ้าแค่ตั้ง 0 จะยังดังเต็ม)
+    const silent = !(effectiveVolume > 0)
     if (audioRef.current) {
       audioRef.current.volume = effectiveVolume
-      if (!soundEnabled) {
+      audioRef.current.muted = silent
+      if (silent) {
         audioRef.current.pause()
       } else if (audioEnabled) {
         audioRef.current.play().catch(() => {})
       }
     }
     if (videoRef.current) {
-      videoRef.current.muted = !soundEnabled || !audioEnabled
+      videoRef.current.muted = silent || !audioEnabled
       videoRef.current.volume = effectiveVolume
     }
   }, [musicVolume, soundEnabled, audioEnabled, videoSrc]) // videoSrc: <video> ถูก remount ใหม่ ต้องตั้งเสียงซ้ำ
@@ -270,14 +274,14 @@ export default function CinematicBackground({
         audioRef.current?.pause()
       } else {
         videoRef.current?.play().catch(() => {})
-        if (soundEnabled && audioEnabled) {
+        if (soundEnabled && audioEnabled && musicVolume > 0) {
           audioRef.current?.play().catch(() => {})
         }
       }
     }
     document.addEventListener('visibilitychange', handleVisibilityChange)
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
-  }, [soundEnabled, audioEnabled])
+  }, [soundEnabled, audioEnabled, musicVolume])
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 0, overflow: 'hidden', background: `linear-gradient(160deg,${BG_9},${BG_10})` }}>

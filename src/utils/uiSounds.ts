@@ -31,6 +31,12 @@ function getAudioContext(): AudioContext | null {
   return sharedCtx
 }
 
+/** [launch-run-4 H7] เสียงเอฟเฟกต์ถูกเลื่อนเป็น 0 → พัก AudioContext ทันที (โทนที่กำลังจางอยู่เงียบด้วย)
+ *  เสียงถัดไปถูกกันที่ isSfxSuppressed() อยู่แล้ว และ getAudioContext() จะ resume ให้เองเมื่อเปิดเสียงกลับ */
+export function suspendUiSounds(): void {
+  if (sharedCtx && sharedCtx.state === 'running') sharedCtx.suspend().catch(() => {})
+}
+
 interface ToneOptions {
   frequency: number
   duration: number

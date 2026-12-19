@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAppContext } from './AppContext'
 import { setUiSoundsMuted } from '../utils/uiSounds'
-import { playSfx, msSinceSpecialSfx, markSpecialSfx } from '../utils/audioPlayer'
+import { playSfx, msSinceSpecialSfx, markSpecialSfx, applySfxLevel } from '../utils/audioPlayer'
 import { isSfxSuppressed } from '../utils/sfxGate'
 import { createTrackedAudio, isMissingSourceError, isSoundMissing, markSoundMissing } from '../utils/soundAvailability'
 
@@ -58,12 +58,21 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     setUiSoundsMuted(isMuted)
   }, [isMuted])
 
+  // [launch-run-4 H7] เสียงเอฟเฟกต์ 0 = เงียบจริงทั้งระบบทันที (รวมเสียงสังเคราะห์และเสียงวนที่เล่นค้าง)
+  // ค่ามาจาก settings ที่บันทึกไว้ → ตั้งตั้งแต่ mount ก่อนผู้ใช้จะกดอะไร
+  useEffect(() => {
+    applySfxLevel(settings.sfxVolume)
+  }, [settings.sfxVolume])
+
   // ปรับ volume ของ BGM ตาม settings.musicVolume ทุกครั้งที่เปลี่ยน + pause ทันทีถ้าโดน mute
+  // [H7] เพลง 0 = หยุด + muted (iOS ไม่สน .volume ถ้าแค่ตั้ง volume 0 จะยังดังเต็ม)
   useEffect(() => {
     const bgm = bgmRef.current
     if (!bgm) return
+    const musicSilent = !(settings.musicVolume > 0)
     bgm.volume = Math.min(1, Math.max(0, settings.musicVolume / 100))
-    if (isMuted || bgmSuspended) {
+    bgm.muted = musicSilent
+    if (isMuted || bgmSuspended || musicSilent) {
       bgm.pause()
     } else if (bgm.paused && !autoplayBlocked) {
       bgm.play().catch(() => {})
@@ -76,13 +85,14 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   // click/touch ครั้งแรกที่ไหนก็ได้ในเอกสาร แล้วค่อยเล่นตอนนั้นแทน
   useEffect(() => {
     const bgm = bgmRef.current
-    if (!bgm || isMuted) return
+    // [H7] เพลงที่บันทึกไว้เป็น 0 → ไม่เริ่มเล่นตอนโหลด (เลื่อนขึ้นเมื่อไร effect ด้านบนเล่นให้เอง)
+    if (!bgm || isMuted || !(settings.musicVolume > 0)) return
     bgm.play().catch(() => setAutoplayBlocked(true))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
-    if (!autoplayBlocked || isMuted) return
+    if (!autoplayBlocked || isMuted || !(settings.musicVolume > 0)) return
 
     const tryStartOnInteraction = () => {
       if (bgmSuspended) return
@@ -99,7 +109,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('click', tryStartOnInteraction)
       document.removeEventListener('touchstart', tryStartOnInteraction)
     }
-  }, [autoplayBlocked, isMuted, bgmSuspended])
+  }, [autoplayBlocked, isMuted, bgmSuspended, settings.musicVolume])
 
   /* [แก้ตามที่ระบุ] เสียงคลิกเดียวกันทั้งระบบ — กดปุ่ม/ลิงก์/ตัวเลือกที่ไหนก็ได้ยินเสียงคลิกเดียวกัน
      ฟังที่ document จุดเดียว · รอให้ handler ของปุ่มทำงานก่อน (setTimeout 0) ถ้าปุ่มนั้นเล่นเสียงของตัวเอง

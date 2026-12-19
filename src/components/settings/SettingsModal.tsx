@@ -214,11 +214,11 @@ export default function SettingsModal({
         </Section>
 
         <Section label={t('settings.music')} index={2} accent={theme.accent}>
-          <VolumeSlider value={musicVolume} onChange={v => onUpdateSettings({ musicVolume: v })} accent={theme.accent} />
+          <VolumeSlider value={musicVolume} onChange={v => onUpdateSettings({ musicVolume: v })} accent={theme.accent} label={t('settings.music')} testId="volume-music" />
         </Section>
 
         <Section label={t('settings.sfx')} index={3} accent={theme.accent}>
-          <VolumeSlider value={sfxVolume} onChange={v => onUpdateSettings({ sfxVolume: v })} accent={theme.accent} />
+          <VolumeSlider value={sfxVolume} onChange={v => onUpdateSettings({ sfxVolume: v })} accent={theme.accent} label={t('settings.sfx')} testId="volume-sfx" />
         </Section>
 
         {/* [เพิ่มรอบนี้] สลับโหมดเคร่งครัด/ปกติ — ใช้สไตล์ปุ่มสลับเดียวกับ "เสียงทั้งหมด" ด้านบน
@@ -624,8 +624,8 @@ function Section({ label, children, index, full = false }: SectionProps) {
   )
 }
 
-interface VolumeSliderProps { value: number; onChange: (value: number) => void; accent: string }
-function VolumeSlider({ value, onChange }: VolumeSliderProps) {
+interface VolumeSliderProps { value: number; onChange: (value: number) => void; accent: string; label: string; testId: string }
+function VolumeSlider({ value, onChange, label, testId }: VolumeSliderProps) {
   const prevVal = useRef(value)
   const [pulse, setPulse] = useState(false)
   useEffect(() => {
@@ -637,7 +637,7 @@ function VolumeSlider({ value, onChange }: VolumeSliderProps) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44 }}>
       <span className={pulse ? 'speaker-pulse' : ''} style={{ fontSize: 24, display: 'inline-block', transition: 'none', width: 30, textAlign: 'center' }}>{speakerIcon}</span>
-      <input type="range" min={0} max={100} value={value} onChange={e => onChange(Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--fixed-white)', height: 8 }} />
+      <input type="range" min={0} max={100} value={value} aria-label={label} data-testid={testId} onChange={e => onChange(Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--fixed-white)', height: 8 }} />
       <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', width: 34, textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-display)' }}>{value}%</span>
     </div>
   )
