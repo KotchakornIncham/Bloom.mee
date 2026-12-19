@@ -101,6 +101,9 @@ export function toProfilePatchBody(patch: Partial<UserData>): Record<string, unk
   const body: Record<string, unknown> = {}
   for (const key of PROFILE_PATCH_KEYS) {
     const value = patch[key]
+    // [launch-run-4 H3] ลบ bio (ช่องว่าง/null) ต้องส่งไปจริง — เดิมถูกตัดทิ้ง bio เก่าจึงค้างอยู่ให้คนอื่นเห็น
+    // ส่ง '' (backend เดิมเก็บ '' · backend รอบ 4 แปลงเป็น null) แทน null ที่ backend เดิมตอบ 400
+    if (key === 'bio' && 'bio' in patch && (value === null || value === '')) { body.bio = ''; continue }
     if (value === null || value === undefined || value === '') continue
     body[key] = value
   }

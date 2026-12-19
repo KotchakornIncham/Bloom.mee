@@ -7,6 +7,9 @@ import { useSocialProfiles } from '../../hooks/useSocialProfiles'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import UserAvatar from '../ui/UserAvatar'
 import { tr } from '../../i18n/phrases'
+import { useQuery } from '@tanstack/react-query'
+import { queryKeys } from '../../services/queryKeys'
+import { getPublicProfile } from '../../services/api/user.api'
 
 /*============================================================================*\
   OtherProfileView — [ใหม่ — ข้อ 9/10/11/15] หน้าโปรไฟล์ "คนอื่น" เปิดจาก list เพื่อน/
@@ -33,6 +36,14 @@ export default function OtherProfileView({ userId, username, onBack, onViewTree,
   const FOLLOW_LABEL = { none: 'ติดตาม', followsYou: 'ติดตามกลับ', following: 'กำลังติดตาม', friend: 'เพื่อน ✓' } as const
   const { resolve } = useSocialProfiles()
   const profile = resolve(userId)
+  // [launch-run-4 H3] bio ที่เจ้าของเขียนไว้ — ดึงจาก GET /users/:id (backend คุมสิทธิ์: ส่วนตัว/บล็อก = ไม่มี bio)
+  const { data: publicProfile } = useQuery({
+    queryKey: queryKeys.publicProfile(userId),
+    queryFn: () => getPublicProfile(userId),
+    staleTime: 60_000,
+    retry: false,
+  })
+  const bio = publicProfile?.bio ?? null
   const player = profile.player
   const publicPosts = useMemo(
     () => posts.filter((p) => p.userId === userId && !p.isAnonymous),
@@ -52,6 +63,10 @@ export default function OtherProfileView({ userId, username, onBack, onViewTree,
         <div className="story-avatar story-avatar--lg"><UserAvatar avatarUrl={avatarUrl} fallback={username.trim().charAt(0).toUpperCase() || '?'} /></div>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--fs-xl)', color: 'var(--g800)' }}>{username}</div>
       </div>
+
+      {bio && (
+        <p className="other-profile__bio" data-testid="other-profile-bio" data-user-content>{bio}</p>
+      )}
 
       <div style={{ display: 'flex', gap: 10, marginBottom: 22, flexWrap: 'wrap' }}>
         {/* [แก้ตามที่ระบุ] ติดตามแล้วแต่เขายังไม่ติดตามกลับ = "กำลังติดตาม" · ติดตามกันทั้งสองฝ่าย = เพื่อน */}

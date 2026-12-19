@@ -841,3 +841,14 @@ button.story-tag { cursor: pointer; font-family: inherit; }
 
 /* [แก้ตามที่ระบุ] หยดน้ำ + จำนวนวันที่รดน้ำให้กัน ชิดมุมบนขวาของหัวห้องแชท */
 .story-chat__head .fw-badge-wrap { margin-left: auto; }
+
+/* [launch-run-4 H3] bio ในหน้าโปรไฟล์คนอื่น — ข้อความผู้ใช้ แสดงเป็นข้อความล้วน (React escape) ขึ้นบรรทัดตามที่พิมพ์ */
+.other-profile__bio {
+  margin: -6px 0 18px;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--lb-card-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-theme="dark"] .other-profile__bio { color: var(--fixed-white); }

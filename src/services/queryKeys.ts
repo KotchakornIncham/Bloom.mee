@@ -7,6 +7,8 @@
 
 export const queryKeys = {
   me: ['me'] as const,
+  /** [launch-run-4 H3] GET /users/:id ของคนอื่น (bio) */
+  publicProfile: (userId: string) => ['public-profile', userId] as const,
   progression: ['progression'] as const,
   tree: ['tree'] as const,
   questLogs: (dateKey?: string) => (dateKey ? (['quest-logs', dateKey] as const) : (['quest-logs'] as const)),

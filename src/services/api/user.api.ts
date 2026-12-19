@@ -378,3 +378,29 @@ async function uploadAvatarDataUrl(dataUrl: string): Promise<string> {
   if (!upload.ok) throw new ApiError(upload.status, 'อัปโหลดรูปโปรไฟล์ไม่สำเร็จ ลองอีกครั้ง')
   return publicUrl
 }
+/* [launch-run-4 H3] โปรไฟล์สาธารณะของคนอื่น (GET /users/:id) — ใช้แสดง bio ในหน้าโปรไฟล์คนอื่น
+ *  เดิมหน้า OtherProfileView ประกอบข้อมูลจากกระดานอันดับ/โพสต์เท่านั้น ไม่เคยเรียก endpoint นี้ bio จึงไม่เคยถึงคนอื่น
+ *  backend คุมสิทธิ์เอง: โปรไฟล์ส่วนตัว = 403 (คืน null ที่นี่) · บล็อกกันอยู่ = bio เป็น null */
+export interface PublicProfile {
+  id: string
+  username: string | null
+  avatarUrl: string | null
+  bio: string | null
+}
+
+export async function getPublicProfile(userId: string): Promise<PublicProfile | null> {
+  if (isMockMode()) {
+    await mockDelay(60)
+    const me = getDb().user
+    // ข้อมูลจำลองไม่มี bio ของผู้เล่นคนอื่น — ไม่แต่งขึ้นเอง
+    return me.id === userId ? { id: me.id, username: me.username, avatarUrl: me.avatarUrl ?? null, bio: me.bio ?? null } : null
+  }
+  try {
+    const raw = await http.get<Record<string, unknown>>(`/users/${encodeURIComponent(userId)}`)
+    const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v : null)
+    return { id: String(raw.id ?? userId), username: str(raw.username), avatarUrl: str(raw.avatarUrl), bio: str(raw.bio) }
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 403 || e.status === 404)) return null
+    throw e
+  }
+}
