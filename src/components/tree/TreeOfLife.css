@@ -167,7 +167,8 @@
   background: var(--ti-bg);
   color: var(--ti-text);
 }
-.tree-of-life__tooltip-sub { font-size: 13px; color: var(--ti-text); opacity: .75; }
+/* [launch-run-5 J2] opacity .75 → มืด 4.44:1 บน --g700 → .85 */
+.tree-of-life__tooltip-sub { font-size: 13px; color: var(--ti-text); opacity: .85; }
 .tree-of-life__tooltip-title { font-size: 20px; margin-top: 2px; color: var(--ti-text); }
 
 .tree-of-life__tooltip-close {
