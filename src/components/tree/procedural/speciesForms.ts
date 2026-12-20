@@ -26,6 +26,8 @@ export interface FormInput {
   width?: number
   /** ต่อผู้ใช้: ชั้นกิ่งสน / ทางใบปาล์ม / ลำไผ่ เพิ่ม-ลด (ไม่ใส่ = 0) */
   countShift?: number
+  /** ความแน่นของใบตามขั้นใบ (growthStages LEAF_FILL_BY_STAGE 0.45-1) — ไม่ใส่ = 1 */
+  leafFill?: number
 }
 
 export interface FormOutput {
@@ -61,8 +63,15 @@ const angleOf = (dx: number, dy: number) => Math.atan2(dx, dy)
 
 /* ── สนไซเปรส: ทรงเสาเรียวยอดแหลม (เปลวเทียน) ใบเข็มชี้ขึ้น — ระเบียบ มุ่งตรงสู่เป้าหมาย ── */
 function columnOrCone(inp: FormInput, cone: boolean): FormOutput {
-  const { species: sp, level, rand, leafLength, widthOf, compact } = inp
+  const { species: sp, level, rand, widthOf, compact } = inp
   const g = (level - 1) / 7
+  // [launch-run-5 J4] ไซเปรส/สปรูซ: ขั้น 1 ใบเข็มสั้นและน้อยมาก ก้อนพุ่มเล็ก → ขั้น 8 เต็มที่เท่าเดิม
+  // (ทรงกรวย/เสา ความกว้างตามความสูง และตำแหน่งชั้นกิ่งคงเดิม — ขยายแค่ขนาด/จำนวนใบ)
+  const leafGrow = 0.4 + 0.6 * g
+  const leafLength = inp.leafLength * leafGrow
+  // ก้อนพุ่มย่อน้อยกว่าใบ (0.45 ทำให้สปรูซกลายเป็นลูกกลมเรียงกัน เห็นช่องโหว่) — ทรงเงาคงเดิม
+  const clumpGrow = 0.72 + 0.28 * g
+  const needleShare = (0.3 + 0.7 * g) * (inp.leafFill ?? 1)
   const H = FULL_HEIGHT * (0.42 + 0.58 * g)
   // [แก้ตามที่ระบุ] ไซเปรส: ยกพุ่มขึ้นให้เห็นลำต้นด้านล่างชัดขึ้น (เดิม 3.5% ของความสูง พุ่มคลุมจนมองไม่เห็นลำต้น)
   const y0 = H * (cone ? 0.1 : 0.13)
@@ -119,18 +128,19 @@ function columnOrCone(inp: FormInput, cone: boolean): FormOutput {
   for (let y = y0 + clumpStep; y < clumpTop; y += clumpStep) {
     const w = width(y)
     // ก้อนอยู่ลึกในทรง (ขอบก้อนไม่เกิน 75% ของความกว้าง) — ใบเข็มคลุมขอบ ไม่เห็นเป็นลอนกลมๆ
+    // จัดวางด้วยขนาดก้อนเต็ม (จำนวน/ตำแหน่งก้อนเท่าเดิม) แล้วค่อยย่อขนาดที่วาดตามขั้น
     const r = cone ? Math.min(w * 0.42, clumpStep * 2) : Math.min(w * 0.6, clumpStep * 2.4)
-    if (r < leafLength * (cone ? 0.4 : 0.08)) continue
+    if (r < inp.leafLength * (cone ? 0.4 : 0.08)) continue
     const span = Math.max(0, w * 0.75 - r)
     const n = Math.max(1, Math.round((2 * span) / r) + 1)
     for (let i = 0; i < n; i++) {
       const x = n === 1 ? 0 : -span + (i / (n - 1)) * 2 * span
-      clumps.push({ position: [x, y, 0], radius: r, color: shade(sp.leafColors[0], -0.06 + (rand() - 0.5) * 0.04) })
+      clumps.push({ position: [x, y, 0], radius: r * clumpGrow, color: shade(sp.leafColors[0], -0.06 + (rand() - 0.5) * 0.04) })
     }
   }
 
   // ใบเข็มเต็มทรง: ไซเปรสชี้ขึ้น-ออกนิดๆ / สปรูซชี้ออก-ลงตามกิ่ง
-  const count = Math.round((compact ? 0.6 : 1) * (300 + level * (cone ? 230 : 220)))
+  const count = Math.round((compact ? 0.6 : 1) * (300 + level * (cone ? 230 : 220)) * needleShare)
   for (let i = 0; i < count; i++) {
     // ไซเปรส: กระจายใบเข็มถึงยอดสุดสม่ำเสมอ (สปรูซยังเน้นช่วงล่างเหมือนเดิม)
     const y = y0 + Math.pow(rand(), cone ? 1.15 : 1) * (H - y0) * (cone ? 1 : 0.995)
@@ -238,7 +248,8 @@ function bamboo(inp: FormInput): FormOutput {
   const branches: BranchSegment[] = []
   const leaves: TreeLeaf[] = []
   const flutterable: number[] = []
-  const culms = Math.max(1, Math.min(9, 1 + Math.floor(level * 1.1) + (level >= 3 ? inp.countShift ?? 0 : 0)))
+  // [launch-run-5 J4] ผู้ใช้ที่ได้ countShift ติดลบ เดิมขั้น 3 มีลำน้อยกว่าขั้น 2 (3 → 2 ลำ) — ไม่ให้ต่ำกว่าจำนวนลำของขั้น 2
+  const culms = Math.max(level >= 3 ? 3 : 1, Math.min(9, 1 + Math.floor(level * 1.1) + (level >= 3 ? inp.countShift ?? 0 : 0)))
   const r = 0.1 * (0.6 + 0.4 * g)
   let minX = 0, maxX = 0
   for (let c = 0; c < culms; c++) {

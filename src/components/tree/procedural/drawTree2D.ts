@@ -1,3 +1,4 @@
+import { daisyFactorOfLevel, grassLushOfLevel } from './growthStages'
 import { seededRandom } from '../../../utils/seededRandom'
 import { shade, type LeafShape, type TreeModel } from './buildTreeModel'
 import { pointOnBranch, type Vec3 } from './generateTree'
@@ -294,8 +295,10 @@ export function buildMeadow(
 
   const inPlot = (): [number, number, number] => visiblePlotPoint(p, width, rand)
 
-  const lush = 0.5 + (level / 100) * 0.5
-  const bladeBase = Math.max(height * 0.022, p.ry * 0.55) * (0.9 + (level / 100) * 0.2) * (1 - dry * 0.45)
+  // [launch-run-5 J4] ความหนาแน่น/ความสูงหญ้า/ดอกเดซี่ใช้ 8 ขั้นเดียวกับลำต้น (growthStages.ts)
+  const lush = grassLushOfLevel(Math.max(1, level))
+  const grown = (lush - 0.5) / 0.5 // 0 (ขั้น 1) → 1 (ขั้น 8) — ความสูงหญ้า 90% → 110% เหมือนเดิม
+  const bladeBase = Math.max(height * 0.022, p.ry * 0.55) * (0.9 + grown * 0.2) * (1 - dry * 0.45)
   // พื้นที่แปลงที่เห็นในจอ ≈ ความกว้างจอ × ความสูงเฉลี่ยของแปลง
   const visibleArea = width * p.ry * 1.7
   // เพดานต่อ "หนึ่งจอ" — ฉากกว้างกว่าจอกี่เท่าก็ได้หญ้าเพิ่มตามนั้น (วาดทีละเฟรมเฉพาะส่วนที่อยู่ในจอ)
@@ -344,7 +347,7 @@ export function buildMeadow(
   for (const layer of [meadow.back, meadow.front]) layer.blades.sort((a, b) => a.y - b.y)
 
   // ดอกเดซี่บนแปลง: 0-45 ดอกตามเลเวล หายไปเมื่อดินเริ่มแห้ง
-  const flowers = Math.round((level / 100) * 45 * Math.max(0, 1 - dry * 2.5))
+  const flowers = Math.round(daisyFactorOfLevel(Math.max(1, level)) * 45 * Math.max(0, 1 - dry * 2.5))
   for (let i = 0; i < flowers; i++) {
     const [x, y, depth] = inPlot()
     layerOf(y).flowers.push({
@@ -459,6 +462,19 @@ export function drawBranches(ctx: CanvasRenderingContext2D, model: TreeModel, fi
     ctx.closePath()
     ctx.fillStyle = darkSide
     ctx.fill()
+    // [launch-run-5 J4] ไผ่: ขอบลำ 2 ชั้น — ขอบนอกสว่าง (ตัดกับพื้นมืด/กลางคืน) + เส้นในเข้ม (ตัดกับพื้นสว่าง/กลางวัน)
+    // ไม่ขึ้นกับธีม จึงไม่ต้องวาดใหม่ตอนสลับธีม · วาดก่อนเติมลำ → ลำทับครึ่งในของขอบ ทรงลำไม่เปลี่ยน
+    if (model.bark === 'bamboo' && b.depth === 0) {
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = shade(model.trunkColor, 0.35)
+      ctx.lineWidth = 3.4
+      ctx.stroke()
+      ctx.strokeStyle = shade(model.trunkColor, -0.5)
+      ctx.lineWidth = 1.4
+      ctx.stroke()
+      ctx.fillStyle = darkSide
+      ctx.fill()
+    }
     // หัวมนที่ปลายกิ่ง (ครึ่งวงกลมรัศมีเท่าปลายกิ่ง) — ปลายกิ่งจึงโค้งมน ไม่ตัดตรง/ไม่แหลม
     const [ex, ey] = toScreen(b.end, fit)
     const er = Math.hypot(left[steps][0] - right[steps][0], left[steps][1] - right[steps][1]) / 2

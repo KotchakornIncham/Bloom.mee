@@ -64,6 +64,10 @@ const SpeciesSheetPage = import.meta.env.DEV
 const HomeScenesPage = import.meta.env.DEV
   ? lazy(() => import('./experiments/home-scenes/HomeScenesPage'))
   : null
+// [dev only] launch-run-5 J4: ต้นไม้ 1 สายพันธุ์ × ขั้น 1/3/5/8 สำหรับ screenshot
+const GrowthSheetPage = import.meta.env.DEV
+  ? lazy(() => import('./experiments/growth-sheet/GrowthSheetPage'))
+  : null
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -118,6 +122,7 @@ export default function App() {
                     {TreeSheetPage && <Route path="/dev/tree-sheet" element={<TreeSheetPage />} />}
                     {SpeciesSheetPage && <Route path="/dev/species-sheet" element={<SpeciesSheetPage />} />}
                     {HomeScenesPage && <Route path="/dev/home-scenes" element={<HomeScenesPage />} />}
+                    {GrowthSheetPage && <Route path="/dev/growth-sheet" element={<GrowthSheetPage />} />}
                     {/* [launch-run-2 งาน F5] URL ที่ไม่มีอยู่จริง → หน้า 404 ของแอป (เดิมเด้งกลับหน้าแรกเงียบๆ) */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>

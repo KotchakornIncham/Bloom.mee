@@ -71,11 +71,14 @@ describe('16 MBTI × 3 dimensions × visual level 1-8 (T-B)', () => {
     }
   })
 
-  it('leaf fullness rises with the emotion level, but levels 1-8 are only 45% → 49% of the 1-100 scale (see DECISIONS-4 D4-T2)', () => {
-    const fills = LEVELS.map((n) => leafFillOf(levelOfStep(n)))
+  // [launch-run-5 J4] เดิม (D4-T2): ใบไล่เส้นตรง 1-100 → เลเวล 1-8 ได้แค่ 45% → 49%
+  // ตอนนี้ใบใช้ 8 ขั้นเดียวกับลำต้น (growthStages.ts) → เลเวลแรกของแต่ละขั้น 45% → 100%
+  it('leaf fullness follows the 8 trunk stages: 45% at stage 1 → 100% at stage 8 (launch-run-5 J4)', () => {
+    const fills = [1, 3, 6, 11, 21, 36, 56, 81].map((lv) => leafFillOf(lv))
     for (let i = 1; i < fills.length; i++) expect(fills[i]).toBeGreaterThan(fills[i - 1])
     expect(fills[0]).toBeCloseTo(0.45, 2)
-    expect(fills[7]).toBeLessThan(0.5)
+    expect(fills[7]).toBe(1)
+    expect(leafFillOf(100)).toBe(1)
   })
 
   it('the 4 groups really look different (species name / leaf shape per group)', () => {

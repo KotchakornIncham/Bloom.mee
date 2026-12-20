@@ -52,7 +52,8 @@ const SHAPE_TO_RAW_LETTER: Record<TreeShape, RawShapeLetter> = {
   4: 'B', // Explorers (SP)
 }
 
-const DEFAULT_SHAPE: TreeShape = 1
+/** [launch-run-5 J4] ไม่มี/ไม่รู้จัก MBTI → กลุ่ม 3 (SJ) ให้ตรงกับ buildTreeModel (เดิม 1 ไม่ตรงกันเอง) */
+const DEFAULT_SHAPE: TreeShape = 3
 
 function resolveShape(mbtiType: MbtiType | null | undefined): TreeShape {
   return (mbtiType && MBTI_SHAPE_MAP[mbtiType]) ?? DEFAULT_SHAPE

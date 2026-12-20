@@ -1,5 +1,6 @@
 import { MBTI_TREE_THEME, type MbtiType } from '../../../types'
 import { MBTI_SHAPE_MAP, toTrunkVisualLevel, trunkStageProgress, type TreeShape } from '../../../config/treeAssets'
+import { flowerFactorOfLevel, leafFillOfLevel } from './growthStages'
 import { seededRandom } from '../../../utils/seededRandom'
 import { generateTree, pointOnBranch, type BranchSegment, type TreeParams, type Vec3 } from './generateTree'
 import { shade, shadeHex } from './color'
@@ -52,9 +53,10 @@ function stageValue(table: number[], stage: number, progress: number): number {
   return a + (b - a) * progress
 }
 
-/** [แก้ตามที่ระบุ: ใบมี 100 เลเวล ผูกกับเควสจิตใจเท่านั้น] ความแน่นของใบ 45% (เลเวล 1) → 100% (เลเวล 100) */
+/** [แก้ตามที่ระบุ: ใบผูกกับเควสจิตใจเท่านั้น] ความแน่นของใบ 45% (ขั้น 1) → 100% (ขั้น 8)
+ *  [launch-run-5 J4] ใช้ 8 ขั้นเดียวกับลำต้น (growthStages.ts) แทนเส้นตรง 1-100 */
 export function leafFillOf(leafFlowerLevel: number): number {
-  return 0.45 + 0.55 * clamp01((leafFlowerLevel - 1) / 99)
+  return leafFillOfLevel(leafFlowerLevel)
 }
 
 /** รูปทรงต่อกลุ่ม MBTI — NT ตั้งตรงสูงโปร่ง, NF แผ่กิ่งอ่อนช้อย, SJ ทรงโดมกลม, SP กว้างแผ่ออก */
@@ -333,6 +335,8 @@ export function buildTreeModel({ mbtiType, trunkBranchLevel, leafFlowerLevel, co
   const face = faceFor(key)
   // ใบ (หมวดจิตใจ): ความหนาแน่นของพุ่มตามเลเวลจิตใจ 1-100 (ลำต้น/กิ่งโตตามหมวดการเรียนรู้)
   const emotionFill = leafFillOf(leafFlowerLevel)
+  // [launch-run-5 J4] จำนวนดอกตาม 8 ขั้น: ไม่มีดอกช่วงต้นกล้า เริ่มผลิที่ขั้น 4 แล้วเพิ่มขึ้นเรื่อยๆ
+  const flowerFactor = flowerFactorOfLevel(leafFlowerLevel)
   const shape: TreeShape = (mbtiType && MBTI_SHAPE_MAP[mbtiType]) || 3
   const traits = traitsOf(mbtiType)
   const theme = MBTI_TREE_THEME[mbtiType ?? 'INFP'] ?? MBTI_TREE_THEME.INFP
@@ -386,7 +390,7 @@ export function buildTreeModel({ mbtiType, trunkBranchLevel, leafFlowerLevel, co
   const flowerColors = species.flowers?.colors ?? theme.flowers
   // สน/ปาล์ม/ไผ่: ใบ/ใบเข็มยาวขึ้นตามเลเวลจิตใจ (เลเวลต่ำใบยังสั้น) — โครงต้นยังโตตามหมวดการเรียนรู้
   const formInput: FormInput = {
-    species, level: visualLevel, rand, leafLength: 0.5 * leafSize * (0.8 + 0.25 * emotionFill), widthOf, compact,
+    species, level: visualLevel, rand, leafLength: 0.5 * leafSize * (0.8 + 0.25 * emotionFill), widthOf, compact, leafFill: emotionFill,
     width: variety.width, countShift: variety.countShift,
   }
 
@@ -395,7 +399,7 @@ export function buildTreeModel({ mbtiType, trunkBranchLevel, leafFlowerLevel, co
   if (culmSpec || species.form === 'column' || species.form === 'cone' || species.form === 'palm' || species.form === 'bamboo') {
     const out = culmSpec ? buildCulmClump(culmSpec, formInput, key, trunkBranchLevel) : buildSpecialForm(species.form as 'column' | 'cone' | 'palm' | 'bamboo', formInput)
     const wild: TreeFlower[] = []
-    const n = Math.round((Math.min(100, leafFlowerLevel) / 100) * (compact ? 6 : 10) * variety.flowers)
+    const n = Math.round(flowerFactor * (compact ? 6 : 10) * variety.flowers)
     for (let i = 0; i < n; i++) {
       const side = i % 2 === 0 ? 1 : -1
       wild.push({
@@ -629,7 +633,7 @@ export function buildTreeModel({ mbtiType, trunkBranchLevel, leafFlowerLevel, co
     // ดอก: เลเวลหมวดจิตใจ 0-100 → 0-18 ดอก (จอเล็ก 0-8) × ปริมาณดอกของสายพันธุ์ (ซากุระ/จาคารันดาบานเต็มต้น)
     const flowerSpec = species.flowers
     const maxFlowers = Math.round((compact ? 8 : 18) * (flowerSpec?.amount ?? 1) * variety.flowers)
-    const flowerCount = Math.min(maxFlowers, Math.round((Math.min(100, leafFlowerLevel) / 100) * maxFlowers * fill))
+    const flowerCount = Math.min(maxFlowers, Math.round(flowerFactor * maxFlowers * fill))
     const outer = leaves.filter((l) => ((l.position[0] - crown.cx) / crown.rx) ** 2 + ((l.position[1] - crown.cy) / crown.ry) ** 2 > 0.35)
     for (let i = 0; i < flowerCount && outer.length; i++) {
       const host = outer[Math.floor(rand() * outer.length)]

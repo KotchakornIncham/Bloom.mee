@@ -182,7 +182,9 @@ export const SPECIES: Record<MbtiType, Species> = {
     name: 'ต้นไผ่', nameEn: 'Bamboo',
     meaning: 'เติบโตเร็ว ยืดหยุ่นลู่ลมได้ดีแต่ไม่หักง่าย สื่อถึงการแก้ปัญหาเฉพาะหน้าและดัดแปลงได้หลากหลาย',
     form: 'bamboo', leafShape: 'blade',
-    leafColors: ['#7fb04a', '#9cc85e', '#6a9a3d'], trunkColor: '#8fb85a', bark: 'bamboo',
+    // [launch-run-5 J4] เดิม ['#7fb04a', '#9cc85e', '#6a9a3d'] / ลำ '#8fb85a' — กลืนกับพื้นเขียวอ่อนกลางวัน
+    // เข้มขึ้น (เฉดเดิม) + เส้นขอบลำใน drawTree2D (bamboo) ให้ตัดกับพื้นมืดกลางคืน — ทรงไม่เปลี่ยน
+    leafColors: ['#4f8a2c', '#6aa23c', '#3d7224'], trunkColor: '#5f8f34', bark: 'bamboo',
     glossy: true, // SP = ใบมันวาว
   },
   ISFP: {
