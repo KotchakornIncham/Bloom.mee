@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
-import { forceEnglish, skipTours, thaiOnScreen } from './i18nScan'
+import { assertEnglish, forceEnglish, skipTours, thaiOnScreen } from './i18nScan'
 
 /*  [launch-run-2 งาน D-2] โหมดภาษาอังกฤษ: เปิด "ทุกเควส" ในทุกแท็บของหน้าเควส แล้วตรวจว่าไม่มีตัวอักษรไทยหลงเหลือ
     (i18n-en.live.ts เปิดแค่เควสแรกของแต่ละแท็บ) — เช็คอินอารมณ์ก่อน เพื่อให้เควสสายจิตใจเปิดหน้าเล่นจริง
@@ -45,6 +45,7 @@ test('EN mode: no Thai left inside any quest screen', async ({ page }, testInfo)
   await page.locator('.mbti-select-card').first().click()
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 })
   await skipTours(page, 12_000)
+  await assertEnglish(page)
 
   // เช็คอินอารมณ์ของวันนี้ (ปลดหน้าชวนเช็คอินของเควสสายจิตใจ)
   await page.locator('[data-tour="home-mood"]').first().click().catch(() => {})

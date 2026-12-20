@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
-import { forceEnglish, skipTours, thaiOnScreen } from './i18nScan'
+import { assertEnglish, forceEnglish, skipTours, thaiOnScreen } from './i18nScan'
 
 /*  [launch-run-2 งาน D] โหมดภาษาอังกฤษ: หน้าหลักทุกหน้าต้องไม่มีตัวอักษรไทยหลงเหลือ
     ยกเว้นข้อความที่ผู้ใช้พิมพ์เอง (ชื่อผู้ใช้ภาษาไทย/โพสต์/โพสอิท) — บัญชีทดสอบนี้ใช้ชื่ออังกฤษล้วน
@@ -28,6 +28,7 @@ test('EN mode: no Thai left on the main pages', async ({ page }, testInfo) => {
   for (const path of ['/', '/login', '/register']) {
     await page.goto(path)
     await page.waitForTimeout(1200)
+    await assertEnglish(page)
     await record(path)
   }
 
@@ -50,6 +51,7 @@ test('EN mode: no Thai left on the main pages', async ({ page }, testInfo) => {
   await page.waitForTimeout(4000)
   await record('home (+intro/tour)')
   await skipTours(page, 12_000)
+  await assertEnglish(page)
   await record('home')
 
   for (const [view, sel] of [

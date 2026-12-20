@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { forceEnglish, skipTours, thaiOnScreen } from './i18nScan'
+import { assertEnglish, forceEnglish, skipTours, thaiOnScreen } from './i18nScan'
 
 /*  [launch-run-2 งาน H] ทดสอบแบบผู้ใช้จริงครบเส้นทาง — โหมด live กับ backend ท้องถิ่น (DB ทดสอบเท่านั้น)
     สมัครผ่านฟอร์มจริง → ล็อกอิน → MBTI → ทำเควส (ตั้งเป้าหมาย) → ร้านค้า → เช็คอินอารมณ์ → โพสอิท (คงอยู่หลังรีเฟรช)
@@ -81,6 +81,7 @@ for (const lang of ['th', 'en'] as const) {
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 })
     await skipTours(page, 12_000)
     await closeOverlays(page)
+    if (lang === 'en') await assertEnglish(page)
     await checkLang('home')
     await shot('02-home')
     const me0 = await api<{ coins?: number; data?: { coins?: number } }>(page, '/users/me')

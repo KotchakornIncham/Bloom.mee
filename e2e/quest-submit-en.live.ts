@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 
 /** รูป JPEG 1x1 สำหรับเควสถ่ายรูป (อัปโหลดถูกจำลองด้วย page.route — backend ตรวจแค่ prefix path) */
 const JPEG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64')
-import { forceEnglish, skipTours, thaiOnScreen } from './i18nScan'
+import { assertEnglish, forceEnglish, skipTours, thaiOnScreen } from './i18nScan'
 
 /*  [launch-run-3 งาน A] โหมดอังกฤษ: "ส่งจริง" ทุกเควสในทุกแท็บ แล้วสแกนภาษาไทยในหน้าผลลัพธ์/รางวัล/feedback/toast/modal
     (รอบก่อนสแกนแค่หน้าจอก่อนส่ง) — ตัวขับอัตโนมัติ: กรอกช่องว่างด้วยข้อความอังกฤษ เลือกตัวเลือก กดปุ่มดำเนินการ
@@ -16,6 +16,10 @@ const PASSWORD = 'LaunchPass123!'
 // โฟลเดอร์ผลลัพธ์ของรอบนั้น (ค่าเริ่ม launch-run-3 เหมือนเดิม) — รอบ 4: QSE_RUN=launch-run-4
 const RUN_DIR = `../${process.env.QSE_RUN ?? 'launch-run-3'}`
 const SHOTS = `${RUN_DIR}/qa-screenshots`
+// [launch-run-5 J1] แบ่งรันทีละแท็บ/ทีละเควส (คำสั่งเดียวรันทั้ง 21 เควสเกิน 10 นาที) — QSE_TAB=2 QSE_ITEMS=3,4
+const ONLY_TAB = process.env.QSE_TAB !== undefined ? Number(process.env.QSE_TAB) : null
+const ONLY_ITEMS = process.env.QSE_ITEMS ? process.env.QSE_ITEMS.split(',').map(Number) : null
+const PART = `${ONLY_TAB !== null ? `-tab${ONLY_TAB}` : ''}${ONLY_ITEMS ? `-q${ONLY_ITEMS.join('_')}` : ''}`
 test.use({ actionTimeout: 5000 })
 
 /** ปุ่มที่ "พาไปข้างหน้า" — เรียงตามความสำคัญ */
@@ -94,7 +98,17 @@ test('EN mode: submit every quest and scan results for Thai', async ({ page }, t
   test.setTimeout(30 * 60_000)
   const found: Record<string, string[]> = {}
   const reached: Record<string, string> = {}
-  const save = () => writeFileSync(`${RUN_DIR}/quest-submit-en-${testInfo.project.name}.json`, JSON.stringify({ reached, found }, null, 2))
+  const blocked: Record<string, string> = {}
+  const steps: Record<string, string[]> = {}
+  // [launch-run-5 J1] จำนวนบันทึกอารมณ์ที่ backend เห็น (หลังเช็คอิน / ตอนจบแต่ละเควส) — ใช้หาสาเหตุเควสที่เด้งกลับไปหน้า "เช็คอินก่อน"
+  const moodOnServer: Record<string, unknown> = {}
+  const countMood = () => page.evaluate(async () => {
+    const t = localStorage.getItem('bloom:auth-token')
+    const r = await fetch('/api/mood/me?pageSize=50', { headers: { Authorization: `Bearer ${t}` } })
+    const j = await r.json().catch(() => null) as { data?: { createdAt?: string }[] } | null
+    return { status: r.status, count: j?.data?.length ?? null, latest: j?.data?.[0]?.createdAt ?? null }
+  }).catch((e) => ({ error: String(e).slice(0, 80) }))
+  const save = () => writeFileSync(`${RUN_DIR}/quest-submit-en-${testInfo.project.name}${PART}.json`, JSON.stringify({ reached, blocked, steps, moodOnServer, found }, null, 2))
   const record = async (view: string) => {
     await page.waitForTimeout(500)
     const left = [...(await thaiOnScreen(page)), ...(await documentTitleThai(page))]
@@ -121,6 +135,7 @@ test('EN mode: submit every quest and scan results for Thai', async ({ page }, t
   await page.locator('.mbti-select-card').first().click()
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 })
   await skipTours(page, 12_000)
+  await assertEnglish(page)
   // เช็คอินอารมณ์ก่อน (ปลดเควสสายจิตใจ) — มีโน้ต → สร้างโพสอิท
   await page.locator('[data-tour="home-mood"]').first().click().catch(() => {})
   await skipTours(page, 3000)
@@ -129,9 +144,22 @@ test('EN mode: submit every quest and scan results for Thai', async ({ page }, t
   await page.locator('.mood-checkin-submit-btn').click({ timeout: 8000 }).catch(() => {})
   await page.waitForTimeout(2000)
   await record('mood check-in result')
+  moodOnServer['after check-in'] = await countMood()
+  // ทุกคำตอบ /api/mood ที่หน้าเว็บได้รับหลังเช็คอิน (เวลา, สถานะ, จำนวน) — หาว่า todaysMoodEntry หายเพราะอะไร
+  const moodResponses: string[] = []
+  moodOnServer['page responses'] = moodResponses
+  const t0 = Date.now()
+  page.on('response', async (r) => {
+    if (!/\/api\/mood/.test(r.url())) return
+    const body = await r.json().catch(() => null) as { data?: unknown[] } | null
+    moodResponses.push(`+${((Date.now() - t0) / 1000).toFixed(1)}s ${r.request().method()} ${r.status()} ${new URL(r.url()).pathname} n=${body?.data?.length ?? '-'}`)
+  })
+  page.on('console', (m) => { if (m.type() === 'error') moodResponses.push(`console.error: ${m.text().slice(0, 140)}`) })
   for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(200) }
   // นาฬิกาจำลอง (ติดตั้งหลังทัวร์หน้าแรก) — ยังเดินตามจริง แต่ fastForward ข้ามตัวจับเวลา 90 นาที/15 นาทีได้
-  await page.clock.install()
+  // [launch-run-5 J1] QSE_NO_CLOCK=1 → ไม่ติดตั้งนาฬิกาจำลอง: เควสเขียนบันทึก (ไดอารี่/ขอบคุณ) ใช้ AnimatePresence mode="wait"
+  // ของ framer-motion ซึ่งค้างระหว่างเปลี่ยนขั้นเมื่อ rAF ถูกจำลอง (เห็นเป็นจอเปล่า) — เควสพวกนี้ไม่มีตัวจับเวลาให้ข้าม
+  if (!process.env.QSE_NO_CLOCK) await page.clock.install()
 
   const openTab = async (tab: number) => {
     await page.locator('[data-tour="nav-home"] a').click().catch(() => {})
@@ -150,13 +178,15 @@ test('EN mode: submit every quest and scan results for Thai', async ({ page }, t
   const tabCount = await page.locator('.quest-floating-menu button').count()
   expect(tabCount, 'quest tabs found').toBeGreaterThan(0)
   for (let tab = 0; tab < tabCount; tab++) {
+    if (ONLY_TAB !== null && tab !== ONLY_TAB) continue
     await openTab(tab)
     // เควสเสริมของแท็บเรียนรู้อยู่ในแผงข้าง — เปิดแผงไว้ด้วย
     await page.locator('[data-tour="learning-side-toggle"]').click({ timeout: 1500 }).catch(() => {})
     const itemSel = '.quest-gate-view__row, .learning-quest-map__node, .learning-quest-map__side-item'
     const count = await page.locator(itemSel).count()
     for (let i = 0; i < count; i++) {
-      if (i > 0) {
+      if (ONLY_ITEMS && !ONLY_ITEMS.includes(i)) continue
+      if (i > 0 || ONLY_ITEMS) {
         await openTab(tab)
         await page.locator('[data-tour="learning-side-toggle"]').click({ timeout: 1500 }).catch(() => {})
       }
@@ -164,8 +194,22 @@ test('EN mode: submit every quest and scan results for Thai', async ({ page }, t
       const name = (((await item.getAttribute('title').catch(() => null)) || (await item.innerText().catch(() => ''))) ?? '').replace(/\s+/g, ' ').slice(0, 40)
       const label = `tab ${tab} #${i} ${name}`
       if (await item.isDisabled().catch(() => true)) { reached[label] = 'locked'; continue }
+      // [launch-run-5 J1] แถวล่างสุดอาจอยู่ใต้แถบเมนูล่าง (จอ 1280×720) — เลื่อนให้เห็นก่อน แล้วบันทึกว่าจุดกดมีอะไรบังไหม
+      // แบบประเมิน 5 ข้อ "ครั้งแรก" (GameplayFrame) เด้งทับรายการเควสได้ — ปิดก่อน (ปุ่ม X = onDismiss) ไม่งั้นกดโดนปุ่มเริ่มตอบ
+      const screeningClose = page.locator('.screening__close')
+      if (await screeningClose.isVisible().catch(() => false)) { await screeningClose.click().catch(() => {}); await page.waitForTimeout(400) }
+      // รายการเลื่อนได้และเว้นที่ให้แถบเมนูแล้ว (--gpf-safe-bottom) แต่ scrollIntoViewIfNeeded ถือว่าใต้แถบ "มองเห็น" → เลื่อนมากลางเอง
+      await item.evaluate((el) => el.scrollIntoView({ block: 'center' })).catch(() => {})
+      await page.waitForTimeout(300)
+      const coveredBy = await item.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        return top && !el.contains(top) ? `${top.tagName.toLowerCase()}.${String(top.className).split(' ')[0]}` : null
+      }).catch(() => null)
+      if (coveredBy) blocked[label] = coveredBy
       await item.click({ force: true }).catch(() => {})
       await skipTours(page, 1500)
+      await page.screenshot({ path: `${SHOTS}/submit-en-${testInfo.project.name}-t${tab}-${i}-open.png` }).catch(() => {})
       await record(`${label} · open`)
       reached[label] = 'opened'
       for (let step = 0; step < 18; step++) {
@@ -189,14 +233,24 @@ test('EN mode: submit every quest and scan results for Thai', async ({ page }, t
         await page.waitForTimeout(clicked ? 900 : 600)
         if (!clicked) await page.clock.fastForward('16:00').catch(() => {})
         await skipTours(page, 600)
+        steps[label] = [...(steps[label] ?? []), clicked ? clicked.slice(0, 40) : '(no forward button)']
         await record(`${label} · step ${step}${clicked ? ` (${clicked.slice(0, 30)})` : ''}`)
         if (!clicked && step > 3) {
           await page.clock.fastForward('91:00').catch(() => {})
-          await page.waitForTimeout(1000)
-          if (!(await clickForward(page)) && !(await rewardVisible(page))) break
+          // [launch-run-5 J1] รอได้ถึง 10 วิ (เดิม 1 วิ) — เควสเขียนบันทึกรอคำสะท้อน 1.2–2.1 วิ + แอนิเมชันพิมพ์ทีละตัว
+          // ก่อนปุ่ม "Take the energy" จะโผล่ รอแค่ 1 วิทำให้เลิกก่อนถึงหน้ารางวัล
+          let moved = false
+          for (let w = 0; w < 10 && !moved; w++) {
+            await page.waitForTimeout(1000)
+            if (await rewardVisible(page)) { moved = true; break }
+            const late = await clickForward(page)
+            if (late) { moved = true; steps[label] = [...(steps[label] ?? []), `${late.slice(0, 40)} (after ${w + 1}s)`] }
+          }
+          if (!moved) break
         }
       }
       await page.screenshot({ path: `${SHOTS}/submit-en-${testInfo.project.name}-t${tab}-${i}-end.png` }).catch(() => {})
+      moodOnServer[`${label} · end`] = await countMood()
       for (let k = 0; k < 3; k++) { await page.keyboard.press('Escape'); await page.waitForTimeout(200) }
       await page.locator('.game-shell__close').click({ timeout: 1500 }).catch(() => {})
       await page.waitForTimeout(400)
@@ -205,7 +259,8 @@ test('EN mode: submit every quest and scan results for Thai', async ({ page }, t
     }
   }
 
-  // ── หน้าประวัติ/ย้อนหลัง ──
+  // ── หน้าประวัติ/ย้อนหลัง ── (ข้ามเมื่อรันแยกส่วน ยกเว้นตั้ง QSE_HISTORY=1)
+  if (ONLY_TAB === null || process.env.QSE_HISTORY) {
   await page.locator('[data-tour="nav-home"] a').click().catch(() => {})
   await skipTours(page, 1500)
   await page.locator('[data-tour="nav-profile"] a').click().catch(() => {})
@@ -232,6 +287,7 @@ test('EN mode: submit every quest and scan results for Thai', async ({ page }, t
       }
     }
     for (let k = 0; k < 3; k++) { await page.keyboard.press('Escape'); await page.waitForTimeout(200) }
+  }
   }
 
   save()
