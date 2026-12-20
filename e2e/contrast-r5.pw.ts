@@ -157,6 +157,8 @@ test(`J2 contrast · ${NAME}`, async ({ page }) => {
       await skip(page, 1200)
       await page.locator('.quest-floating-menu button').nth(tab).click().catch(() => {})
       await skip(page, 1500)
+      // แท็บเรียนรู้: เควสเสริม 5 อันอยู่ในแผงข้าง — เปิดแผงไว้ด้วย
+      if (tab === 0) { await page.locator('[data-tour="learning-side-toggle"]').click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(500) }
     }
     // แท็บสุขภาพจิต: เช็คอินอารมณ์ก่อน ไม่งั้นไพ่ทิพย์/ไดอารี่เป็นหน้า "เช็คอินก่อน"
     if (tab === 2) {
@@ -168,7 +170,7 @@ test(`J2 contrast · ${NAME}`, async ({ page }) => {
     }
     await openTab()
     await check(`tab ${tab} list`)
-    const itemSel = '.quest-gate-view__row, .learning-quest-map__node'
+    const itemSel = '.quest-gate-view__row, .learning-quest-map__node, .learning-quest-map__side-item'
     const count = await page.locator(itemSel).count()
     for (let i = 0; i < count; i++) {
       if (i > 0) await openTab()
