@@ -49,7 +49,7 @@ for (const size of SIZES) {
     const tour = page.locator('.bloom-tour')
 
     await page.goto('/login')
-    await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click()
+    await page.getByRole('button', { name: /ลองเล่นแบบทดลอง|Try the demo/ }).click() // [launch-run-5] เดิมกด "เข้าสู่ระบบ" ฟอร์มว่าง
     await expect(tour).toBeVisible({ timeout: 15_000 })
     await walkTour(page, `${size.name}-mbti`)
     await page.locator('.mbti-select-card').first().click()
