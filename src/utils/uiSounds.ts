@@ -1,4 +1,4 @@
-import { isSfxSuppressed } from './sfxGate'
+import { isSfxSuppressed, sfxGainScale } from './sfxGate'
 /**
  * uiSounds.ts
  * ────────────
@@ -62,7 +62,8 @@ function playTone({ frequency, duration, type = 'sine', volume = 0.12, frequency
     }
 
     // Envelope แบบ exponential decay ให้เสียงจางหายลื่นๆ ไม่ตัดห้วน
-    gainNode.gain.setValueAtTime(volume, ctx.currentTime)
+    // [D4-07] ความดังสูงสุดเป็นสัดส่วนกับสไลเดอร์เสียงเอฟเฟกต์ (ค่าเริ่มต้น = ดังเท่าเดิม)
+    gainNode.gain.setValueAtTime(Math.max(0.0001, volume * sfxGainScale()), ctx.currentTime)
     gainNode.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration)
 
     oscillator.connect(gainNode)

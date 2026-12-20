@@ -1,3 +1,4 @@
+import { DEFAULT_SFX_VOLUME } from '../utils/sfxGate'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { usePersistentState } from '../hooks/usePersistentState'
 import { LEGACY_BACKGROUND_IDS } from '../config/homeBackgrounds'
@@ -40,7 +41,7 @@ const SETTINGS_INITIAL: AppSettings = {
   darkMode: false,
   soundEnabled: true,
   musicVolume: 60,
-  sfxVolume: 80,
+  sfxVolume: DEFAULT_SFX_VOLUME, // [D4-07] 80 — ใช้ค่าเดียวกับ sfxGainScale() (ค่าเริ่มต้น = ดังเท่าเดิม)
   strictMode: false,
   dailyQuestReminderEnabled: false,
   dailyQuestReminderTime: '09:00',

@@ -1,4 +1,4 @@
-import { isSfxSuppressed, setSfxLevel } from './sfxGate'
+import { isSfxSuppressed, setSfxLevel, sfxGainScale } from './sfxGate'
 import { suspendUiSounds } from './uiSounds'
 import { createTrackedAudio, isMissingSourceError, isSoundMissing, markSoundMissing } from './soundAvailability'
 /**
@@ -97,9 +97,12 @@ function isSilent(volume: number | undefined): boolean {
 export function playSfx(key: SfxKey, options: PlaySfxOptions = {}): void {
   if (key !== 'CLICK') markSpecialSfx()
   if (options.enabled === false || isSfxSuppressed() || isSilent(options.volume)) return
+  // [D4-07] ผู้เรียกที่ไม่ส่ง volume เดิมได้ 70 ตายตัว → 70 × (สไลเดอร์ ÷ ค่าเริ่มต้น) — ที่ค่าเริ่มต้นยังเป็น 70 เท่าเดิม
+  // ผู้เรียกที่ส่ง volume (มาจาก settings.sfxVolume อยู่แล้ว) ใช้ค่านั้นตามเดิม
+  const volume = options.volume ?? 70 * sfxGainScale()
   // [แก้ตามที่ระบุ] เสียงพิมพ์ใช้เสียงสังเคราะห์ชุดใหม่ (ติ๊กนุ่มๆ) แทนไฟล์ keypress.mp3 เดิม
   if (key === 'KEYPRESS') {
-    uiSounds.keypress(options.enabled, options.volume)
+    uiSounds.keypress(options.enabled, volume)
     return
   }
   const fileName = SFX_FILES[key]
@@ -118,7 +121,7 @@ export function playSfx(key: SfxKey, options: PlaySfxOptions = {}): void {
 
     // cloneNode ช่วยให้เสียงรัวๆ เล่นซ้อนกันได้โดยไม่ตัดกันเอง
     const soundInstance = baseAudio.cloneNode(true) as HTMLAudioElement
-    soundInstance.volume = Math.min(1, Math.max(0, (options.volume ?? 70) / 100))
+    soundInstance.volume = Math.min(1, Math.max(0, volume / 100))
 
     // บันทึก instance เข้าความจำ
     if (!activeSfxInstances.has(fileName)) {
@@ -216,7 +219,7 @@ export function startLoopingSfx(key: SfxKey, options: PlaySfxOptions = {}): void
       audio.loop = true
       loopingAudio.set(fileName, audio)
     }
-    audio.volume = Math.min(1, Math.max(0, (options.volume ?? 40) / 100))
+    audio.volume = Math.min(1, Math.max(0, (options.volume ?? 40 * sfxGainScale()) / 100))
     audio.play().catch((error: unknown) => {
       if (isMissingSourceError(error)) markSoundMissing(fileName)
     })
@@ -349,7 +352,7 @@ export const uiSounds = {
     osc.frequency.setValueAtTime(600, ctx.currentTime)
     osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.1)
 
-    gain.gain.setValueAtTime(0.1, ctx.currentTime)
+    gain.gain.setValueAtTime(Math.max(0.0001, 0.1 * sfxGainScale()), ctx.currentTime) // [D4-07] ตามสไลเดอร์
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1)
 
     osc.start()
@@ -370,7 +373,7 @@ export const uiSounds = {
     osc.frequency.setValueAtTime(400, ctx.currentTime)
     osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.15)
 
-    gain.gain.setValueAtTime(0.15, ctx.currentTime)
+    gain.gain.setValueAtTime(0.15 * sfxGainScale(), ctx.currentTime) // [D4-07] ตามสไลเดอร์
     gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.15)
 
     osc.start()
@@ -391,7 +394,7 @@ export const uiSounds = {
     osc.frequency.setValueAtTime(300, ctx.currentTime)
     osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.15)
 
-    gain.gain.setValueAtTime(0.1, ctx.currentTime)
+    gain.gain.setValueAtTime(Math.max(0.0001, 0.1 * sfxGainScale()), ctx.currentTime) // [D4-07] ตามสไลเดอร์
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15)
 
     osc.start()

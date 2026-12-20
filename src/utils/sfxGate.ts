@@ -17,3 +17,13 @@ export function setSfxSuppressed(value: boolean): void { suppressed = value }
 export function setSfxLevel(level: number): void { sfxLevel = Number.isFinite(level) ? level : 100 }
 export function getSfxLevel(): number { return sfxLevel }
 export function isSfxSuppressed(): boolean { return suppressed || sfxLevel <= 0 }
+
+/** ค่าเริ่มต้นของสไลเดอร์ "เสียงเอฟเฟกต์" (UIContext SETTINGS_INITIAL ใช้ค่านี้) */
+export const DEFAULT_SFX_VOLUME = 80
+
+/** [launch-run-5 D4-07=A] ตัวคูณความดังของเสียงที่ไม่ได้รับระดับเสียงจากผู้เรียก (เสียงสังเคราะห์ คลิก/ป๊อป/ชิม/ยกเลิก
+ *  และ playSfx ที่ไม่ส่ง volume) = ระดับสไลเดอร์ ÷ ค่าเริ่มต้น → เป็นสัดส่วนกับสไลเดอร์
+ *  ที่ค่าเริ่มต้น (80) = 1 (ดังเท่าเดิมทุกอย่าง) · 100 = 1.25 · 40 = 0.5 · 0 = 0 (และ isSfxSuppressed() กันไว้ก่อนแล้ว) */
+export function sfxGainScale(): number {
+  return Math.min(100, Math.max(0, sfxLevel)) / DEFAULT_SFX_VOLUME
+}
