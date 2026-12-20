@@ -94,8 +94,9 @@
 }
 .qg-chip:hover { background: var(--glass-w-14); }
 .qg-chip.is-active {
-  border-color: var(--game-accent);
-  background: var(--game-accent);
+  /* [launch-run-5 J2] ขาวบนสีเควสตรงๆ = 3.83 (#5F8F3F) / 3.92 (#D05F2E) → สีเดิมผสมดำ 20% (5.58 / 5.70 / ม่วง 6.63) */
+  border-color: color-mix(in srgb, var(--game-accent) 80%, black);
+  background: color-mix(in srgb, var(--game-accent) 80%, black);
   color: var(--fixed-white);
 }
 

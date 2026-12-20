@@ -36,6 +36,8 @@
   border-bottom: 2px solid var(--story-edge);
 }
 [data-theme="dark"] .story-header { background: var(--g800); }
+/* [launch-run-5 J2] โหมดมืด: หัวข้อ "Story" สี --g800 บนแถบ --g800 = 1:1 (มองไม่เห็นเลย) → --text (9.86) */
+[data-theme="dark"] .story-header__title { color: var(--text); }
 .story-header__title {
   font-family: var(--font-display); font-size: clamp(var(--fs-lg), 4vw, var(--fs-xl)); color: var(--g800);
   margin-right: auto;
@@ -132,9 +134,12 @@
   position: relative; flex-shrink: 0;
   width: 44px; height: 44px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: var(--n200); color: var(--text-sub); overflow: hidden;
+  /* [launch-run-5 J2] ตัวอักษรย่อ: --text-sub บน --n200 = 3.74 (มืด 3.94) → --n700 (สว่าง 7.91) */
+  background: var(--n200); color: var(--n700); overflow: hidden;
   font-family: var(--font-display); font-size: var(--fs-md); font-weight: 700;
 }
+/* [launch-run-5 J2] โหมดมืด: --n700 บน --n200 โปร่งแสงทับพื้นเขียว = 3.83 → --text (5.40) */
+[data-theme="dark"] .story-avatar { color: var(--text); }
 .story-avatar--sm { width: 38px; height: 38px; font-size: var(--fs-sm); }
 .story-avatar--lg { width: 72px; height: 72px; font-size: var(--fs-2xl); }
 .story-avatar--anon { background: var(--n300); color: var(--fixed-white); }
@@ -236,6 +241,8 @@
 .story-sidebar__profile-card {
   display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: var(--r-pill);
   background: var(--n100); border: 2px solid var(--story-edge); margin-bottom: 18px; width: 100%; text-align: left; min-height: 44px;
+  /* [launch-run-5 J2] เป็น <button> ไม่สืบทอดสีตัวหนังสือ → ชื่อผู้ใช้เป็นสีดำของเบราว์เซอร์ (มืด 2.41:1) */
+  color: var(--text);
 }
 .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 /* ไอคอน+ข้อความเรียงแนวนอนในบรรทัดเดียว (ไม่ใช่ไอคอนอยู่บนข้อความ) */
@@ -287,7 +294,7 @@
   font-size: clamp(11px, 3.4vw, 15px);
 }
 .story-profile__actions .lb-btn .icon-img { width: 1.4em; height: 1.4em; flex-shrink: 0; }
-.story-empty-state { text-align: center; color: var(--text-muted); font-size: var(--fs-sm); padding: 40px 0; }
+.story-empty-state { text-align: center; color: var(--text-muted-on-bg); font-size: var(--fs-sm); padding: 40px 0; } /* [launch-run-5 J2] 3.89 → 4.70 บน --bg */
 
 .story-friend-row, .story-list-row {
   display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-md);
@@ -305,7 +312,7 @@
 .story-follow-btn--following { background: var(--g100); }
 
 /* ─── Activity list (หน้าเต็มจอตอนนี้ ไม่ใช่ popup — ใช้ .story-subpage เป็นโครงหลัก) ─── */
-.story-activity-group-label { font-size: var(--fs-xs); font-weight: 800; color: var(--text-sub); margin: 14px 0 8px; }
+.story-activity-group-label { font-size: var(--fs-xs); font-weight: 800; color: var(--text-muted-on-bg); margin: 14px 0 8px; } /* [launch-run-5 J2] 4.04 → 4.70 */
 .story-activity-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); min-height: 44px; }
 .story-activity-row--clickable { cursor: pointer; }
 .story-activity-row--clickable:hover { background: var(--n50); }
@@ -729,7 +736,7 @@ button.story-tag { cursor: pointer; font-family: inherit; }
   display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 72px; padding: 8px 4px;
   border: none; background: none; cursor: pointer; font-family: inherit; font-size: var(--fs-xs); color: var(--text);
 }
-.story-chat-new__item .story-avatar { width: 54px; height: 54px; border: 2px solid var(--lb-gold-edge); background: var(--leaf-soft-strong); color: var(--n900); }
+.story-chat-new__item .story-avatar { width: 54px; height: 54px; border: 2px solid var(--lb-gold-edge); background: var(--leaf-soft-strong); color: var(--fixed-black); } /* [launch-run-5 J2] มืด: --n900 กลายเป็นสีอ่อน บนพื้นเขียวอ่อน = 1.5:1 */
 
 .story-chat { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
 .story-chat__head {

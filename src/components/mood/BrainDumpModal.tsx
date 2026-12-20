@@ -80,7 +80,7 @@ export default function BrainDumpModal({ onClose }: BrainDumpModalProps) {
           <button
             onClick={handleClear}
             disabled={!text}
-            style={{ flex: 1, padding: '12px', border: '1.5px solid var(--n200)', borderRadius: 14, background: 'var(--fixed-white)', color: text ? 'var(--n500)' : 'var(--n300)', fontFamily: 'Nunito', fontWeight: 700, fontSize: 13, cursor: text ? 'pointer' : 'default' }}
+            style={{ flex: 1, padding: '12px', border: '1.5px solid var(--n200)', borderRadius: 14, background: 'var(--fixed-white)', color: text ? 'var(--fixed-black)' : 'var(--fixed-muted)', fontFamily: 'Nunito', fontWeight: 700, fontSize: 13, cursor: text ? 'pointer' : 'default' }}
           >
             {tr('🗑️ ล้าง')}
           </button>

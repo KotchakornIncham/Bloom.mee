@@ -86,7 +86,7 @@ export default function TreeStatsPanel({
         <WateredTodayList />
         {/* EXP */}
         <div className="tree-stats-panel__section" style={{ animationDelay: '60ms' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 800, color: 'var(--text-sub)', marginBottom: 5 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 800, color: 'var(--text-muted-on-bg)', marginBottom: 5 }}>
             <span>EXP</span><span>{expIntoLevel.toLocaleString()} / {EXP_PER_LEVEL.toLocaleString()}</span>
           </div>
           <div className="tree-stats-panel__exp-track" style={{ height: 10, background: 'var(--g100)', borderRadius: 99, overflow: 'hidden' }}>
@@ -96,7 +96,7 @@ export default function TreeStatsPanel({
 
         {/* 3 growth stats */}
         <div className="tree-stats-panel__section" style={{ animationDelay: '120ms' }}>
-          <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-sub)', marginBottom: 10 }}>{t('stats.status')}</div>
+          <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--text-muted-on-bg)', marginBottom: 10 }}>{t('stats.status')}</div>
           {growthStats.map(s => (
             <div key={s.label} style={{ marginBottom: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
@@ -110,7 +110,7 @@ export default function TreeStatsPanel({
                 <div style={{ flex: 1, height: 7, background: 'var(--n100)', borderRadius: 99, overflow: 'hidden' }}>
                   <div style={{ height: '100%', width: `${s.val}%`, background: s.color, borderRadius: 99, transition: 'width .6s cubic-bezier(.22,1,.36,1)' }} />
                 </div>
-                <span style={{ fontSize: 9, color: 'var(--text-muted)', fontWeight: 700, width: 30, textAlign: 'right' }}>{s.sub}</span>
+                <span style={{ fontSize: 9, color: 'var(--text-muted-on-bg)', fontWeight: 700, width: 30, textAlign: 'right' }}>{s.sub}</span>
               </div>
             </div>
           ))}
@@ -122,7 +122,7 @@ export default function TreeStatsPanel({
             <div key={s.label} className="tree-stats-panel__quick-stat" style={{ background: 'var(--bg)', borderRadius: 10, padding: '6px 4px', textAlign: 'center', border: '1px solid var(--border)' }}>
               <div style={{ fontSize: 15 }}><img src={s.img} className="icon-img" alt="" /></div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: 12, color: s.color, wordBreak: 'break-word' }}>{s.val}</div>
-              <div style={{ fontSize: 9, color: 'var(--text-muted)', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.label}</div>
+              <div style={{ fontSize: 9, color: 'var(--text-muted-on-bg)', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.label}</div>
             </div>
           ))}
         </div>

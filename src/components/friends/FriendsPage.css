@@ -97,7 +97,8 @@
   cursor: pointer;
 }
 .friends-page__sort-option--active {
-  background: var(--g600, var(--g800));
+  /* [launch-run-5 J2] ปุ่มเรียงที่เลือกอยู่: ขาวบน --g600 = 3.83:1 → --g700 (6.44) */
+  background: var(--g700, var(--g800));
   color: var(--fixed-white);
 }
 
@@ -133,7 +134,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--g600, var(--g800));
+  /* [launch-run-5 J2] ตัวอักษรย่อ: ขาวบน --g600 = 3.83:1 → --g700 (6.44) */
+  background: var(--g700, var(--g800));
   color: var(--fixed-white);
   display: flex;
   align-items: center;
@@ -164,3 +166,7 @@
   color: var(--g600, var(--g800));
   font-weight: 600;
 }
+
+/* [launch-run-5 J2] โหมดมืด: หัวข้อ/ชื่อเพื่อนใช้ --g800 (#2B421B) บนพื้นเขียวเข้ม = 1.32–1.61:1 → --text */
+[data-theme="dark"] .friends-page__title,
+[data-theme="dark"] .friends-page__row-name { color: var(--text); }

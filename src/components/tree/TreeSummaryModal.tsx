@@ -60,7 +60,7 @@ export default function TreeSummaryModal({ open, onClose, mbtiType, username }: 
 
             <div style={{ textAlign: 'center', marginBottom: 14 }}>
               <div className="info-popup__leaf" style={{ fontSize: 32 }}>🍃</div>
-              <div style={{ fontFamily: 'Fredoka One', fontSize: 13, color: 'var(--n300)', marginTop: 2 }}>
+              <div style={{ fontFamily: 'Fredoka One', fontSize: 13, color: 'var(--lb-card-text-sub)', marginTop: 2 }}>
                 {p('{tree} ของ {name}', { tree: p(theme.treeName), name: username })}
               </div>
               <div style={{ fontFamily: 'Fredoka One', fontSize: 22, color: theme.accent, marginTop: 4 }}>
@@ -78,7 +78,7 @@ export default function TreeSummaryModal({ open, onClose, mbtiType, username }: 
               <img src={BADGE_ICONS.tree} alt="" style={{ width: 30, height: 30, objectFit: 'contain', flexShrink: 0 }} />
               <div>
                 <div style={{ fontFamily: 'Fredoka One', fontSize: 14, color: theme.accent }}>
-                  {language === 'en' ? p('ต้นไม้ประจำตัว: {name}', { name: species.nameEn }) : <>{tr('ต้นไม้ประจำตัว:')} {species.name} <span style={{ color: 'var(--n300)', fontSize: 12 }}>({species.nameEn})</span></>}
+                  {language === 'en' ? p('ต้นไม้ประจำตัว: {name}', { name: species.nameEn }) : <>{tr('ต้นไม้ประจำตัว:')} {species.name} <span style={{ color: 'var(--lb-card-text-sub)', fontSize: 12 }}>({species.nameEn})</span></>}
                 </div>
                 <div style={{ fontSize: 12.5, color: 'var(--n700)', lineHeight: 1.65, marginTop: 2 }}>{species.meaning}</div>
               </div>

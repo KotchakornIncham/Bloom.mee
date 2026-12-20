@@ -89,7 +89,8 @@
   scroll-snap-align: center;
   flex: 0 0 auto;
   width: 280px;
-  background: var(--glass-b-40);
+  /* [launch-run-5 J2] เดิม --glass-b-40 → ชื่อแผนที่ขาว 3.82:1 / ป้าย "แผนที่ N" 2.27:1 บนพื้นสว่าง → -60 (ขาว 7.27) · hover เข้มขึ้นอีกขั้น */
+  background: var(--glass-b-60);
   border: 2px solid var(--glass-w-20);
   border-radius: 20px;
   padding: 12px;
@@ -104,7 +105,7 @@
 .destination-picker__item:hover:not(:disabled) {
   transform: translateY(-8px);
   border-color: var(--g400);
-  background: var(--glass-b-60);
+  background: var(--glass-b-80);
   box-shadow: 0 12px 32px rgba(0,0,0,0.5);
 }
 
@@ -156,7 +157,7 @@
   font-family: 'Nunito', 'Mali', sans-serif;
   font-size: 14px;
   font-weight: 700;
-  color: var(--g300);
+  color: var(--g200); /* [launch-run-5 J2] --g300 = 4.29 บน --glass-b-60 → --g200 (5.17) */
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -195,3 +196,8 @@
   pointer-events: none;
 }
 .destination-picker__lock-icon { font-size: 44px; }
+
+/* [launch-run-5 J2] หัวข้อหน้าเลือกแผนที่: สว่าง — ขาว+เงาบนพื้นเขียวอ่อน 1.41:1 → --on-leaf-soft (10.39) ·
+   มืด — คำอธิบาย --g800 บนพื้นเขียวเข้ม 1.55:1 (แทบมองไม่เห็น) → --text (15.3) */
+:root:not([data-theme="dark"]) .destination-picker__header h2 { color: var(--on-leaf-soft); text-shadow: none; }
+[data-theme="dark"] .destination-picker__header p { color: var(--text); }

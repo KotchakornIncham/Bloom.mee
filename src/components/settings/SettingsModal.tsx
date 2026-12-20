@@ -841,7 +841,8 @@ function ProfileSettingsForm({ userData, onSave }: { userData: UserData, accent:
     boxShadow: BLUR_SHADOW, transition: 'all .3s ease', marginBottom: 14
   }
 
-  const labelStyle = { display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--n500)', marginBottom: 6 }
+  // [launch-run-5 J2] --n500 บน --bg = 4.04:1 → --text-muted-on-bg (4.70)
+  const labelStyle = { display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text-muted-on-bg)', marginBottom: 6 }
   /** [เพิ่มรอบนี้] ฟิลด์ที่ถูกล็อก (อีเมล/MBTI ที่ตั้งแล้ว) ใช้สไตล์หม่นลงเพื่อสื่อว่าแก้ไขไม่ได้ */
   const lockedFieldStyle = { ...fieldStyle, background: 'var(--n100)', color: 'var(--n400)', cursor: 'not-allowed' }
   /** [เพิ่มรอบนี้] MBTI ล็อกถาวรหลังตั้งค่าครั้งแรกแล้ว — ธีมต้นไม้ผูกกับ MBTI โดยตรง
@@ -891,7 +892,7 @@ function ProfileSettingsForm({ userData, onSave }: { userData: UserData, accent:
 
       <label style={labelStyle}>{t('auth.email')}</label>
       <input type="email" name="email" value={formData.email} readOnly style={lockedFieldStyle} title={t('settings.profile.emailLockedHint')} />
-      <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--n300)', marginTop: -10, marginBottom: 14 }}>{t('settings.profile.emailLocked')}</p>
+      <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted-on-bg)', marginTop: -10, marginBottom: 14 }}>{t('settings.profile.emailLocked')}</p>
 
       <label style={labelStyle}>{t('settings.profile.username')}</label>
       <input type="text" name="username" value={formData.username} onChange={handleChange} onFocus={handleFieldFocus} onBlur={handleFieldBlur} style={fieldStyle} required />
@@ -956,7 +957,7 @@ function ProfileSettingsForm({ userData, onSave }: { userData: UserData, accent:
         <option value="ESFP">ESFP</option>
       </select>
       {mbtiAlreadySet && (
-        <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--n300)', marginTop: -10, marginBottom: 14 }}>
+        <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted-on-bg)', marginTop: -10, marginBottom: 14 }}>
           {t('settings.profile.mbtiLocked')}
         </p>
       )}
@@ -1013,7 +1014,7 @@ function ChangePasswordForm({ onChangePassword, onDone }: {
     border: '2px solid var(--n200)', fontSize: 'var(--fs-md)', fontFamily: 'var(--font-display)',
     outline: 'none', background: 'var(--input-bg)', color: 'var(--text)', marginBottom: 14,
   }
-  const labelStyle: CSSProperties = { display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--n500)', marginBottom: 6 }
+  const labelStyle: CSSProperties = { display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text-muted-on-bg)', marginBottom: 6 }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -1079,7 +1080,7 @@ function MockToggleSettings({ options }: { options: string[], accent: string }) 
           <input type="checkbox" checked={states[i]} onChange={() => toggle(i)} style={{ accentColor: 'var(--g600)', width: 22, height: 22, flexShrink: 0 }} />
         </label>
       ))}
-      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--n300)', textAlign: 'center', marginTop: 20 }}>
+      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted-on-bg)', textAlign: 'center', marginTop: 20 }}>
         {t('settings.autoSaveNote')}
       </div>
     </div>

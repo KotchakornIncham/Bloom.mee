@@ -256,7 +256,8 @@ export default function Leaderboard({ onClose = () => {}, myMbti = 'INFP', myNam
                   <div
                     style={{
                       fontSize: 11,
-                      color: 'var(--n300)',
+                      // [launch-run-5 J2] เดิม --n300 (2.0–2.4:1) · แถวท็อป 3 พื้นพาสเทลตายตัว → --fixed-muted-strong, แถวอื่น --n50 ตามธีม → --text-muted
+                      color: i < 3 ? 'var(--fixed-muted-strong)' : 'var(--text-muted)',
                       fontWeight: 700,
                     }}
                   >
@@ -280,7 +281,7 @@ export default function Leaderboard({ onClose = () => {}, myMbti = 'INFP', myNam
                   <div
                     style={{
                       fontSize: 10,
-                      color: 'var(--n300)',
+                      color: i < 3 ? 'var(--fixed-muted-strong)' : 'var(--text-muted)',
                       fontWeight: 700,
                     }}
                   >
@@ -332,7 +333,8 @@ export default function Leaderboard({ onClose = () => {}, myMbti = 'INFP', myNam
               <div
                 style={{
                   fontSize: 11,
-                  color: 'var(--n300)',
+                  // แถว "ฉัน" = สีธีม 9% ทับแผงขาวตายตัว → สว่างทั้งสองธีม
+                  color: 'var(--fixed-muted-strong)',
                   fontWeight: 700,
                 }}
               >

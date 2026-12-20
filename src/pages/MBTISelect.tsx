@@ -105,7 +105,7 @@ export default function MBTISelect() {
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, color: theme.accent }}>{mbti}</div>
                 {/* [แก้ตามที่ระบุ] ชื่อต้นไม้จริงของ MBTI นี้ (species.ts — ต้นเดียวกับที่ปลูกในหน้า Home)
                     เดิมใช้ MBTI_TREE_THEME.treeName ชุดเก่าที่ไม่ตรงสายพันธุ์ (เช่น INTP ขึ้น "ต้นไทร" แต่ต้นจริงคือแปะก๊วย) */}
-                <div style={{ fontSize: 12, color: 'var(--n300)', fontWeight: 600, textAlign: 'center' }}>{language === 'en' ? speciesOf(mbti).nameEn : speciesOf(mbti).name}</div>
+                <div style={{ fontSize: 12, color: 'var(--fixed-muted)', fontWeight: 600, textAlign: 'center' }}>{language === 'en' ? speciesOf(mbti).nameEn : speciesOf(mbti).name}</div>
               </button>
             )
           })}

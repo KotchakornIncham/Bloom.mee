@@ -330,7 +330,7 @@ export default function ProfilePage({
                             style={{
                               marginTop: 4,
                               background: item.isEquipped ? 'var(--g100)' : 'var(--n100)',
-                              color: item.isEquipped ? 'var(--g700)' : 'var(--text-muted)',
+                              color: item.isEquipped ? 'var(--accent-text)' : 'var(--text-muted)',
                               fontSize: 'var(--fs-xs)',
                             }}
                           >
@@ -446,7 +446,7 @@ export default function ProfilePage({
                     <b>{tv('profile.questsDone', { n: activityList.length })}</b>
                     <div style={{ marginTop: 4, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {activityList.map(({ log, def }) => (
-                        <span key={log.id} className="tag" style={{ background: 'var(--g100)', color: 'var(--g700)' }}>
+                        <span key={log.id} className="tag" style={{ background: 'var(--g100)', color: 'var(--accent-text)' }}>
                           {def?.icon} {cn(def?.titleTh)}
                         </span>
                       ))}
@@ -488,7 +488,7 @@ export default function ProfilePage({
                       border: isSelected ? '2px solid var(--g600)' : isTodayCell ? '2px solid var(--g300)' : '1.5px solid transparent',
                       background: mood ? 'var(--g50)' : isTodayCell ? 'var(--g50)' : 'var(--n50)',
                       cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                      fontSize: 'var(--fs-xs)', fontWeight: isTodayCell ? 700 : 500, color: isTodayCell ? 'var(--g700)' : 'var(--text-sub)',
+                      fontSize: 'var(--fs-xs)', fontWeight: isTodayCell ? 700 : 500, color: isTodayCell ? 'var(--accent-text)' : 'var(--text-sub)',
                       padding: 2,
                     }}
                   >
@@ -581,7 +581,7 @@ export default function ProfilePage({
                       className="tag"
                       style={{
                         background: earned ? 'var(--g100)' : 'var(--n100)',
-                        color: earned ? 'var(--g700)' : 'var(--text-muted)',
+                        color: earned ? 'var(--accent-text)' : 'var(--text-muted)',
                         flexShrink: 0,
                       }}
                     >
