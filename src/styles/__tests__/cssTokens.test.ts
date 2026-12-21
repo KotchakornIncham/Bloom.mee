@@ -22,7 +22,8 @@ function walk(dir: string, out: Record<string, string> = {}): Record<string, str
 const SOURCES = walk(SRC)
 
 /** ตัวแปรที่ยังไม่มีนิยาม แต่ทุกจุดที่ใช้มีค่าสำรอง (รายงานใน launch-run-7/FINDINGS-7) */
-const WITH_FALLBACK_ONLY = ['--ffx', '--ffy', '--focus-ring', '--n210', '--spark-angle'].sort()
+// [launch-run-8 D7-07] --focus-ring ประกาศใน index.css แล้ว จึงไม่อยู่ในรายการนี้
+const WITH_FALLBACK_ONLY = ['--ffx', '--ffy', '--n210', '--spark-angle'].sort()
 
 const stripComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1')
 

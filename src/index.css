@@ -80,6 +80,8 @@
   --border:     var(--n100);
   --border-mid: var(--n200);
   --input-bg:   var(--white);
+  /* [launch-run-8 D7-07] กรอบโฟกัสของช่องกรอก (≥3:1): --g700 บนขาว 6.44 · บนเขียวอ่อน #C6E2B3 4.58 */
+  --focus-ring: var(--g700);
 
   --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-xl: 32px; --r-pill: 999px;
 
@@ -259,6 +261,8 @@
   --border:     rgba(255,255,255,.08);
   --border-mid: rgba(255,255,255,.13);
   --input-bg:   #1F3328;
+  /* [launch-run-8 D7-07] ธีมมืด: --g500 บนช่องกรอก #1F3328 = 5.43 */
+  --focus-ring: var(--g500);
   --white:      #192A1E;
   --n50:        #0F1A13;
   --n100:       rgba(255,255,255,.08);
@@ -311,6 +315,13 @@ input, select, textarea { font-family: var(--font-body); }
   outline: 2px solid var(--ae-glow);
   outline-offset: 2px;
   border-radius: 4px;
+}
+/* [launch-run-8 D7-07=A] ช่องกรอกหลายจุดปิด outline แบบ inline style (ชนะกฎด้านบน) → ผู้ใช้คีย์บอร์ดมองไม่เห็นว่าอยู่ช่องไหน
+   กฎกลางนี้ใส่กรอบโฟกัสด้วย token --focus-ring (!important เพื่อชนะ inline) · ยกเว้นช่องที่มีตัวบอกโฟกัสของตัวเองอยู่แล้ว
+   (.qg-input/.qg-textarea/.qg-select = เส้นขอบ+เงาสีเกม, ช่องค้นหาสตอรี่ = เปลี่ยนสีขอบ) */
+:is(input, textarea, select):focus-visible:not(.qg-input, .qg-textarea, .qg-select, .story-header__search input) {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px;
 }
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
