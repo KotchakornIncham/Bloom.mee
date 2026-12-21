@@ -567,7 +567,8 @@ export default function ProfilePage({
                   <div
                     key={badge.code}
                     style={{
-                      display: 'flex', alignItems: 'center', gap: 12,
+                      // [launch-run-8 P3] จอ 320px: ป้ายสถานะไม่หด ข้อความเหลือ ~50px (คำละบรรทัด) → ให้ป้ายขึ้นบรรทัดใหม่แทน
+                      display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12,
                       background: earned ? 'var(--g50)' : 'var(--n50)',
                       border: `1.5px solid ${earned ? 'var(--g300)' : 'var(--border)'}`,
                       borderRadius: 14, padding: '10px 14px',
@@ -577,7 +578,7 @@ export default function ProfilePage({
                         ตอนนี้จาง (และเป็นสีเทา) เฉพาะไอคอน · ชื่อใช้สีเทา --text-sub · ป้ายสถานะไม่จาง ขอบประ
                         (--text-sub: สว่าง 4.78 · มืด 5.64) ยังดูออกว่าล็อก แต่ทุกข้อความอ่านได้ ≥4.5:1 */}
                     <span style={{ fontSize: 28, lineHeight: 1, opacity: earned ? 1 : 0.55, filter: earned ? undefined : 'grayscale(1)' }}>{badge.icon}</span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div data-testid="badge-text" style={{ flex: '1 1 120px', minWidth: 0 }}>
                       <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 800, color: earned ? 'var(--text)' : 'var(--text-sub)' }}>{cn(badge.titleTh)}</div>
                       <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{localizePhrase(badge.description, language)}</div>
                     </div>
@@ -587,7 +588,7 @@ export default function ProfilePage({
                         background: earned ? 'var(--g100)' : 'var(--n100)',
                         color: earned ? 'var(--accent-text)' : 'var(--text-sub)',
                         border: earned ? undefined : '1px dashed var(--border-mid)',
-                        flexShrink: 0,
+                        flexShrink: 0, marginLeft: 'auto',
                       }}
                       data-testid={earned ? undefined : 'badge-locked-tag'}
                     >

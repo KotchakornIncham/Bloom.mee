@@ -30,7 +30,7 @@ async function goHome(page: Page) {
   await skip(page, 800)
 }
 
-type Found = { truncated: string[]; overflow: string[]; iconBleed: string[]; pageScroll: number }
+type Found = { truncated: string[]; overflow: string[]; squeezed: string[]; iconBleed: string[]; pageScroll: number }
 
 async function scan(page: Page): Promise<Found> {
   return page.evaluate(() => {
@@ -39,6 +39,8 @@ async function scan(page: Page): Promise<Found> {
     const overflow = new Set<string>()
     // รูปไอคอน PNG ในปุ่มลอย (.game-icon-btn) ตั้งใจให้ใหญ่กว่าปุ่ม ~20% เพื่อชดเชยขอบโปร่งใส → แยกนับ ไม่ปนกับล้นจอจริง
     const iconBleed = new Set<string>()
+    // ข้อความถูกบีบเป็นคอลัมน์แคบ (<80px แต่สูงเกิน 3 บรรทัด → คำละบรรทัด) เช่น การ์ดความสำเร็จที่ 320px
+    const squeezed = new Set<string>()
     const label = (el: Element) => {
       const host = el.parentElement?.closest('[class]')
       const where = host ? ` in ${host.tagName.toLowerCase()}.${[...host.classList].slice(0, 2).join('.')}${host.getAttribute('data-tour') ? `[${host.getAttribute('data-tour')}]` : ''}` : ''
@@ -76,12 +78,14 @@ async function scan(page: Page): Promise<Found> {
         const s = getComputedStyle(el)
         if (s.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) truncated.add(`${label(el)} ${el.scrollWidth}>${el.clientWidth}`)
         if (s.webkitLineClamp && s.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 2) truncated.add(`${label(el)} (line-clamp)`)
+        const lh = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.4
+        if (r.width < 80 && r.height > lh * 3.2 && (el.textContent ?? '').trim().length > 12) squeezed.add(`${label(el)} ${Math.round(r.width)}x${Math.round(r.height)}`)
       }
       // จำกัดจำนวนตัวที่ไล่หาพ่อแม่ (หน้าร้านค้ามีรายการนอกจอหลายร้อยตัวในแถบเลื่อน → เดิมช้าหลายนาที)
       if (outside && el.tagName === 'IMG' && el.closest('.game-icon-btn')) { iconBleed.add(`${label(el)} ${Math.round(r.left)}..${Math.round(r.right)}/${vw}`); continue }
       if (outside && outsideChecked++ < 80 && !clippedByAncestor(el)) overflow.add(`${label(el)} ${Math.round(r.left)}..${Math.round(r.right)}/${vw}`)
     }
-    return { truncated: [...truncated], overflow: [...overflow].slice(0, 15), iconBleed: [...iconBleed], pageScroll: document.documentElement.scrollWidth - vw }
+    return { truncated: [...truncated], overflow: [...overflow].slice(0, 15), squeezed: [...squeezed].slice(0, 15), iconBleed: [...iconBleed], pageScroll: document.documentElement.scrollWidth - vw }
   })
 }
 
@@ -123,8 +127,8 @@ for (const vp of VPS) {
           const f = await scan(page)
           results[label] = f
           writeFileSync(`${OUT}/p3-scan-${TAG}-${name}-${part}.json`, JSON.stringify(results, null, 2))
-          const n = f.truncated.length + f.overflow.length + (f.pageScroll > 1 ? 1 : 0)
-          console.log(`[P3] ${name} ${label}: truncated ${f.truncated.length}, overflow ${f.overflow.length}, page-scroll ${f.pageScroll}${n ? ' → ' + [...f.truncated, ...f.overflow].slice(0, 4).join(' | ') : ''}`)
+          const n = f.truncated.length + f.overflow.length + f.squeezed.length + (f.pageScroll > 1 ? 1 : 0)
+          console.log(`[P3] ${name} ${label}: truncated ${f.truncated.length}, overflow ${f.overflow.length}, squeezed ${f.squeezed.length}, page-scroll ${f.pageScroll}${n ? ' → ' + [...f.truncated, ...f.overflow, ...f.squeezed].slice(0, 4).join(' | ') : ''}`)
           if (n || process.env.TS_SHOT) await page.screenshot({ path: `${OUT}/qa-screenshots/p3-${TAG}-${name}-${label.replace(/[^\w-]+/g, '_')}.png` }).catch(() => {})
         }
 
@@ -149,11 +153,17 @@ for (const vp of VPS) {
           // หน้าโปรไฟล์ทั้งหน้า (ป้ายแท็ก/ตราสัญลักษณ์/คลังไอเทม อยู่ด้านล่าง) — เลื่อนทีละ ~1 จอ
           await page.locator('[data-tour="nav-profile"] a').click({ timeout: 5000 }).catch(() => {})
           await skip(page, 2000)
-          for (let step = 0; step < 8; step++) {
+          // ทัวร์เลื่อนหน้าลงไปที่คลังไอเทม → กลับขึ้นบนสุดก่อน (ป้ายแท็กอยู่ส่วนหัว)
+          await page.evaluate(() => {
+            for (const e of Array.from(document.querySelectorAll<HTMLElement>('*'))) if (e.scrollTop > 0) e.scrollTop = 0
+          })
+          await page.waitForTimeout(500)
+          for (let step = 0; step < 10; step++) {
             await check(`profile-scroll${step}`)
             const moved = await page.evaluate(() => {
-              const els = Array.from(document.querySelectorAll<HTMLElement>('*')).filter((e) => e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(e).overflowY))
-              const sc = els.sort((x, y) => y.clientHeight - x.clientHeight)[0]
+              // กล่องเลื่อนที่อยู่ใต้กลางจอจริง (ไม่ใช่หน้าแรกที่ถูกบังอยู่ข้างหลัง)
+              let sc: HTMLElement | null = document.elementFromPoint(innerWidth / 2, innerHeight / 2) as HTMLElement | null
+              while (sc && !(sc.scrollHeight > sc.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement
               if (!sc) return false
               const before = sc.scrollTop
               sc.scrollTop += sc.clientHeight * 0.8
