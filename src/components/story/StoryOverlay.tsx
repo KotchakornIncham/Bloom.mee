@@ -23,7 +23,7 @@ import PostCard from './PostCard'
 import './Story.css'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import PageTour from '../tour/PageTour'
-import { usePhrase } from '../../i18n/phrases'
+import { phraseCtx, usePhrase } from '../../i18n/phrases'
 
 /*============================================================================*\
   StoryOverlay — [แก้รอบนี้] หน้าหลักของฟีเจอร์ "สตอรี่"
@@ -181,7 +181,7 @@ export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initi
               <PostListPage title={p('ที่ถูกใจ')} posts={likedPosts} emptyMessage={p('ยังไม่ได้กดถูกใจโพสต์ไหนเลย')} onBack={backToFeed} />
             )}
             {view === 'savedPosts' && (
-              <PostListPage title={p('บันทึก')} posts={savedPosts} emptyMessage={p('ยังไม่ได้บันทึกโพสต์ไหนเลย กดไอคอนบุ๊กมาร์กขวาของโพสต์เพื่อเก็บไว้ดูทีหลัง')} onBack={backToFeed} />
+              <PostListPage title={p(phraseCtx('บันทึก', 'savedPosts'))} posts={savedPosts} emptyMessage={p('ยังไม่ได้บันทึกโพสต์ไหนเลย กดไอคอนบุ๊กมาร์กขวาของโพสต์เพื่อเก็บไว้ดูทีหลัง')} onBack={backToFeed} />
             )}
           </>
         )}

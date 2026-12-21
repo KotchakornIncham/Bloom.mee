@@ -15,9 +15,17 @@ import { appStorage } from '../utils/testerSession'
 
 export type PhraseVars = Record<string, string | number | null | undefined>
 
+/** [launch-run-7 L1] คีย์ตามบริบท: ข้อความไทยเดียวกันแต่ภาษาอังกฤษต่างกันตามที่ใช้
+ *  เช่น 'บันทึก' ปุ่ม = "Save" แต่หัวข้อหน้าโพสต์ที่บันทึกไว้ = "Saved" → ใช้ phraseCtx('บันทึก', 'savedPosts')
+ *  โหมดไทยตัดส่วน |ctx:… ทิ้ง (ข้อความไทยเหมือนเดิมทุกตัวอักษร) · อังกฤษหาคีย์เต็มก่อน ไม่เจอค่อยใช้คีย์ไทยเปล่า */
+export const PHRASE_CTX_SEP = '|ctx:'
+export const phraseCtx = (text: string, ctx: string) => `${text}${PHRASE_CTX_SEP}${ctx}`
+
 export function localizePhrase(text: string | null | undefined, language: 'th' | 'en', vars?: PhraseVars): string {
   if (!text) return ''
-  const base = language === 'en' ? (PHRASES_EN[text] ?? PHRASES_EN[text.trim()] ?? text) : text
+  const cut = text.indexOf(PHRASE_CTX_SEP)
+  const plain = cut >= 0 ? text.slice(0, cut) : text
+  const base = language === 'en' ? (PHRASES_EN[text] ?? PHRASES_EN[plain] ?? PHRASES_EN[plain.trim()] ?? plain) : plain
   if (!vars) return base
   return base.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m))
 }

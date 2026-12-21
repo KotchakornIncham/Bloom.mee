@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useUser } from '../../context/UserContext'
 import { BADGE_ICONS } from '../../config/iconAssets'
 import UserAvatar from '../ui/UserAvatar'
-import { usePhrase } from '../../i18n/phrases'
+import { phraseCtx, usePhrase } from '../../i18n/phrases'
 import { useChatUnread } from '../../hooks/useLiveChat'
 
 /*============================================================================*\
@@ -36,7 +36,7 @@ const GRID_ITEMS: { view: StoryView; icon: ReactNode; label: string }[] = [
   { view: 'likedPosts', icon: '❤️', label: 'ที่ถูกใจ' },
   // [แก้ตามที่ระบุ] ปุ่มตั้งค่าเขียนแค่ "การตั้งค่า" + ปุ่ม "บันทึก" (โพสต์ที่กดบุ๊กมาร์กไว้) อยู่ข้างกัน
   { view: 'contentSettings', icon: <img src={BADGE_ICONS.settings} className="icon-img" alt="" />, label: 'การตั้งค่า' },
-  { view: 'savedPosts', icon: '🔖', label: 'บันทึก' },
+  { view: 'savedPosts', icon: '🔖', label: phraseCtx('บันทึก', 'savedPosts') },
 ]
 
 export default function StorySidebar({ onNavigate, active }: StorySidebarProps) {

@@ -265,7 +265,9 @@ export const PHRASES_EN: Record<string, string> = {
   'คอมเมนต์': 'Comment',
   'เลิกบันทึก': 'Unsave',
   'บันทึกโพสต์': 'Save post',
-  'บันทึก': 'Saved',
+  // [launch-run-7 L1 D6-02=C] ปุ่ม/tooltip ทั่วไป = "Save" · หัวข้อหน้า/เมนูโพสต์ที่บันทึกไว้ใช้คีย์ตามบริบท
+  'บันทึก': 'Save',
+  'บันทึก|ctx:savedPosts': 'Saved',
   'ดูคนที่ถูกใจ': 'See who liked this',
   'ถูกใจโดย': 'Liked by',
   'และคนอื่นๆ อีก': 'and',
