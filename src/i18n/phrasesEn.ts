@@ -1259,4 +1259,10 @@ export const PHRASES_EN: Record<string, string> = {
 
   // ── [launch-run-5] toast บันทึกเควสไม่สำเร็จ (components/dashboard/QuestSaveFailedToast.tsx) ──
   'เควสยังไม่ถูกบันทึก ลองใหม่อีกครั้ง': "Quest not saved yet. Please try again.",
+
+  // ── [launch-run-6 K2] ปุ่มรายงานปัญหา (components/feedback/ReportProblemButton.tsx) ──
+  'รายงานปัญหา': 'Report a problem',
+  'ฟอร์มนี้เป็นของบริการภายนอกและจะเปิดในแท็บใหม่ ห้ามใส่รหัสผ่าน และไม่ต้องใส่ข้อมูลส่วนตัวที่ไม่จำเป็น':
+    "This form is run by an outside service and opens in a new tab. Never enter your password, and don't add personal details you don't need to.",
+  'เปิดฟอร์ม': 'Open form',
 }

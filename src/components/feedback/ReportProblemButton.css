@@ -1,0 +1,23 @@
+/* [launch-run-6 K2] ปุ่ม "รายงานปัญหา" — ใช้ token เท่านั้น (ไม่มีสีดิบ)
+   settings = ทรงเดียวกับปุ่มในหมวดของหน้าตั้งค่า (SettingBtn) · inline = ปุ่มรองกลางหน้าโปรไฟล์ */
+.report-problem-btn {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; padding: 10px 14px;
+  border: 1.5px solid var(--border); border-radius: 12px;
+  background: var(--bg-card); color: var(--text);
+  font-family: var(--font-display); font-weight: 600; font-size: var(--fs-md);
+  text-align: left; cursor: pointer;
+  transition: background .15s, transform .15s;
+}
+.report-problem-btn:hover { background: color-mix(in srgb, var(--g400) 14%, transparent); transform: translateX(2px); }
+.report-problem-btn:focus-visible { outline: 3px solid var(--focus-ring, var(--g500)); outline-offset: 2px; }
+.report-problem-btn__icon { font-size: 20px; line-height: 1; }
+
+.report-problem-btn--settings { width: 100%; }
+/* ปุ่มอยู่ท้ายหน้าโปรไฟล์ — เว้นที่ใต้ปุ่มเท่าแถบเมนูล่าง (+ แถบโหมดทดลอง) ที่ลอยทับ ไม่ให้ถูกบัง */
+.report-problem-btn--inline { margin: 28px auto calc(var(--gpf-safe-bottom, 100px) + 48px); justify-content: center; }
+.report-problem-btn--inline:hover { transform: translateY(-1px); }
+
+.report-problem-card__actions { display: flex; gap: 10px; width: 100%; }
+.report-problem-card__actions .lb-btn { flex: 1; min-width: 0; padding-left: 10px; padding-right: 10px; text-decoration: none; }
+.report-problem-card__actions .lb-btn:focus-visible { outline: 3px solid var(--focus-ring, var(--g500)); outline-offset: 2px; }

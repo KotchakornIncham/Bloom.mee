@@ -39,6 +39,7 @@ import HealthSummary from './HealthSummary'
 import PageTour from '../tour/PageTour'
 import UserAvatar from '../ui/UserAvatar'
 import type { TranslationKey } from '../../i18n/th'
+import ReportProblemButton from '../feedback/ReportProblemButton'
 
 /*============================================================================*\
   ProfilePage — [ไฟล์ใหม่] หน้าโปรไฟล์เต็มจอ เปิดจากปุ่ม "โปรไฟล์" ใน ActionMenuBar
@@ -593,6 +594,8 @@ export default function ProfilePage({
             </div>
           </div>
         </div>
+        {/* [launch-run-6 K2] รายงานปัญหา — จุดที่หาง่ายจุดที่ 2 (ซ่อนเองเมื่อไม่ได้ตั้ง VITE_FEEDBACK_FORM_URL) */}
+        <ReportProblemButton variant="inline" />
       </div>
 
       {openHistoryFor === 'know-brain-dump' && <VoiceMemoHistoryModal onClose={() => setOpenHistoryFor(null)} />}

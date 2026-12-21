@@ -17,6 +17,7 @@ import { localizePhrase } from '../../i18n/phrases'
 import HomeBackgroundPicker from './HomeBackgroundPicker'
 import PageTour from '../tour/PageTour'
 import { resetTours } from '../../utils/tourProgress'
+import ReportProblemButton from '../feedback/ReportProblemButton'
 
 const C_1 = 'rgba(116,198,157,.35)'
 const C_2 = 'rgba(116,198,157,.2)'
@@ -326,6 +327,8 @@ export default function SettingsModal({
             <div data-tour="settings-replay-tour">
               <SettingBtn icon="🧭" label={t('settings.replayTour')} onClick={() => { resetTours(userData.id); onClose?.() }} accent={theme.accent} />
             </div>
+            {/* [launch-run-6 K2] รายงานปัญหา → ฟอร์มภายนอก (ซ่อนเองเมื่อไม่ได้ตั้ง VITE_FEEDBACK_FORM_URL) */}
+            <ReportProblemButton variant="settings" />
             <SettingBtn icon="🗑️" label={t('settings.deactivateOrDelete')} onClick={() => setDeleteStep(1)} accent={theme.accent} />
           </div>
         </Section>
