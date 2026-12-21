@@ -37,6 +37,23 @@ describe('FoodMenuPicker — English mode', () => {
     expect(chips.filter((c) => THAI.test(c))).toEqual([])
   })
 
+  /* [launch-run-7 M5] แคตตาล็อกมี "ลูกชิ้นปิ้ง" (อีสาน) และ "ขนมจีบปิ้ง/ลูกชิ้นปิ้ง" (ขนม) แคลอรี่เท่ากัน — ไม่แก้ข้อมูล (รอผู้ใช้ตัดสิน)
+     แต่บนจอภาษาอังกฤษต้องแยกออกได้ชัด: ชื่อไม่เหมือนกัน ไม่เป็นส่วนหนึ่งของกันและกัน และมีคำที่บอกความต่าง (shumai) */
+  it('the two grilled-meatball entries look clearly different in English', () => {
+    const a = FOOD_NAMES_EN['ลูกชิ้นปิ้ง']
+    const b = FOOD_NAMES_EN['ขนมจีบปิ้ง/ลูกชิ้นปิ้ง']
+    expect(a).not.toBe(b)
+    expect(b.includes(a) || a.includes(b)).toBe(false)
+    expect(b.toLowerCase()).toContain('shumai')
+    expect(a.toLowerCase()).not.toContain('shumai')
+    const { search, itemNames } = setup('en')
+    search('meatball skewer')
+    const shown = itemNames()
+    expect(shown).toContain(a)
+    expect(shown).toContain(b)
+    expect(new Set(shown).size).toBe(shown.length)
+  })
+
   it('ค้นด้วยชื่ออังกฤษ (ตัวพิมพ์ใหญ่) และชื่อไทยได้', () => {
     const { search, itemNames } = setup('en')
     search('KRA PAO GAI')
