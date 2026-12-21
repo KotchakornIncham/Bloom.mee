@@ -538,8 +538,17 @@ input, select, textarea { font-family: var(--font-body); }
   --lb-card-text-sub: color-mix(in srgb, var(--n900) 72%, transparent);
   --lb-btn-bg: linear-gradient(180deg, var(--leaf-soft-strong) 0%, var(--leaf-soft-active) 100%);
   --lb-btn-text: var(--on-leaf-soft);
+  /* [launch-run-7 L6 D5-05=B] ตัวเลข/ป้ายสีประจำมิติ (หน้าข้อมูลต้นไม้) บนพื้นเขียวอ่อน — เฉดเดิมผสม --fixed-black
+     ให้ผ่าน 4.5:1 (วัดบนพื้น #C6E2B3: ลำต้น 3.97→5.3 · หญ้า 2.72→5.3 · ม่วง 1.91→5.2) · แถบหลอดยังใช้สีเดิม */
+  --dim-trunk-text: color-mix(in srgb, var(--b500) 75%, var(--fixed-black));
+  --dim-grass-text: color-mix(in srgb, var(--g600) 55%, var(--fixed-black));
+  --dim-leaf-text: color-mix(in srgb, var(--purple) 45%, var(--fixed-black));
 }
 [data-theme="dark"] {
+  /* [launch-run-7 L6] โหมดมืดผ่านอยู่แล้ว → ใช้สีเดิมตรงตัว (ไม่ถดถอย) */
+  --dim-trunk-text: var(--b500);
+  --dim-grass-text: var(--g600);
+  --dim-leaf-text: var(--purple);
   --lb-card-bg: linear-gradient(180deg, var(--g700) 0%, var(--g800) 100%);
   --lb-card-text: var(--fixed-white);
   --lb-card-text-sub: color-mix(in srgb, var(--fixed-white) 78%, transparent);

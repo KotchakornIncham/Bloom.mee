@@ -56,7 +56,8 @@ test(`J2 contrast · ${NAME}`, async ({ page }) => {
     writeFileSync(`${OUT}/j2-contrast-${NAME}.json`, JSON.stringify(results, null, 2))
     const r = results[label]
     console.log(`[J2] ${NAME} ${label}: checked ${r.checked}, unknown ${r.unknown}, below WCAG ${r.issues.length}`)
-    if (r.issues.length) await page.screenshot({ path: `${OUT}/qa-screenshots/j2-${NAME}-${label.replace(/[^\w-]+/g, '_')}.png` }).catch(() => {})
+    // [launch-run-7] C5_SHOTS=all → เก็บภาพทุกหน้า (ใช้ทำภาพก่อน/หลัง) · ค่าเริ่ม: เฉพาะหน้าที่มีจุดไม่ผ่าน
+    if (r.issues.length || process.env.C5_SHOTS === 'all') await page.screenshot({ path: `${OUT}/qa-screenshots/j2-${NAME}-${label.replace(/[^\w-]+/g, '_')}.png` }).catch(() => {})
   }
 
   await page.goto('/login')

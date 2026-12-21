@@ -51,16 +51,16 @@ export default function TreeStatsPanel({
   const expPct = Math.min(100, (expIntoLevel / EXP_PER_LEVEL) * 100)
 
   const growthStats = [
-    { icon: '🧠', img: QUEST_TAB_ICONS.knowledge, label: t('stats.learning'), sub: t('stats.subTrunk'), val: toBarPct(userData.knowledgeStack), color: 'var(--b500)' },
-    { icon: '💪', img: QUEST_TAB_ICONS.physical, label: t('stats.physical'), sub: t('stats.subMeadow'), val: toBarPct(userData.healthStack), color: 'var(--g600)' },
-    { icon: '❤️', img: QUEST_TAB_ICONS.mental, label: t('stats.mental'), sub: t('stats.subLeaves'), val: toBarPct(userData.emotionStack), color: 'var(--purple)' },
+    { icon: '🧠', img: QUEST_TAB_ICONS.knowledge, label: t('stats.learning'), sub: t('stats.subTrunk'), val: toBarPct(userData.knowledgeStack), color: 'var(--b500)', text: 'var(--dim-trunk-text)' },
+    { icon: '💪', img: QUEST_TAB_ICONS.physical, label: t('stats.physical'), sub: t('stats.subMeadow'), val: toBarPct(userData.healthStack), color: 'var(--g600)', text: 'var(--dim-grass-text)' },
+    { icon: '❤️', img: QUEST_TAB_ICONS.mental, label: t('stats.mental'), sub: t('stats.subLeaves'), val: toBarPct(userData.emotionStack), color: 'var(--purple)', text: 'var(--dim-leaf-text)' },
   ]
 
   // [ตัวแปรตรง backend] เดิมโชว์ learningHours/stepsTotal ซึ่งไม่มี field แบบนี้ใน backend
   // เลย (ไม่มีใน docs/VARIABLE_DICTIONARY.md) — เปลี่ยนมาโชว์ค่าที่มาจาก backend จริงแทน
   // [แก้ตามที่ระบุ] ทุกตัวใช้ไฟล์รูปจริง — ต้นไม้ใช้ tree.png (ตารางรูปรอบ 2026-10-18)
   const quickStats = [
-    { icon: '⭐', img: BADGE_ICONS.exp, label: t('stats.level'), val: `Lv.${userData.level}`, color: 'var(--b500)' },
+    { icon: '⭐', img: BADGE_ICONS.exp, label: t('stats.level'), val: `Lv.${userData.level}`, color: 'var(--dim-trunk-text)' },
     { icon: '🌳', img: BADGE_ICONS.tree, label: t('stats.tree'), val: `Lv.${treeStats.level}`, color: theme.accent },
     { icon: '🔥', img: BADGE_ICONS.streak, label: 'Streak', val: `${userData.streak}d`, color: 'var(--orange)' },
     { icon: '🪙', img: BADGE_ICONS.coins, label: 'Coins', val: userData.coins.toLocaleString(), color: TEXT_1 },
@@ -104,7 +104,7 @@ export default function TreeStatsPanel({
                   <span style={{ fontSize: 13 }}>{s.img ? <img src={s.img} className="icon-img icon-img--lg" alt="" style={{ verticalAlign: 'middle' }} /> : s.icon}</span>
                   <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)', marginLeft: 4 }}>{s.label}</span>
                 </div>
-                <span style={{ fontFamily: 'var(--font-display)', fontSize: 13, color: s.color }}>{Math.round(s.val)}%</span>
+                <span style={{ fontFamily: 'var(--font-display)', fontSize: 13, color: s.text }}>{Math.round(s.val)}%</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <div style={{ flex: 1, height: 7, background: 'var(--n100)', borderRadius: 99, overflow: 'hidden' }}>
