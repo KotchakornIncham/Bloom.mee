@@ -1256,4 +1256,7 @@ export const PHRASES_EN: Record<string, string> = {
   'ต้นไม้แห่งศิลปะ': 'Tree of Art',
   'ต้นไม้แห่งพลังงาน': 'Tree of Energy',
   'ต้นไม้แห่งเทศกาล': 'Tree of Festivity',
+
+  // ── [launch-run-5] toast บันทึกเควสไม่สำเร็จ (components/dashboard/QuestSaveFailedToast.tsx) ──
+  'เควสยังไม่ถูกบันทึก ลองใหม่อีกครั้ง': "Quest not saved yet. Please try again.",
 }

@@ -30,6 +30,7 @@ import { sceneEnter } from '../../config/motion'
 import { calculateVisualLevel } from '../../utils/progression'
 import { useProgressFeed } from '../../hooks/useProgressFeed'
 import ProgressFeedToasts from './ProgressFeedToasts'
+import QuestSaveFailedToast from './QuestSaveFailedToast'
 import HudDelta from './HudDelta'
 import TimeCapsuleReminder from './TimeCapsuleReminder'
 import CardDropPopup from './CardDropPopup'
@@ -1229,6 +1230,8 @@ export default function Dashboard() {
         zIndex={Z_INDEX.tour + 10}
         onClose={dismissQuestPhotoError}
       />
+      {/* [launch-run-5] บันทึกเควสไม่สำเร็จด้วยสาเหตุอื่น (เครือข่าย/4xx/5xx) → toast แจ้งว่าเควสยังไม่ถูกนับ */}
+      <QuestSaveFailedToast />
 
       {/* [ใหม่ — ตามที่ระบุรอบนี้ ข้อ 8] ป๊อปอัพแจ้งเลื่อนอันดับ — ปิดแล้วเคลียร์ rankUpInfo
           (lastKnownRank เองอัปเดตไปแล้วตั้งแต่ตอน handleMyRankChange เห็นอันดับใหม่ ไม่ต้อง

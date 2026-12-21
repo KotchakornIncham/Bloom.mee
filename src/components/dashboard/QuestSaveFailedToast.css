@@ -1,0 +1,50 @@
+/* [launch-run-5] toast บันทึกเควสไม่สำเร็จ — ลอยกลางล่าง เหนือแถบเมนู ไม่บังหน้ารางวัล
+   ตัวอักษรขาวบนพื้นแดงเข้ม #8f2d24 = contrast ~7.6:1 ผ่าน WCAG AA ทั้งโหมดสว่าง/มืด */
+.quest-save-failed-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 440px);
+  padding: 10px 12px 10px 14px;
+  border-radius: 14px;
+  background: #8f2d24;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  animation: quest-save-failed-in 0.22s ease-out;
+}
+
+.quest-save-failed-toast__text {
+  flex: 1;
+}
+
+.quest-save-failed-toast__close {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quest-save-failed-toast__close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@keyframes quest-save-failed-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-save-failed-toast { animation: none; }
+}

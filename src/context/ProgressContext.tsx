@@ -60,6 +60,10 @@ interface ProgressContextValue {
   /** [โหมด live] เควสถ่ายรูปอัปโหลดรูป/ส่งไม่สำเร็จ — เควสไม่ถูกนับ แสดงข้อความนี้ให้ผู้ใช้ (null = ไม่มี) */
   questPhotoError: 'missing' | 'uploadFailed' | null
   dismissQuestPhotoError: () => void
+  /** [launch-run-5] บันทึกเควสไม่สำเร็จ (ทุกสาเหตุที่ไม่ใช่เรื่องรูป — เรื่องรูปมี questPhotoError แล้ว)
+   *  หน้ารางวัลยังขึ้นทันทีเหมือนเดิม แต่ Dashboard แสดง toast นี้ให้รู้ว่าเควสยังไม่ถูกนับ · key เปลี่ยนทุกครั้งที่ล้ม (null = ไม่มี) */
+  questSaveFailedKey: number | null
+  dismissQuestSaveFailed: () => void
   markIncineratorFailed: () => void
   /** [แก้ตามที่ระบุ — ขยาย MoodType ให้ครบ 8 อารมณ์] เดิมรับแค่ mood (bucket 3 ค่า) แล้ว
    *  คำนวณ MoodEntryData.mood เองผ่าน MOOD_TYPE map ที่ปัดเหลือแค่ HAPPY/CALM/SAD เสมอ —
@@ -77,6 +81,10 @@ interface ProgressContextValue {
 const ProgressCtx = createContext<ProgressContextValue | null>(null)
 
 const MOOD_CATEGORY = { good: 'POSITIVE', neutral: 'NEUTRAL', bad: 'NEGATIVE' } as const
+
+/** error เรื่องรูปของเควสถ่ายรูป — มีป๊อปอัพของตัวเอง (questPhotoError) อยู่แล้ว */
+const isQuestPhotoError = (err: unknown) =>
+  err instanceof ApiError && (err.code === questApi.QUEST_PHOTO_ERROR_CODES.missing || err.code === questApi.QUEST_PHOTO_ERROR_CODES.uploadFailed)
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
@@ -107,6 +115,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   /** [ใหม่] ของขวัญสุ่มจากการจบรอบเส้นทางการเรียนรู้ (ครบ 5 ด่าน) — แสดงด้วย LearningGiftPopup */
   const [learningGift, setLearningGift] = useState<(LearningGift & { key: number }) | null>(null)
   const [questPhotoError, setQuestPhotoError] = useState<'missing' | 'uploadFailed' | null>(null)
+  const [questSaveFailedKey, setQuestSaveFailedKey] = useState<number | null>(null)
   // [ใหม่ — ตามที่ระบุรอบนี้ ข้อ 6] ดู triggerWateringEffect ใน context value ด้านล่าง
 
   const { data: questLogsData, isLoading: loadingQuests } = useQuery({
@@ -236,8 +245,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     const alreadyDone = questLogs.some((l) => l.quest?.code === questCode && l.status === 'COMPLETED')
 
     // mutateAsync + catch = พฤติกรรมเดียวกับ mutate() (onError ยังทำงาน) แต่ผู้เรียกรู้ผลได้ถ้าต้องการ
+    // [launch-run-5] ล้มด้วยสาเหตุอื่นที่ไม่ใช่รูป (เครือข่าย, 4xx/5xx, เกินโควตาต่อวัน ฯลฯ) → แจ้ง toast
+    // (เรื่องรูปแจ้งผ่าน questPhotoError ใน onError แล้ว ไม่แจ้งซ้ำสองชั้น) · ไม่แตะตัวเลขรางวัล/กติกา
     const result = completeQuestMutation.mutateAsync({ questCode, payload })
-      .then(() => true, () => false)
+      .then(() => true, (err: unknown) => {
+        if (!isQuestPhotoError(err)) setQuestSaveFailedKey(Date.now())
+        return false
+      })
       .finally(() => { inFlightQuests.current.delete(questCode) })
     inFlightQuests.current.set(questCode, result)
 
@@ -255,6 +269,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return result
   }, [completeQuestMutation, questLogs])
   const dismissQuestPhotoError = useCallback(() => setQuestPhotoError(null), [])
+  const dismissQuestSaveFailed = useCallback(() => setQuestSaveFailedKey(null), [])
 
   const markIncineratorFailed = useCallback(() => setHasSoot(true), [])
   const dismissCardDrop = useCallback(() => setCardDrop(null), [])
@@ -316,11 +331,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     questLogs, moodEntries, journalEntries, postIts,
     completedQuestCount, moodCheckinStatus, cardDrop, dismissCardDrop, learningGift, dismissLearningGift, treeGrowthPulse, hasSoot,
     isLoadingProgress: loadingQuests || loadingMood,
-    handleToggleQuest, questPhotoError, dismissQuestPhotoError, markIncineratorFailed, handleMoodSubmit, handleAddJournalEntry,
+    handleToggleQuest, questPhotoError, dismissQuestPhotoError, questSaveFailedKey, dismissQuestSaveFailed,
+    markIncineratorFailed, handleMoodSubmit, handleAddJournalEntry,
   }), [
     questLogs, moodEntries, journalEntries, postIts,
     completedQuestCount, moodCheckinStatus, cardDrop, dismissCardDrop, learningGift, dismissLearningGift, treeGrowthPulse, hasSoot, loadingQuests, loadingMood,
-    handleToggleQuest, questPhotoError, dismissQuestPhotoError, markIncineratorFailed, handleMoodSubmit, handleAddJournalEntry,
+    handleToggleQuest, questPhotoError, dismissQuestPhotoError, questSaveFailedKey, dismissQuestSaveFailed,
+    markIncineratorFailed, handleMoodSubmit, handleAddJournalEntry,
   ])
 
   return <ProgressCtx.Provider value={value}>{children}</ProgressCtx.Provider>
