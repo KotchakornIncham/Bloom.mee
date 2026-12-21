@@ -5,7 +5,8 @@ import { expect, test, type Page } from '@playwright/test'
     F4: โพสอิทจากเช็คอินอารมณ์ต้องยังอยู่หลังรีเฟรชหน้า (มาจาก backend จริง ไม่ใช่ state ในหน่วยความจำ)
     ภาพหน้าจอ → ../launch-run-2/qa-screenshots/<project>-route-*.png */
 
-const SHOTS = '../launch-run-3/qa-screenshots' // [launch-run-3] ไม่ทับหลักฐานรอบก่อน
+// [launch-run-5] LIVE_SHOTS เลือกโฟลเดอร์ภาพได้ ไม่ทับหลักฐานรอบก่อน
+const SHOTS = process.env.LIVE_SHOTS ?? '../launch-run-3/qa-screenshots'
 const PASSWORD = 'LaunchPass123!'
 
 test.use({ actionTimeout: 8000 })

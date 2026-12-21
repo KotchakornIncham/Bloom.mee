@@ -13,7 +13,8 @@ test.use({ actionTimeout: 6000 })
 test('EN mode: no Thai left on the main pages', async ({ page }, testInfo) => {
   test.setTimeout(8 * 60_000)
   const found: Record<string, string[]> = {}
-  const save = () => writeFileSync(`../launch-run-2/i18n-en-thai-left-${testInfo.project.name}.json`, JSON.stringify(found, null, 2))
+  // [launch-run-5] LIVE_OUT เลือกโฟลเดอร์ผลได้ ไม่ทับหลักฐานรอบก่อน
+  const save = () => writeFileSync(`${process.env.LIVE_OUT ?? '../launch-run-2'}/i18n-en-thai-left-${testInfo.project.name}.json`, JSON.stringify(found, null, 2))
   const record = async (view: string) => {
     await page.waitForTimeout(700)
     const left = await thaiOnScreen(page)

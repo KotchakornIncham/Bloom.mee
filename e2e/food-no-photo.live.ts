@@ -8,7 +8,7 @@ import { skipTours } from './i18nScan'
     2) backend ตามจริงของ DB ทดสอบตอนนี้ (requiresPhotos = 1) → ยังมีขั้นถ่ายรูป (ไม่งั้นส่งเควสไม่ผ่าน) */
 
 const PASSWORD = 'LaunchPass123!'
-const SHOTS = '../launch-run-3/qa-screenshots'
+const SHOTS = process.env.LIVE_SHOTS ?? '../launch-run-3/qa-screenshots' // [launch-run-5] LIVE_SHOTS
 test.use({ actionTimeout: 10_000 })
 
 const isUpload = (r: Request) =>

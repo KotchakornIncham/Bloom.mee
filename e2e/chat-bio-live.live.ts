@@ -8,7 +8,7 @@ import { skipTours } from './i18nScan'
     รันทั้งภาษาไทย/อังกฤษ (LANG=en) · desktop และ phone-360 · ภาพ: ../launch-run-4/qa-screenshots/ */
 
 const PASSWORD = 'LaunchPass123!'
-const SHOTS = '../launch-run-4/qa-screenshots'
+const SHOTS = process.env.LIVE_SHOTS ?? '../launch-run-4/qa-screenshots' // [launch-run-5] LIVE_SHOTS
 const EN = process.env.CHAT_LANG === 'en'
 test.use({ actionTimeout: 15_000 })
 

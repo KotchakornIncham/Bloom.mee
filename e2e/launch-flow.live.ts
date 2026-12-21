@@ -5,7 +5,8 @@ import { expect, test, type Page } from '@playwright/test'
     + ตรวจไม่มี error ใน console / ไม่มีแถบเซิร์ฟเวอร์ล้ม / จอ 360px ไม่ล้นแนวนอน
     ภาพหน้าจอ → ../launch-run/qa-screenshots/<project>-*.png */
 
-const SHOTS = '../launch-run-3/qa-screenshots' // [launch-run-3] ไม่ทับหลักฐานรอบก่อน
+// [launch-run-5] LIVE_SHOTS เลือกโฟลเดอร์ภาพได้ ไม่ทับหลักฐานรอบก่อน
+const SHOTS = process.env.LIVE_SHOTS ?? '../launch-run-3/qa-screenshots'
 const PASSWORD = 'LaunchPass123!'
 
 async function registerViaApi(page: Page, tag: string) {
