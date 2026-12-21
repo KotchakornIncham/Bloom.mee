@@ -101,6 +101,11 @@ describe('ค้นหาสองภาษา', () => {
     expect(search('ข้าวหอมมะลิ')).toEqual(['ข้าวสวย'])
   })
 
+  it('ตัวอย่างในช่องค้นหาโหมดอังกฤษ (kra pao, Thai tea, coffee, chili dip) ค้นเจอทุกคำ', () => {
+    for (const q of ['kra pao', 'Thai tea', 'coffee', 'chili dip']) expect(search(q).length, q).toBeGreaterThan(0)
+    expect(search('Thai tea')).toContain('ชาเย็น (ชาไทย)')
+  })
+
   it('คำค้นว่าง = ทุกเมนู · คำที่ไม่มี = ไม่พบ', () => {
     expect(search('   ')).toHaveLength(FOOD_ITEMS.length)
     expect(search('zzqqxx')).toEqual([])

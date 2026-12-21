@@ -585,7 +585,7 @@ export const PHRASES_EN: Record<string, string> = {
   'รวม': 'Total',
   'กลับไปหน้ารูป': 'Back to photo',
   'แคลอรี่เป็นค่าประมาณของจานทั่วไป ใช้ติดตามคร่าวๆ': 'Calories are estimates for a typical serving, for rough tracking',
-  'ค้นหาอาหาร/เครื่องดื่ม เช่น กะเพรา, ชาไทย, กาแฟ, น้ำพริก': 'Search food/drinks, e.g. kaprao, Thai tea, coffee, chilli dip',
+  'ค้นหาอาหาร/เครื่องดื่ม เช่น กะเพรา, ชาไทย, กาแฟ, น้ำพริก': 'Search food/drinks, e.g. kra pao, Thai tea, coffee, chili dip',
   'ค้นหาเมนู': 'Search dishes',
   'ล้างคำค้นหา': 'Clear search',
   'ชื่อเมนู': 'Dish name',

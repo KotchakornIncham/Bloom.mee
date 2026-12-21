@@ -306,7 +306,7 @@ export const FOOD_NAMES_EN: Record<string, string> = {
   'เอสเย็น': 'Thai iced espresso',
   'กาแฟ 3in1': '3-in-1 instant coffee',
   'กาแฟกระป๋อง': 'Canned coffee',
-  'ชาเย็น (ชาไทย)': 'Thai iced tea',
+  'ชาเย็น (ชาไทย)': 'Thai tea (iced)',
   'ชาดำเย็น': 'Iced black tea',
   'ชามะนาว': 'Iced lime tea',
   'ชาเขียวนม': 'Green milk tea',
