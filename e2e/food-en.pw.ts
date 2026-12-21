@@ -108,6 +108,12 @@ test('K1 food quest in English (360px): no Thai, bilingual search, no overflow',
   await field.fill('ส้มตำ')
   await expect(page.locator('.food-picker__item-name', { hasText: 'Som tam Thai (papaya salad)' })).toBeVisible()
   await scan('search-th')
+  // [launch-run-7 L4] ตัวสะกดแบบอื่น ค้นเจอ แต่ชื่อที่แสดงยังเป็นชื่อเดิม
+  for (const [q, shown] of [['Kaprao-Kai', 'Kra pao gai (basil chicken, rice)'], ['tom yam kung', 'Tom yum goong (clear)'], ['laab', 'Larb moo (minced pork salad)']] as const) {
+    await field.fill(q)
+    await expect(page.locator('.food-picker__item-name', { hasText: shown }).first(), `alias "${q}"`).toBeVisible()
+  }
+  await scan('search-alias', true)
   await field.fill('steamed rice')
   await page.locator('.food-picker__item', { hasText: 'Steamed rice' }).first().click()
   await page.locator('.food-picker__item', { hasText: 'Steamed rice' }).first().click()

@@ -1,6 +1,7 @@
 import { FOOD_CATEGORY_LABEL, matchesFood, type FoodCategory, type FoodItem } from '../config/foodCalories'
 import { FOOD_CATEGORIES_EN, FOOD_NAMES_EN, FOOD_UNITS_EN } from './foodNames.en'
 import { currentLanguage } from './phrases'
+import { FOOD_SEARCH_ALIASES_EN } from './foodSearchAliases.en'
 
 /*============================================================================*\
   foodNames.ts — [launch-run-6 K1] แสดงชื่อเมนูอาหาร/หน่วย/หมวด ตามภาษาที่ผู้ใช้เลือก
@@ -47,12 +48,37 @@ export function localizeMealText(text: string, lang: Lang = currentLanguage()): 
 
 /** ค้นหาสองภาษา: ชื่อไทย + ชื่อเรียกอื่น (เดิม) + ชื่ออังกฤษ — ไม่สนตัวพิมพ์ใหญ่เล็ก/ช่องว่าง
  *  ค้นได้ทั้งสองแบบไม่ว่าเลือกภาษาไหน (คนไทยที่ใช้โหมดอังกฤษพิมพ์ไทยได้ และกลับกัน) */
+/* [launch-run-7 L4] ค้นด้วยตัวสะกดอังกฤษแบบอื่น — ไม่สนตัวพิมพ์/ช่องว่าง/ขีด/วงเล็บ แล้วแทนตัวสะกดแบบอื่นด้วยแบบที่ใช้ในชื่อ
+   ทำกับทั้งคำค้นและชื่ออังกฤษด้วยฟังก์ชันเดียวกัน (วนซ้ำจนนิ่ง เผื่อ canonical ของกลุ่มหนึ่งมีตัวสะกดของอีกกลุ่ม) */
+const normLatin = (t: string) => t.toLowerCase().replace(/[\s\-_'’.,()/&+×:;!?]+/g, '')
+const ALIAS_TO_CANONICAL = new Map<string, string>()
+for (const g of FOOD_SEARCH_ALIASES_EN) for (const v of g.variants) ALIAS_TO_CANONICAL.set(normLatin(v), normLatin(g.canonical))
+const ALIAS_RE = new RegExp([...ALIAS_TO_CANONICAL.keys()].sort((a, b) => b.length - a.length).map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g')
+export function canonicalFoodQuery(text: string): string {
+  let out = normLatin(text)
+  for (let i = 0; i < 4; i++) {
+    const next = out.replace(ALIAS_RE, (m) => ALIAS_TO_CANONICAL.get(m) ?? m)
+    if (next === out) break
+    out = next
+  }
+  return out
+}
+const canonicalEnCache = new Map<string, string>()
+const canonicalEn = (en: string) => {
+  let c = canonicalEnCache.get(en)
+  if (c === undefined) { c = canonicalFoodQuery(en); canonicalEnCache.set(en, c) }
+  return c
+}
+
 export function matchesFoodBilingual(item: FoodItem, rawQuery: string): boolean {
   const q = norm(rawQuery)
   if (!q) return true
   if (matchesFood(item, q)) return true
   const en = FOOD_NAMES_EN[item.name]
-  return !!en && norm(en).includes(q)
+  if (!en) return false
+  if (norm(en).includes(q)) return true
+  const cq = canonicalFoodQuery(rawQuery)
+  return cq.length > 0 && canonicalEn(en).includes(cq)
 }
 
 /** เรียงผลค้นหา: ชื่อที่ "ขึ้นต้น" ด้วยคำค้น (ในภาษาที่แสดงอยู่ หรือชื่อไทย) ขึ้นก่อน */
