@@ -641,7 +641,8 @@ function VolumeSlider({ value, onChange, label, testId }: VolumeSliderProps) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44 }}>
       <span className={pulse ? 'speaker-pulse' : ''} style={{ fontSize: 24, display: 'inline-block', transition: 'none', width: 30, textAlign: 'center' }}>{speakerIcon}</span>
       <input type="range" min={0} max={100} value={value} aria-label={label} data-testid={testId} onChange={e => onChange(Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--fixed-white)', height: 8 }} />
-      <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', width: 34, textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-display)' }}>{value}%</span>
+      {/* [launch-run-7 N2] --text-muted บนการ์ดเขียวอ่อน = 3.89:1 → --text-muted-on-bg (4.70:1 · ธีมมืดค่าเท่าเดิม) */}
+      <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted-on-bg)', width: 34, textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-display)' }}>{value}%</span>
     </div>
   )
 }
