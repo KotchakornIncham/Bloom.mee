@@ -5,7 +5,7 @@ import { skipTours } from './i18nScan'
     จดทุก request ระหว่างทำเควส แล้วยืนยันว่า "ไม่มีการอัปโหลดรูปไปที่ใดเลย" (ไม่ขอ signed URL, ไม่ PUT, ไม่เรียก OpenAI)
     1) backend ตั้ง requiresPhotos = 0 (จำลองด้วยการแก้คำตอบ GET /api/quests — สถานะหลังเปลี่ยน config ตาม DEPLOY_CHECKLIST-3)
        → ไม่มีกล้อง ไปหน้าเลือกเมนูทันที บันทึก 3 มื้อ → ส่งเควสด้วย photoPaths: []
-    2) backend ตามจริงของ DB ทดสอบตอนนี้ (requiresPhotos = 1) → ยังมีขั้นถ่ายรูป (ไม่งั้นส่งเควสไม่ผ่าน) */
+    2) backend ตามจริงของ DB ทดสอบ — [launch-run-5] seed ตั้ง requiresPhotos = 0 แล้ว → ต้องไม่มีขั้นถ่ายรูป/กล้อง */
 
 const PASSWORD = 'LaunchPass123!'
 const SHOTS = process.env.LIVE_SHOTS ?? '../launch-run-3/qa-screenshots' // [launch-run-5] LIVE_SHOTS
@@ -87,11 +87,24 @@ test('food quest with AI vision off: no photo step, nothing uploaded', async ({ 
   expect(uploads, 'no photo upload of any kind').toEqual([])
 })
 
-test('food quest while backend still requires a photo: photo step kept', async ({ page }) => {
+/* [launch-run-5] seed ของ DB ทดสอบตั้ง requiresPhotos = 0 แล้ว (ตาม DEPLOY_CHECKLIST-3) — ข้อนี้ใช้ค่าจริงจาก backend
+   ไม่แก้คำตอบ API: ยืนยันค่า config ก่อน แล้วต้องไม่มีขั้นถ่ายรูป/กล้อง และไม่มีการอัปโหลดใดๆ */
+test('food quest with real backend config (requiresPhotos = 0): no photo step', async ({ page }) => {
   test.setTimeout(3 * 60_000)
+  const uploads: string[] = []
+  page.on('request', (r) => { if (isUpload(r)) uploads.push(`${r.method()} ${r.url()}`) })
   await loginNewUser(page)
+  const quests = await page.evaluate(async () => {
+    const t = localStorage.getItem('bloom:auth-token')
+    const r = await fetch('/api/quests', { headers: { Authorization: `Bearer ${t}` } })
+    return r.json()
+  }) as Array<{ code?: string; config?: { requiresPhotos?: number } }>
+  const food = quests.find((q) => q.code === 'phys-balanced-nutrients')
+  expect(food?.config?.requiresPhotos ?? 0, 'test DB config: requiresPhotos').toBe(0)
   await openFoodQuest(page)
   await page.getByTestId('food-log-meal').click()
-  await expect(page.locator('.food-picker')).toHaveCount(0)
-  await expect(page.locator('.camera-fullscreen-container')).toBeVisible({ timeout: 10_000 })
+  await expect(page.locator('.food-picker')).toBeVisible({ timeout: 10_000 })
+  await expect(page.locator('.camera-fullscreen-container')).toHaveCount(0)
+  await expect(page.locator('.food-picker__photo')).toHaveCount(0)
+  expect(uploads, 'no photo upload of any kind').toEqual([])
 })
