@@ -86,7 +86,7 @@ async function scan(page: Page): Promise<Found> {
 }
 
 // แบ่งเป็นชุดเล็ก (เครื่องหน่วยความจำต่ำ: หน้าเดียวไล่ 11 หน้าจอแล้วแท็บถูกปิดกลางทาง) — แต่ละชุดเปิดหน้าใหม่
-const PARTS = ['a', 'b', 'c'] as const
+const PARTS = ['a', 'b', 'c', 'd'] as const
 const ONLY_PART = process.env.TS_PART
 
 for (const vp of VPS) {
@@ -125,7 +125,7 @@ for (const vp of VPS) {
           writeFileSync(`${OUT}/p3-scan-${TAG}-${name}-${part}.json`, JSON.stringify(results, null, 2))
           const n = f.truncated.length + f.overflow.length + (f.pageScroll > 1 ? 1 : 0)
           console.log(`[P3] ${name} ${label}: truncated ${f.truncated.length}, overflow ${f.overflow.length}, page-scroll ${f.pageScroll}${n ? ' → ' + [...f.truncated, ...f.overflow].slice(0, 4).join(' | ') : ''}`)
-          if (n) await page.screenshot({ path: `${OUT}/qa-screenshots/p3-${TAG}-${name}-${label.replace(/[^\w-]+/g, '_')}.png` }).catch(() => {})
+          if (n || process.env.TS_SHOT) await page.screenshot({ path: `${OUT}/qa-screenshots/p3-${TAG}-${name}-${label.replace(/[^\w-]+/g, '_')}.png` }).catch(() => {})
         }
 
         if (part === 'a') {
@@ -143,6 +143,23 @@ for (const vp of VPS) {
             await skip(page, 1500)
             await check(label)
             await goHome(page)
+          }
+        }
+        if (part === 'd') {
+          // หน้าโปรไฟล์ทั้งหน้า (ป้ายแท็ก/ตราสัญลักษณ์/คลังไอเทม อยู่ด้านล่าง) — เลื่อนทีละ ~1 จอ
+          await page.locator('[data-tour="nav-profile"] a').click({ timeout: 5000 }).catch(() => {})
+          await skip(page, 2000)
+          for (let step = 0; step < 8; step++) {
+            await check(`profile-scroll${step}`)
+            const moved = await page.evaluate(() => {
+              const els = Array.from(document.querySelectorAll<HTMLElement>('*')).filter((e) => e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(e).overflowY))
+              const sc = els.sort((x, y) => y.clientHeight - x.clientHeight)[0]
+              if (!sc) return false
+              const before = sc.scrollTop
+              sc.scrollTop += sc.clientHeight * 0.8
+              return sc.scrollTop > before
+            })
+            if (!moved) break
           }
         }
         if (part === 'c') {

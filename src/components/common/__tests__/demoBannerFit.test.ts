@@ -15,3 +15,13 @@ describe('DemoModeBanner fits narrow screens', () => {
     expect(src).toMatch(/fontSize: 'inherit', cursor: 'pointer', minHeight: 28, whiteSpace: 'nowrap', flexShrink: 0/)
   })
 })
+
+describe('DemoModeBanner steps aside for the onboarding tour', () => {
+  const css = readFileSync(join(__dirname, '..', '..', '..', 'index.css'), 'utf8')
+  it('banner carries a class the stylesheet can target', () => {
+    expect(src).toContain('className="demo-mode-banner"')
+  })
+  it('index.css hides the banner while a tour tooltip (.bloom-tour) is mounted', () => {
+    expect(css).toContain('body:has(.bloom-tour) .demo-mode-banner { visibility: hidden; }')
+  })
+})

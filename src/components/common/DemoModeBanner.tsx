@@ -43,6 +43,7 @@ export default function DemoModeBanner() {
   return (
     <div
       role="status"
+      className="demo-mode-banner"
       data-testid="demo-banner"
       style={{
         // ล่างกลางจอ เหนือแถบเมนูล่าง (อิงโทเคนกลาง --action-bar-height ที่รวม safe-area แล้ว แทนเลขตายตัว 96px)
