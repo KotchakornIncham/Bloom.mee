@@ -251,8 +251,19 @@ export default function Dashboard() {
       setShowTreeStats(false)
       setShowNotifications(false)
     }
+    // [launch-run-7 N3] Esc ปิดแผงได้ด้วย (ผู้ใช้คีย์บอร์ด) — ยกเว้นมีป๊อปอัพแบบ modal เปิดทับอยู่ (ให้ Esc ปิดตัวบนสุดก่อน)
+    // โฟกัสยังอยู่ที่ปุ่มที่เปิดแผง (แผงไม่ได้ดึงโฟกัสไป)
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('[aria-modal="true"], [role="dialog"], [role="alertdialog"]')) return
+      setShowTreeStats(false)
+      setShowNotifications(false)
+    }
     document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
   }, [showTreeStats, showNotifications])
   // ฟีดเลเวลอัป/ทำเควส/ปลดล็อกไอเทมของคนที่เราติดตาม — poll ทุก 15 วิ เฉพาะผู้ใช้ที่ล็อกอินจริง (guest ไม่มีคนติดตาม)
   // toast ข่าวเพื่อนทีละอัน ข้างกระดานจัดอันดับ (ไม่เก็บลงแผงแจ้งเตือน 🔔)
