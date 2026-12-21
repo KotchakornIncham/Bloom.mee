@@ -5,7 +5,7 @@ import { assertEnglish, forceEnglish, thaiOnScreen } from './i18nScan'
 /*  [launch-run-6 K1] โหมดอังกฤษ · โหมดทดลอง (mock ไม่ต้องมี backend) · จอ 360px
     เควสแคลอรี่: หน้าเริ่ม → เลือกเมนู (ทุกหมวด) → ค้นหาอังกฤษ/ไทย → จานนี้ → บันทึก (toast) → ประวัติ + รายละเอียดมื้อ
     สแกนอักษรไทยที่มองเห็นทุกขั้น + ตรวจว่าแถวเมนูไม่ล้นจอ 360px
-    โหมดทดลองยังบังคับรูป 1 รูป (ค่าในแคตตาล็อก) → อัปโหลดรูปผ่านปุ่มคลังภาพแทนกล้อง
+    [launch-run-7 L3] โหมดทดลองไม่มีขั้นถ่ายรูปแล้ว (requiresPhotos 0) → แตะบันทึกมื้อแล้วไปหน้าเลือกเมนูทันที
     ผล: <FE_OUT>/food-en-scan.json · ภาพ: <FE_OUT>/qa-screenshots/food-en-*.png */
 
 const OUT = process.env.FE_OUT ?? '../launch-run-6'

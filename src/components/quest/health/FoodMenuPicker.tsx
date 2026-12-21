@@ -248,6 +248,9 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
           <button className="food-picker__link" onClick={openCustom}>{tr('ไม่มีเมนูที่ทาน? เพิ่มเมนูเอง')}</button>
         )}
 
+        {/* [launch-run-7 M1] หมายเหตุอยู่นอกส่วนท้ายที่ติดจอ (เลื่อนตามเนื้อหา) ให้รายการเมนูเห็นได้มากขึ้น */}
+        <p className="food-picker__note">{tr('แคลอรี่เป็นค่าประมาณของจานทั่วไป ใช้ติดตามคร่าวๆ')}</p>
+
         {/* ── สรุป + ปุ่ม (ติดด้านล่างการ์ด) ── */}
         <div className="food-picker__footer">
           <div className="food-picker__total">{tr('รวม')} <strong>{totalKcal.toLocaleString()}</strong> kcal</div>
@@ -255,7 +258,6 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
             <button className="lb-btn lb-btn--ghost" onClick={onBack}>{photo ? tr('กลับไปหน้ารูป') : tr('ยกเลิก')}</button>
             <button className="lb-btn" onClick={handleConfirm} disabled={plate.length === 0}>{tr('บันทึก')}</button>
           </div>
-          <p className="food-picker__note">{tr('แคลอรี่เป็นค่าประมาณของจานทั่วไป ใช้ติดตามคร่าวๆ')}</p>
         </div>
       </div>
     </div>

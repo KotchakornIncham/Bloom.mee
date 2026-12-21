@@ -336,7 +336,8 @@
 .food-picker::-webkit-scrollbar { display: none; }
 .food-picker__card {
   position: relative; width: 100%; max-width: 480px;
-  display: flex; flex-direction: column; gap: 12px;
+  /* [launch-run-7 M1] ระยะห่าง 12 → 10 ให้รายการเมนูเห็นได้มากขึ้นบนจอเตี้ย (360×740) */
+  display: flex; flex-direction: column; gap: 10px;
   padding: 34px 14px 14px; border-radius: 22px; font-family: var(--font-display);
 }
 .food-picker__banner { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: 15px; }
@@ -422,13 +423,16 @@
   box-shadow: 0 -6px 14px rgba(0, 0, 0, 0.12);
   border-radius: 0 0 20px 20px; background: var(--lb-card-bg);
   border-top: 1.5px solid color-mix(in srgb, var(--lb-gold-edge) 50%, transparent);
-  display: flex; flex-direction: column; gap: 8px;
+  /* [launch-run-7 M1] ยอดรวม + ปุ่ม อยู่แถวเดียว (เดิมซ้อน 3 ชั้นสูง 169px บังรายการจนเห็น ~2 แถวที่ 360×740)
+     ที่ไม่พอ (ยอดรวมยาว/ปุ่มข้อความยาว) ตัดลงบรรทัดใหม่เองแบบเดิม · หมายเหตุย้ายไปเลื่อนตามเนื้อหา (ยังอยู่ครบ) */
+  display: flex; flex-flow: row wrap; align-items: center; gap: 8px 10px;
+  padding-top: 8px; padding-bottom: 12px;
 }
-.food-picker__total { text-align: center; font-size: 15px; color: var(--lb-card-text); }
-.food-picker__total strong { font-size: 24px; }
-.food-picker__actions { display: flex; gap: 10px; }
+.food-picker__total { flex: 0 0 auto; text-align: left; font-size: 13px; color: var(--lb-card-text); white-space: nowrap; }
+.food-picker__total strong { font-size: 20px; }
+.food-picker__actions { display: flex; gap: 10px; flex: 1 1 190px; }
 .food-picker__actions .lb-btn { flex: 1; min-width: 0; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
-.food-picker__note { text-align: center; font-size: 11.5px; color: var(--lb-card-text-sub); }
+.food-picker__note { text-align: center; font-size: 11.5px; color: var(--lb-card-text-sub); margin-top: -4px; }
 
 /* ═══ [แก้ตามที่ระบุ] กรอบรูป = ปุ่มถ่ายภาพ · ประวัติวันนี้: ยอดรวมด้านบน / ชื่อเมนูแรก - kcal / รายละเอียดจาน ═══ */
 .balanced-nutrients__photo-frame--button { cursor: pointer; font-family: inherit; color: inherit; transition: transform .15s ease, border-color .15s ease; }
