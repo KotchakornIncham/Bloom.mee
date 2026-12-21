@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test'
     วัดจากในเบราว์เซอร์: media element ที่ "ดังอยู่" (เล่นอยู่ ไม่ muted volume > 0) และจำนวน oscillator
     ของ Web Audio ที่ถูกสร้าง (เสียงคลิก/ป๊อป/ชิม สังเคราะห์) — โหมดทดลอง ไม่เรียก backend */
 
-const SHOTS = '../launch-run-4/qa-screenshots'
+// [launch-run-6] VOLUME_OUT เลือกโฟลเดอร์ภาพได้ ไม่ทับหลักฐานรอบก่อน (ค่าเริ่มต้นคงเดิม)
+const SHOTS = `${process.env.VOLUME_OUT ?? '../launch-run-4'}/qa-screenshots`
 
 declare global {
   interface Window { __media: Set<HTMLMediaElement>; __osc: number; __audiblePlays: number }
