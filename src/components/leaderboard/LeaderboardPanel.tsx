@@ -102,7 +102,8 @@ export default function LeaderboardPanel({
     <div
       style={{
         // จอแคบ: .dashboard__panel จำกัดไว้ที่ 44vw — ย่อตามไม่ให้กรอบล้นช่อง (ชื่อยาวตัด … เอง)
-        width: collapsed ? 0 : 'min(190px, 44vw)',
+        // [launch-run-8 P3] --lb-panel-w ตั้งใน Dashboard.css (จอ ≤380px = 50vw) ค่าเริ่ม 44vw เท่าเดิม
+        width: collapsed ? 0 : 'min(190px, var(--lb-panel-w, 44vw))',
         flexShrink: 0,
         transition: 'width .3s cubic-bezier(0.4, 0, 0.2, 1)',
         position: 'relative',

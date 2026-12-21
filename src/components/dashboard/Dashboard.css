@@ -201,6 +201,11 @@
   .dashboard__panel--right { max-height: calc(var(--vh-full) - 190px); }
   .dashboard__oracle-nudge { font-size: var(--fs-xs); padding: 8px 14px; }
 }
+/* [launch-run-8 P3] จอ ≤ 380px: กระดานจัดอันดับข้างจอกว้าง 44vw (140px ที่ 320) ชื่อเหลือ ~26px ("สิ…")
+   ขยายเฉพาะแผงซ้ายเป็น 50vw → ชื่อได้ ~46px (เห็น 4–6 ตัวอักษร) ยังพับเก็บได้ด้วยปุ่ม ‹ เหมือนเดิม */
+@media (max-width: 380px) {
+  .dashboard__panel--left { max-width: 50vw; --lb-panel-w: 50vw; }
+}
 /* ═══════════════════════════════════════════
    [เพิ่มใหม่] HUD กลางจอชิดขอบบน แบบ V1
    ═══════════════════════════════════════════ */
