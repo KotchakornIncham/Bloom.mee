@@ -16,6 +16,9 @@ export async function findContrastIssues(page: Page): Promise<ContrastResult> {
   return page.evaluate(() => {
     type RGBA = [number, number, number, number]
     const parse = (c: string): RGBA | null => {
+      // [launch-run-8] color-mix(...) ถูกคำนวณเป็น "color(srgb r g b / a)" (ค่า 0–1) — เดิมอ่านไม่ออกจึงนับเป็นโปร่งใส
+      const cm = c.match(/color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.e-]+))?\)/)
+      if (cm) return [Number(cm[1]) * 255, Number(cm[2]) * 255, Number(cm[3]) * 255, cm[4] !== undefined ? Number(cm[4]) : 1]
       const m = c.match(/rgba?\(([^)]+)\)/)
       if (!m) return null
       const p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number)
@@ -61,6 +64,14 @@ export async function findContrastIssues(page: Page): Promise<ContrastResult> {
       const idx = stack.findIndex((e) => e === el || el.contains(e) || e.contains(el))
       if (idx < 0) continue
       if (stack.slice(0, idx).some((e) => !el.contains(e) && !e.contains(el) && parse(getComputedStyle(e).backgroundColor)?.[3] === 1)) continue
+      // [launch-run-8] ข้อความใน pointer-events:none (เช่นฉากรับต้นกล้า) ไม่อยู่ใน elementsFromPoint — ชั้นแรกที่เจอเป็น "บรรพบุรุษไกลๆ"
+      // (เช่น body) ทำให้ข้ามพื้นหลังของการ์ดไปเลย (เดิมวัด INTJ ได้ 1.41 จากพื้นหน้าเว็บ) → เติมบรรพบุรุษระหว่างทางเข้าไปก่อน
+      const hit = stack[idx]
+      if (hit !== el && hit.contains(el)) {
+        const chain: Element[] = []
+        for (let e: Element | null = el; e && e !== hit; e = e.parentElement) chain.push(e)
+        stack.splice(idx, 0, ...chain)
+      }
 
       // ไล่หาพื้นหลังจากชั้นที่อยู่ใต้/รอบข้อความ
       let bg: RGBA = [0, 0, 0, 0]
