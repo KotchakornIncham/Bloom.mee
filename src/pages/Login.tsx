@@ -13,6 +13,7 @@ import { ApiError } from '../services/http'
 import { BADGE_ICONS } from '../config/iconAssets'
 import { useLanguage } from '../context/LanguageContext'
 import { isPasswordResetEnabled } from '../config/features'
+import ReportProblemButton from '../components/feedback/ReportProblemButton'
 
 /**
  * Login — หน้ากรอกเข้าสู่ระบบ (route "/login")
@@ -163,6 +164,8 @@ export default function Login() {
           <Link to="/" style={{ fontSize: 12, color: 'var(--lb-card-text-sub)' }}><img src={BADGE_ICONS.back} className="icon-img" alt="" /> {t('auth.backToHome')}</Link>
         </div>
       </form>
+      {/* [launch-run-7 L2 D6-04=C] คนที่ล็อกอิน/สมัครไม่ได้ก็รายงานปัญหาได้ · อยู่ใต้การ์ด ไม่บังช่องกรอก/ปุ่มหลัก · ไม่ได้ตั้งค่า = ซ่อน */}
+      <ReportProblemButton variant="auth" />
     </AuthLayout>
   )
 }

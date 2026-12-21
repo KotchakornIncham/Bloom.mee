@@ -17,6 +17,13 @@
 /* ปุ่มอยู่ท้ายหน้าโปรไฟล์ — เว้นที่ใต้ปุ่มเท่าแถบเมนูล่าง (+ แถบโหมดทดลอง) ที่ลอยทับ ไม่ให้ถูกบัง */
 .report-problem-btn--inline { margin: 28px auto calc(var(--gpf-safe-bottom, 100px) + 48px); justify-content: center; }
 .report-problem-btn--inline:hover { transform: translateY(-1px); }
+/* [launch-run-7 L2] ใต้การ์ดหน้าล็อกอิน/สมัครสมาชิก (บนวิดีโอพื้นหลัง) — สีการ์ดเดียวกับฟอร์ม อ่านได้ทั้งสองธีม */
+.report-problem-btn--auth {
+  position: relative; z-index: 3; margin: 16px auto 0; justify-content: center;
+  font-size: var(--fs-sm, 14px); background: var(--lb-card-bg, var(--bg-card)); color: var(--lb-card-text, var(--text));
+  border-color: color-mix(in srgb, var(--lb-gold-edge, var(--border)) 60%, transparent);
+}
+.report-problem-btn--auth:hover { transform: translateY(-1px); }
 
 .report-problem-card__actions { display: flex; gap: 10px; width: 100%; }
 .report-problem-card__actions .lb-btn { flex: 1; min-width: 0; padding-left: 10px; padding-right: 10px; text-decoration: none; }

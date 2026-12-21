@@ -16,8 +16,9 @@ import './ReportProblemButton.css'
 \*============================================================================*/
 
 interface ReportProblemButtonProps {
-  /** settings = แถวเต็มความกว้างแบบปุ่มในหน้าตั้งค่า · inline = ปุ่มเล็กกลางหน้า (หน้าโปรไฟล์) */
-  variant?: 'settings' | 'inline'
+  /** settings = แถวเต็มความกว้างแบบปุ่มในหน้าตั้งค่า · inline = ปุ่มเล็กกลางหน้า (หน้าโปรไฟล์)
+   *  auth = ปุ่มเล็กใต้การ์ดล็อกอิน/สมัครสมาชิก [launch-run-7 L2] */
+  variant?: 'settings' | 'inline' | 'auth'
   formUrl?: unknown
 }
 
