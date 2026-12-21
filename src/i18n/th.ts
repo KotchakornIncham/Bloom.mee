@@ -186,6 +186,10 @@ export const th = {
   'profile.level': 'เลเวล',
   'common.back': "กลับ",
   'common.coins': "เหรียญ",
+  // [launch-run-8 P1] ค่าเต็มของแถบสถานะด้านบน (ตัวเลขบนแถบอาจย่อเป็น K/M)
+  'hud.levelFull': "{mbti} เลเวล {level}",
+  'hud.coinsFull': "เหรียญ {n}",
+  'hud.streakFull': "เข้าต่อเนื่อง {n} วัน",
   'common.ok': "ตกลง",
   'common.alert': "แจ้งเตือน",
   'home.backHome': "กลับบ้าน",

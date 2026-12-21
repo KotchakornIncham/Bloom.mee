@@ -82,6 +82,7 @@ import PageTour from '../tour/PageTour'
 import UserAvatar from '../ui/UserAvatar'
 import { hasWateredToday } from '../../services/api/mental.api'
 import { tr } from '../../i18n/phrases'
+import { formatCompact, formatFull } from '../../utils/compactNumber'
 const TreeSummaryModal = lazy(() => import('../tree/TreeSummaryModal'))
 // [ใหม่ — ฟีเจอร์สตอรี่] เดิมปุ่มนี้ชื่อ "โพสต์" (📝) เป็น placeholder ล้วนๆ (setInfoAlert
 // เฉยๆ) ตอนนี้เปลี่ยนเป็น "สตอรี่" เปิดหน้า Feed/Search/Activity/Profile ภายในตัวเองจริง
@@ -734,11 +735,15 @@ export default function Dashboard() {
       {/* ═══ HUD แคปซูลกลางจอ ชิดขอบบน (แบบ V1) ═══ */}
       {!hideHomeChrome && (isLoggedIn || isGuest) && (
         <div className="game-top-hud" ref={hudRef}>
-          <div className="hud-pill hud-pill--level" data-tour="home-level">
+          {/* [launch-run-8 P1] ตัวเลขยาวย่อเป็น K/M (ตัดลง ไม่ปัดขึ้น) · ค่าเต็มอยู่ใน aria-label/title ทั้งสองภาษา
+              ตัวเลขและ MBTI ไม่หด (hud-pill__num) — พื้นที่ไม่พอให้แถบ EXP หดก่อน (Dashboard.css) */}
+          <div className="hud-pill hud-pill--level" data-tour="home-level" role="group"
+            aria-label={tv('hud.levelFull', { mbti: userData.mbtiType ?? '', level: userData.level })}
+            title={tv('hud.levelFull', { mbti: userData.mbtiType ?? '', level: userData.level })}>
             {/* รูปเลเวล = Seed.png (EXP.png ใช้กับแถบ EXP ข้างๆ) */}
             {/* มีรูปโปรไฟล์ → แสดงแทนรูปเมล็ด (ไม่มี = Seed.png เดิม) */}
             <UserAvatar avatarUrl={userData.avatarUrl} className="icon-img hud-icon" fallback={<img src={BADGE_ICONS.seed} className="icon-img hud-icon" alt="" />} />
-            <span>{userData.mbtiType} Lv.{userData.level}</span>
+            <span className="hud-pill__label"><span className="hud-pill__num">{userData.mbtiType}</span> <span className="hud-pill__num">Lv.{userData.level}</span></span>
             <HudDelta value={userData.level} ready={!isLoadingUser} format={() => 'Level up!'} />
           </div>
           <div className="hud-pill hud-pill--exp" data-tour="home-exp" title={`EXP ${expIntoLevel}/${EXP_PER_LEVEL}`}>
@@ -750,14 +755,16 @@ export default function Dashboard() {
               <span className="hud-bar-text">{expIntoLevel}/{EXP_PER_LEVEL}</span>
             </div>
           </div>
-          <div className="hud-pill" data-tour="home-coins">
+          <div className="hud-pill hud-pill--coins" data-tour="home-coins" role="group"
+            aria-label={tv('hud.coinsFull', { n: formatFull(userData.coins) })} title={tv('hud.coinsFull', { n: formatFull(userData.coins) })}>
             <img src={BADGE_ICONS.coins} className="icon-img hud-icon" alt="" />
-            <span>{userData.coins.toLocaleString()}</span>
+            <span className="hud-pill__num">{formatCompact(userData.coins)}</span>
             <HudDelta value={userData.coins} ready={!isLoadingUser} />
           </div>
-          <div className="hud-pill hud-pill--streak" data-tour="home-streak">
+          <div className="hud-pill hud-pill--streak" data-tour="home-streak" role="group"
+            aria-label={tv('hud.streakFull', { n: formatFull(userData.streak) })} title={tv('hud.streakFull', { n: formatFull(userData.streak) })}>
             <img src={BADGE_ICONS.streak} className="icon-img hud-icon" alt="" />
-            <span>{userData.streak}d</span>
+            <span className="hud-pill__num">{formatCompact(userData.streak)}d</span>
           </div>
           <DoubleRewardChip />
         </div>

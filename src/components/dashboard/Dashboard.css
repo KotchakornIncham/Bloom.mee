@@ -312,9 +312,19 @@
     padding: 3px clamp(5px, 2vw, 10px); gap: clamp(2px, 1vw, 5px);
     font-size: clamp(11px, 3.5vw, 16px); border-width: 1.5px;
   }
-  .hud-pill > span { overflow: hidden; text-overflow: ellipsis; }
   .hud-icon { width: clamp(18px, 6vw, 26px); height: clamp(18px, 6vw, 26px); margin: -2px 0; }
   .hud-bar-bg { width: clamp(28px, 11vw, 52px); height: 8px; }
+  /* [launch-run-8 P1] เดิมทุกช่องหดได้และตัดข้อความด้วย "…" (เหรียญ/วัน/MBTI กลายเป็น "1…" "ESFP L…")
+     ตอนนี้: เลเวล/เหรียญ/วัน ไม่หด (ตัวเลขยาวย่อเป็น K/M ใน Dashboard.tsx แทน) — ช่อง EXP หดแทน
+     โดยแถบความคืบหน้าสั้นลงได้ถึง 14px และซ่อนตัวเลข EXP เมื่อจอแคบกว่า 470px (แถบยังบอกความคืบหน้า ค่าเต็มอยู่ใน title) */
+  .hud-pill--level, .hud-pill--coins, .hud-pill--streak { flex: 0 0 auto; }
+  .hud-pill--exp { flex: 0 1 auto; min-width: 0; }
+  .hud-pill--exp .hud-bar-container { min-width: 0; flex: 1 1 auto; }
+  .hud-pill--exp .hud-bar-bg { flex: 0 1 auto; min-width: 14px; }
+}
+.hud-pill__label, .hud-pill__num { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 470px) {
+  .hud-bar-text { display: none; }
 }
 
 /* มือถือเล็ก: 4 แคปซูลเรียงแถวเดียวไม่พอ — ย่อ padding/ไอคอน และซ่อนตัวเลข EXP (แถบยังบอกความคืบหน้า) */
@@ -324,6 +334,13 @@
   .hud-icon { width: 22px; height: 22px; margin: -2px 0; }
   .hud-bar-bg { width: 44px; height: 8px; }
   .hud-bar-text { display: none; }
+}
+
+/* [launch-run-8 P1] จอ ≤ 360px: เหลือที่น้อย ลดระยะในแคปซูลและไอคอนลงเล็กน้อย (ดีไซน์เดิม) ให้ตัวเลขยาวยังพอดี */
+@media (max-width: 360px) {
+  .game-top-hud { gap: 3px; width: calc(100% - 10px); }
+  .hud-pill { padding: 3px 6px; gap: 3px; }
+  .hud-icon { width: 20px; height: 20px; }
 }
 
 /* สมาร์ทวอทช์/จอเล็กมาก (≤ 300px): เหลือเฉพาะเลเวล + เหรียญ ซ่อน EXP และ streak (ดูต่อได้ในแผงข้อมูลต้นไม้) */

@@ -186,6 +186,10 @@ export const en: Record<TranslationKey, string> = {
   'profile.level': 'Level',
   'common.back': "Back",
   'common.coins': "Coins",
+  // [launch-run-8 P1] full values for the top status bar (the bar may shorten numbers to K/M)
+  'hud.levelFull': "{mbti} level {level}",
+  'hud.coinsFull': "{n} coins",
+  'hud.streakFull': "{n}-day streak",
   'common.ok': "OK",
   'common.alert': "Notice",
   'home.backHome': "Back home",
