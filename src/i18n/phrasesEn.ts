@@ -268,6 +268,8 @@ export const PHRASES_EN: Record<string, string> = {
   // [launch-run-7 L1 D6-02=C] ปุ่ม/tooltip ทั่วไป = "Save" · หัวข้อหน้า/เมนูโพสต์ที่บันทึกไว้ใช้คีย์ตามบริบท
   'บันทึก': 'Save',
   'บันทึก|ctx:savedPosts': 'Saved',
+  // [launch-run-7 M4] ไดอะรี่: กู้ร่างข้อความที่พิมพ์ค้างไว้
+  'คืนข้อความที่คุณพิมพ์ค้างไว้ให้แล้ว': 'We kept the text you were writing.',
   'ดูคนที่ถูกใจ': 'See who liked this',
   'ถูกใจโดย': 'Liked by',
   'และคนอื่นๆ อีก': 'and',

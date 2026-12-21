@@ -42,7 +42,7 @@ interface ReframerJournalPageProps {
  */
 export default function ReframerJournalPage({ moodEntry, alreadyCompleted, onComplete, onClose }: ReframerJournalPageProps) {
   useLockBodyScroll()
-  const { journalEntries, handleAddJournalEntry } = useAppContext()
+  const { journalEntries, handleAddJournalEntry, userData } = useAppContext()
 
   /* [เปลี่ยน] วิดีโอ intro เล่นเฉพาะรอบแรกของวัน — คนที่แวะกลับมาเขียนเพิ่ม
      ไม่ควรต้องนั่งรอวิดีโอเดิมซ้ำอีกรอบ */
@@ -128,6 +128,7 @@ export default function ReframerJournalPage({ moodEntry, alreadyCompleted, onCom
           return res.reflection
         }}
         onSaveEntry={(originalText, aiReframedText) => handleAddJournalEntry({ questCode: QUEST_CODE, originalText, aiReframedText })}
+        draftKey={`bloom:journal-draft:${QUEST_CODE}:${userData.id}`}
         onComplete={() => {
           // [ใหม่] แจกรางวัลเฉพาะรอบแรกของวัน — รอบเขียนเพิ่มเก็บลงประวัติอย่างเดียว
           if (!alreadyCompleted) onComplete()

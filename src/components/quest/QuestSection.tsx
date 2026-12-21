@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isSameBangkokDay } from '../../utils/progression'
+import { getTodaysMoodEntry } from '../../utils/moodToday'
 import { useLanguage } from '../../context/LanguageContext'
 import GameplayFrame from './GameplayFrame'
 import type { QuestLogEntry, UserData, TreeStats, PlacedItem, DecorationPositionMap, MoodEntryData, QuestCategory } from '../../types'
@@ -41,12 +42,7 @@ interface QuestSectionProps {
 
 
 
-function getTodaysMoodEntry(entries: MoodEntryData[]): MoodEntryData | null {
-  for (let i = entries.length - 1; i >= 0; i--) {
-    if (isSameBangkokDay(entries[i].createdAt)) return entries[i]
-  }
-  return null
-}
+
 
 /** true ถ้าเวลาปัจจุบันอยู่ในช่วง "ตัดจอก่อนนอน" ที่ผู้ใช้ตั้งไว้เอง (เควสฟื้นฟูหน้าดิน) */
 function isInCurfew(curfew: { bedtime: string; curfewHours: number } | null): boolean {

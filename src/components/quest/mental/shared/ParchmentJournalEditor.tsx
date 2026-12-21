@@ -40,6 +40,21 @@ interface ParchmentJournalEditorProps {
   /** [เพิ่มตามที่ระบุ — ข้อ 10] ไอคอนรูปจริงของเควส (QUEST_ICONS) แทนอิโมจิ 📖/🛡️ เดิมบน
    *  popup แนะนำก่อนเข้า — ไม่ใส่ = fallback เป็นอิโมจิเดิมตาม theme */
   askIconSrc?: string
+  /** [launch-run-7 M4] คีย์เก็บร่างข้อความใน sessionStorage (ในเครื่องเท่านั้น ไม่ส่ง backend)
+   *  หน้าถูกแทนที่ระหว่างรอคำสะท้อน (เช่นเด้งไปหน้าเช็คอินอารมณ์) แล้วกลับมา → ข้อความยังอยู่ · ล้างเมื่อกดรับพลัง (บันทึกสำเร็จ) */
+  draftKey?: string
+}
+
+function readDraft(key?: string): string {
+  if (!key) return ''
+  try { return sessionStorage.getItem(key) ?? '' } catch { return '' }
+}
+function writeDraft(key: string | undefined, value: string) {
+  if (!key) return
+  try {
+    if (value.trim()) sessionStorage.setItem(key, value)
+    else sessionStorage.removeItem(key)
+  } catch { /* storage ปิด — ไม่มีร่างให้กู้ */ }
 }
 
 /**
@@ -49,11 +64,14 @@ interface ParchmentJournalEditorProps {
  * done (โชว์คำสะท้อนจาก AI แบบพิมพ์ดีด + ปุ่มรับรางวัล)
  */
 export default function ParchmentJournalEditor({
-  theme, askQuestion, placeholder, submitLabel, generateReflection, onSaveEntry, onComplete, askIconSrc,
+  theme, askQuestion, placeholder, submitLabel, generateReflection, onSaveEntry, onComplete, askIconSrc, draftKey,
 }: ParchmentJournalEditorProps) {
   const colors = THEME_COLORS[theme]
-  const [stage, setStage] = useState<Stage>('ask')
-  const [text, setText] = useState('')
+  // มีร่างค้าง → ข้ามป๊อปอัพถาม ไปหน้าเขียนพร้อมข้อความเดิม
+  const [restored] = useState(() => readDraft(draftKey))
+  const [stage, setStage] = useState<Stage>(restored ? 'writing' : 'ask')
+  const [text, setTextState] = useState(restored)
+  const setText = (value: string) => { setTextState(value); writeDraft(draftKey, value) }
   const [reflection, setReflection] = useState<string | null>(null)
   const { displayedText, isDone } = useTypewriter(localizeGenerated(reflection, currentLanguage()), 24, 200, () => playSfx('KEYPRESS'), () => stopSfx('KEYPRESS'))
 
@@ -73,7 +91,7 @@ export default function ParchmentJournalEditor({
   }
 
   const handleClaim = () => {
-    if (reflection) onSaveEntry(text, reflection)
+    if (reflection) { onSaveEntry(text, reflection); writeDraft(draftKey, '') }
     onComplete()
   }
 
@@ -111,6 +129,9 @@ export default function ParchmentJournalEditor({
                 aria-label={placeholder}
               />
             </div>
+            {restored && stage === 'writing' && text === restored && (
+              <p className="parchment-editor__draft-note" role="status" data-testid="journal-draft-restored" style={{ margin: 0, fontSize: 12.5, textAlign: 'center', color: 'var(--text-muted-on-bg)' }}>{tr('คืนข้อความที่คุณพิมพ์ค้างไว้ให้แล้ว')}</p>
+            )}
 
             <button
               className="lb-btn parchment-editor__save"
