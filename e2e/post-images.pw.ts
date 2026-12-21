@@ -5,7 +5,9 @@ import { writeFileSync } from 'node:fs'
     ทั้งในฟีด, โปรไฟล์ตัวเอง, โปรไฟล์คนอื่น, รายการโพสต์ไม่ระบุตัวตน · desktop และมือถือ 360
     โหมดทดลอง: ใส่โพสต์รูปสูงมาก/กว้างมาก (สร้างจาก canvas) ลง bloom:mock-db แล้ววัดจริงในเบราว์เซอร์ */
 
-const SHOTS = '../launch-run-4/qa-screenshots'
+// [launch-run-7] เลือกโฟลเดอร์ผลได้ ไม่ทับหลักฐานรอบก่อน (ค่าเริ่มต้นคงเดิม)
+const PI_OUT = process.env.POST_IMAGES_OUT ?? '../launch-run-4'
+const SHOTS = `${PI_OUT}/qa-screenshots`
 const DEVICES = [
   { name: 'desktop', viewport: { width: 1280, height: 800 }, isMobile: false },
   { name: 'phone-360', viewport: { width: 360, height: 740 }, isMobile: true },
@@ -147,7 +149,7 @@ for (const device of DEVICES) {
       all.push(...await measure(page, 'my-profile'))
       await shot('my-profile')
 
-      writeFileSync(`../launch-run-4/h2-post-images-${device.name}.json`, JSON.stringify(all, null, 2))
+      writeFileSync(`${PI_OUT}/h2-post-images-${device.name}.json`, JSON.stringify(all, null, 2))
       const where = [...new Set(all.map((m) => m.where))]
       console.log(`[H2] ${device.name}: measured ${all.length} images in ${where.join(', ')}`)
       const bad = all.filter((m) => m.cropped || Math.abs(m.leftGap - m.rightGap) > 2 || Math.abs(m.topGap - m.bottomGap) > 2 || m.slideH > m.maxH + 1 || Math.abs(m.cardOffset) > 2 || m.leftGap < -1 || m.topGap < -1)

@@ -6,7 +6,8 @@ import { findContrastIssues, type ContrastResult } from './contrastCheck'
     รายงานอย่างเดียว (ไม่ทำให้เทสล้ม) — ผลไปที่ launch-run-4/h1-contrast-<theme>.json
     เลือกธีมด้วย CONTRAST_THEME=light|dark (ค่าเริ่ม: ทั้งสอง) · รันทีละธีมเพื่อประหยัดหน่วยความจำ */
 
-const OUT = '../launch-run-4'
+// [launch-run-7] เลือกโฟลเดอร์ผลได้ ไม่ทับหลักฐานรอบก่อน (ค่าเริ่มต้นคงเดิม)
+const OUT = process.env.CONTRAST_OUT ?? '../launch-run-4'
 const THEMES = (process.env.CONTRAST_THEME ?? 'light,dark').split(',') as ('light' | 'dark')[]
 
 async function skip(page: Page, ms = 1500) {

@@ -4,7 +4,8 @@ import { test } from '@playwright/test'
     env: TG_TAG=before|after · TG_VP=desktop|phone · TG_ONLY=ISTP,INTJ (ไม่บังคับ) · TG_NIGHT=1
     ผล: launch-run-5/qa-screenshots/tree-r5/<tag>-<vp>[-night]-<MBTI>.png */
 
-const OUT = '../launch-run-5/qa-screenshots/tree-r5'
+// [launch-run-7] เลือกโฟลเดอร์ผลได้ ไม่ทับหลักฐานรอบก่อน (ค่าเริ่มต้นคงเดิม)
+const OUT = `${process.env.TREE_R5_OUT ?? '../launch-run-5'}/qa-screenshots/tree-r5`
 const ALL = ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP']
 const TAG = process.env.TG_TAG ?? 'after'
 const VP = process.env.TG_VP === 'phone' ? 'phone' : 'desktop'

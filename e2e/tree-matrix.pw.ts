@@ -9,7 +9,8 @@ import { resolve } from 'node:path'
     ภาพ: ../launch-run-4/qa-screenshots/tree/tree-<MBTI>-L<n>-<desktop|phone>.png + contact sheet
     กรอง: TREE_ONLY="INTJ,ESFP" · TREE_DEVICE=desktop|phone */
 
-const OUT = '../launch-run-4/qa-screenshots/tree'
+// [launch-run-7] เลือกโฟลเดอร์ผลได้ ไม่ทับหลักฐานรอบก่อน (ค่าเริ่มต้นคงเดิม)
+const OUT = `${process.env.TREE_MATRIX_OUT ?? '../launch-run-4'}/qa-screenshots/tree`
 const MBTI = ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP']
 const LEVELS = [1, 4, 8]
 const TRUNK_STAGE_START = [1, 3, 6, 11, 21, 36, 56, 81]
@@ -95,7 +96,7 @@ for (const device of DEVICES) {
       // contact sheet: ภาพทั้งหมดของอุปกรณ์นี้ในหน้าเดียว (16 แถว × 3 เลเวล)
       const cell = device.name === 'desktop' ? 240 : 120
       const rows = [...new Set(results.map((r) => r.mbti))].map((m) =>
-        `<tr><th>${m}</th>${LEVELS.map((n) => `<td><img src="${OUT.replace('../launch-run-4/qa-screenshots/', '')}/tree-${m}-L${n}-${device.name}.png" style="height:${cell * (device.name === 'desktop' ? 0.625 : 2.16)}px"></td>`).join('')}</tr>`).join('')
+        `<tr><th>${m}</th>${LEVELS.map((n) => `<td><img src="${OUT.replace(/^.*\/qa-screenshots\//, '')}/tree-${m}-L${n}-${device.name}.png" style="height:${cell * (device.name === 'desktop' ? 0.625 : 2.16)}px"></td>`).join('')}</tr>`).join('')
       const html = `<html><body style="font:12px sans-serif;background:#fff"><h3>Bloom tree matrix · ${device.name}</h3><table><tr><th></th>${LEVELS.map((n) => `<th>L${n}</th>`).join('')}</tr>${rows}</table></body></html>`
       const sheetPath = `${OUT}/../tree-contact-${device.name}.html`
       writeFileSync(sheetPath, html)
