@@ -42,7 +42,7 @@ export default function GratitudeShieldPage({ alreadyCompleted, onComplete, onCl
   useLockBodyScroll()
 
   // ดึงข้อมูลประวัติการบันทึกและฟังก์ชันบันทึกข้อมูลจาก Context
-  const { journalEntries, handleAddJournalEntry } = useAppContext()
+  const { journalEntries, handleAddJournalEntry, userData } = useAppContext()
 
   /* สถานะเปิด/ปิด วิดีโอ Intro และ หน้าต่างประวัติย้อนหลัง
      [เปลี่ยน] วิดีโอ intro เล่นเฉพาะรอบแรกของวัน — ถ้าทำไปแล้วผู้ใช้ต้องรอวิดีโอซ้ำ
@@ -145,6 +145,8 @@ export default function GratitudeShieldPage({ alreadyCompleted, onComplete, onCl
         onSaveEntry={(originalText, aiReframedText) =>
           handleAddJournalEntry({ questCode: QUEST_CODE, originalText, aiReframedText })
         }
+        // [launch-run-7 N4] ร่างคำขอบคุณอยู่ในเครื่องแบบเดียวกับไดอะรี่ (M4) — ปิดหน้ากลางคันแล้วกลับมาข้อความยังอยู่
+        draftKey={`bloom:journal-draft:${QUEST_CODE}:${userData.id}`}
         onComplete={() => {
           // [ใหม่] แจกรางวัลเฉพาะรอบแรกของวัน — รอบเขียนเพิ่มบันทึกลงประวัติอย่างเดียว
           // (onSaveEntry ด้านบนทำงานทุกครั้งอยู่แล้ว ข้อความจึงไม่หายไปไหน)

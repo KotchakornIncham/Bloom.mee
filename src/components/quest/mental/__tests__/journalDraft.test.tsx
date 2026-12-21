@@ -3,6 +3,8 @@
     ล้างเมื่อกด "รับพลัง" (บันทึกสำเร็จ) · ไม่มีการส่งร่างออกไปที่ใด (ไม่เรียก fetch) */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 vi.mock('../../../../utils/audioPlayer', () => ({ playSfx: vi.fn(), stopSfx: vi.fn() }))
 import ParchmentJournalEditor from '../shared/ParchmentJournalEditor'
@@ -71,5 +73,13 @@ describe('journal draft', () => {
     fireEvent.click(screen.getByRole('button', { name: 'เริ่มเขียน' }))
     fireEvent.change(await screen.findByLabelText('p2', undefined, { timeout: 4000 }), { target: { value: 'not stored' } })
     expect(sessionStorage.length).toBe(0)
+  })
+
+  it('diary and gratitude pages each keep their own draft (per quest + per user)', () => {
+    for (const [file, code] of [['ReframerJournalPage.tsx', 'ment-reframer-journal'], ['GratitudeShieldPage.tsx', 'ment-gratitude-shield']]) {
+      const src = readFileSync(join(__dirname, '..', file), 'utf8')
+      expect(src).toContain("const QUEST_CODE = '" + code + "'")
+      expect(src).toContain('draftKey={`bloom:journal-draft:${QUEST_CODE}:${userData.id}`}')
+    }
   })
 })
