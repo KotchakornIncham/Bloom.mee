@@ -71,8 +71,8 @@ export const QUEST_TEXT_EN: Record<string, Partial<Record<QuestTextField, string
     theory: 'Physical Activity Guidelines: walking 8,000+ steps a day significantly lowers the risk of heart disease and type 2 diabetes',
   },
   'phys-balanced-nutrients': {
-    desc: 'Photograph your meals and let the app look after a calorie goal based on your body',
-    howTo: 'Photograph every meal before you eat (3 meals a day counts as complete). Today\'s calorie goal is calculated from your BMI and photos get a basic check. If you reach the day\'s calorie goal by 18:00, the reward is given automatically.',
+    desc: 'Pick the menu you eat and let the app look after a calorie goal based on your body',
+    howTo: 'Pick the menu for every meal you eat (3 meals a day counts as complete). Today\'s calorie goal is calculated from your BMI. If you reach the day\'s calorie goal by 18:00, the reward is given automatically.',
     theory: 'Mifflin-St Jeor Equation (TDEE), adjusted for low/normal/high BMI with different energy surplus/balance/deficit',
   },
   'phys-soil-restoration': {
