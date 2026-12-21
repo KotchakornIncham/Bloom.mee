@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 
-const state = vi.hoisted(() => ({ aiConfigured: false, backendRequires: 0 as number | null }))
+const state = vi.hoisted(() => ({ aiConfigured: false, backendRequires: 0 as number | null, catalogRequires: 1 }))
 
 vi.mock('../../../../services/aiSummaryService', () => ({
   isFoodPhotoAnalysisConfigured: () => state.aiConfigured,
@@ -14,7 +14,7 @@ vi.mock('../../../../services/aiSummaryService', () => ({
 }))
 vi.mock('../../../../services/api/quest.api', () => ({
   backendPhotoRule: () => Promise.resolve(state.backendRequires == null ? null : { isPhoto: true, requiresPhotos: state.backendRequires }),
-  requiredPhotoCount: () => 1,
+  requiredPhotoCount: () => state.catalogRequires,
 }))
 vi.mock('../../../../context/AppContext', () => ({
   useAppContext: () => ({
@@ -38,7 +38,7 @@ async function openMeal() {
 }
 
 describe('Balanced Nutrients photo step', () => {
-  beforeEach(() => { localStorage.clear() })
+  beforeEach(() => { localStorage.clear(); state.catalogRequires = 1 })
   afterEach(() => { cleanup() })
 
   it('AI off + backend requires 0 photos → goes straight to the menu picker, no camera', async () => {
@@ -62,6 +62,14 @@ describe('Balanced Nutrients photo step', () => {
     await openMeal()
     expect(screen.getByTestId('camera-capture')).toBeTruthy()
     expect(screen.queryByTestId('food-menu-picker')).toBeNull()
+  })
+
+  // [launch-run-7 L3] โหมดทดลอง (mock) ไม่ถาม backend → ใช้ตารางหน้าเว็บ ซึ่งตอนนี้เป็น 0
+  it('demo/mock mode (no backend rule) + catalog requires 0 → no camera, straight to the menu picker', async () => {
+    state.aiConfigured = false; state.backendRequires = null; state.catalogRequires = 0
+    await openMeal()
+    expect(screen.queryByTestId('camera-capture')).toBeNull()
+    expect(screen.getByTestId('food-menu-picker').getAttribute('data-photo')).toBe('none')
   })
 
   it('AI on (flag + key) → photo step is still there', async () => {

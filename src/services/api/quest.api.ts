@@ -150,11 +150,12 @@ export function resetBackendPhotoRules() { backendPhotoRules = null }
 /** รหัส error ฝั่งหน้าเว็บของเควสถ่ายรูป (โหมด live) — ProgressContext ใช้แยกแสดงข้อความให้ผู้ใช้ */
 export const QUEST_PHOTO_ERROR_CODES = { missing: 'QUEST_PHOTO_MISSING', uploadFailed: 'QUEST_PHOTO_UPLOAD_FAILED' } as const
 
-/** จำนวนรูปที่เควสต้องส่ง — config.requiresPhotos (ตรงกับ Quest.config ของ backend) · เควส PHOTO ที่ไม่ระบุ = 1 · อื่นๆ = 0 */
+/** จำนวนรูปที่เควสต้องส่ง — config.requiresPhotos (ตรงกับ Quest.config ของ backend) · เควส PHOTO ที่ไม่ระบุ = 1 · อื่นๆ = 0
+ *  [launch-run-7 L3] ตั้ง 0 ไว้ชัดๆ = ไม่ต้องใช้รูป (เดิมค่า 0 ถูกปัดเป็น 1) */
 export function requiredPhotoCount(questCode: string): number {
   const def = findQuestByCode(questCode)
   const configured = def?.config?.requiresPhotos
-  if (typeof configured === 'number' && configured > 0) return Math.floor(configured)
+  if (typeof configured === 'number' && configured >= 0) return Math.floor(configured)
   return def?.controlType === 'PHOTO' ? 1 : 0
 }
 
@@ -193,7 +194,9 @@ async function withUploadedPhotos(questCode: string, payload: Record<string, unk
   const required = rule ? rule.requiresPhotos : requiredPhotoCount(questCode)
   const { photos, ...rest } = payload ?? {}
   // เควส PHOTO ที่ backend ตั้ง requiresPhotos = 0 ยังต้องส่ง photoPaths เป็นอาร์เรย์ว่าง (backend ตรวจ Array.isArray)
-  if (required === 0) return rule?.isPhoto ? { ...rest, photoPaths: [] } : payload ? rest : undefined
+  // [launch-run-7 L3] โหลดกติกาจาก backend ไม่ได้ (rule = null) แต่เป็นเควส PHOTO ในตาราง → ยังส่ง [] ให้ผ่านการตรวจ
+  const isPhotoQuest = rule ? rule.isPhoto : findQuestByCode(questCode)?.controlType === 'PHOTO'
+  if (required === 0) return isPhotoQuest ? { ...rest, photoPaths: [] } : payload ? rest : undefined
   const list = Array.isArray(photos) ? photos.filter((p): p is string => typeof p === 'string' && p.length > 0) : []
   if (list.length < required) {
     throw new ApiError(400, 'ยังไม่มีรูปยืนยันครบตามที่เควสกำหนด เควสนี้ยังไม่ถูกนับว่าสำเร็จ ลองถ่ายรูปใหม่อีกครั้ง',

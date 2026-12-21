@@ -9,8 +9,6 @@ import { assertEnglish, forceEnglish, thaiOnScreen } from './i18nScan'
     ผล: <FE_OUT>/food-en-scan.json · ภาพ: <FE_OUT>/qa-screenshots/food-en-*.png */
 
 const OUT = process.env.FE_OUT ?? '../launch-run-6'
-// PNG 1×1 สีเขียว
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 
 test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, actionTimeout: 8000 })
 
@@ -86,12 +84,10 @@ test('K1 food quest in English (360px): no Thai, bilingual search, no overflow',
   await assertEnglish(page)
   await scan('quest-start', true)
 
-  // ── มื้อที่ 1: รูปจากคลังภาพ → หน้าเลือกเมนู ──
+  // ── มื้อที่ 1: [launch-run-7 L3] ไม่มีขั้นถ่ายรูปแล้ว (requiresPhotos 0) → ไปหน้าเลือกเมนูทันที ──
   await page.getByTestId('food-log-meal').click()
-  await expect(page.locator('.camera-fullscreen-container')).toBeVisible({ timeout: 10_000 })
-  await page.locator('.camera-fullscreen-container input[type="file"]').setInputFiles({ name: 'meal.png', mimeType: 'image/png', buffer: PNG })
-  await page.locator('.camera-preview-actions .lb-btn:not(.lb-btn--ghost)').click()
   await expect(page.locator('.food-picker')).toBeVisible({ timeout: 10_000 })
+  await expect(page.locator('.camera-fullscreen-container'), 'demo mode: no camera step').toHaveCount(0)
   await scan('picker-all', true)
 
   // ทุกหมวด

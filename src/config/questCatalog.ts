@@ -286,7 +286,9 @@ export const PHYSICAL_DAILY: QuestDef[] = [
     energyLevel: 'LOW',
     config: {
       verificationMethod: 'PHOTO',
-      requiresPhotos: 1,
+      // [launch-run-7 L3 D6-06=B] 0 = ไม่ถ่ายรูป ให้โหมดทดลองตรงกับ backend (Quest.config.requiresPhotos = 0)
+      // รางวัล/เป้าแคลอรี่/mealsPerDayGoal ไม่เปลี่ยน · ถ้าเปิด AI วิเคราะห์รูป ขั้นถ่ายรูปยังกลับมาตามเดิม
+      requiresPhotos: 0,
       photoLabels: ['ถ่ายรูปมื้ออาหารก่อนทาน'],
       calorieTargetRule: 'BMI_BASED',
       flavorTextOnSubmit: 'จิบหยาดน้ำแห่งอรุณรุ่งเพื่อเติมพลังให้ผืนดิน',

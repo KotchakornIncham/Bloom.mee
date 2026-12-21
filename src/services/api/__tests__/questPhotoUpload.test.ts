@@ -67,6 +67,23 @@ describe('[launch-run-3 C] จำนวนรูปตาม backend (feature de
   })
 })
 
+describe('[launch-run-7 L3] ตารางหน้าเว็บ: เควสแคลอรี่ requiresPhotos = 0', () => {
+  it('requiredPhotoCount = 0 สำหรับเควสแคลอรี่ · เควสรูปอื่นยังเท่าเดิม', async () => {
+    const quest = await import('../quest.api')
+    expect(quest.requiredPhotoCount('phys-balanced-nutrients')).toBe(0)
+    expect(quest.requiredPhotoCount('phys-sunlit-root')).toBe(1)
+    expect(quest.requiredPhotoCount('phys-hydration-drop')).toBe(2)
+    expect(quest.requiredPhotoCount('phys-green-vision')).toBe(0)
+  })
+  it('โหลดกติกา backend ไม่ได้ (GET /quests ไม่มีแถว) → ไม่อัปโหลด แต่ยังส่ง photoPaths: [] ให้ผ่านการตรวจ', async () => {
+    const quest = await import('../quest.api')
+    await quest.completeQuest({ questCode: 'phys-balanced-nutrients', payload: { meals: 3, calorieTarget: 1800, photos: [] } })
+    expect(calls.filter((c) => c.method === 'PUT' || c.url === '/api/quests/photo-upload-url')).toEqual([])
+    expect(calls.find((c) => c.url === '/api/quest-logs/complete')?.body)
+      .toEqual({ questCode: 'phys-balanced-nutrients', payload: { meals: 3, calorieTarget: 1800, photoPaths: [] } })
+  })
+})
+
 describe('เควสถ่ายรูป (live)', () => {
   it('อัปโหลดรูปตามจำนวน requiresPhotos แล้วส่ง photoPaths (ไม่ส่ง data URL)', async () => {
     const quest = await import('../quest.api')
