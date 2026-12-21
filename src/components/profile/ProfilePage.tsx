@@ -331,7 +331,8 @@ export default function ProfilePage({
                             style={{
                               marginTop: 4,
                               background: item.isEquipped ? 'var(--g100)' : 'var(--n100)',
-                              color: item.isEquipped ? 'var(--accent-text)' : 'var(--text-muted)',
+                              // [launch-run-7 N2] ยังไม่สวม: --text-muted บน --n100 ธีมมืด 4.03:1 → --text-sub (มืด 4.65 · สว่าง 4.78)
+                              color: item.isEquipped ? 'var(--accent-text)' : 'var(--text-sub)',
                               fontSize: 'var(--fs-xs)',
                             }}
                           >

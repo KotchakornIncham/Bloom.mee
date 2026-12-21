@@ -7,6 +7,7 @@ import { join } from 'node:path'
 const SRC = join(__dirname, '..', '..')
 const css = readFileSync(join(SRC, 'index.css'), 'utf8')
 const settings = readFileSync(join(SRC, 'components', 'settings', 'SettingsModal.tsx'), 'utf8')
+const profile = readFileSync(join(SRC, 'components', 'profile', 'ProfilePage.tsx'), 'utf8')
 
 function lum(hex: string) {
   const c = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
@@ -22,5 +23,19 @@ describe('settings volume percentage colour', () => {
     const light = css.match(/--text-muted-on-bg:\s*#([0-9A-Fa-f]{6})/)?.[1]
     expect(light).toBeTruthy()
     expect(ratio(light!, 'C6E2B3')).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+/*  [launch-run-7 N2] ป้ายโซนของไอเทมที่ยังไม่สวมในโปรไฟล์ (เช่น "🌳 ยอดไม้"): --text-muted บน --n100 ธีมมืด = 4.03:1
+    → --text-sub: มืด #7EAD8C บนพื้นการ์ด #2B3B30 = 4.65 · สว่าง #5A6B5D บน #E8EDE5 = 4.78 (j2-contrast-pages-390-th-dark-*) */
+describe('profile inventory zone tag colour', () => {
+  it('unequipped tag uses --text-sub', () => {
+    expect(profile).toContain("color: item.isEquipped ? 'var(--accent-text)' : 'var(--text-sub)'")
+  })
+  it('--text-sub reaches 4.5:1 on the tag background in both themes', () => {
+    expect(ratio('7EAD8C', '2B3B30')).toBeGreaterThanOrEqual(4.5)
+    expect(ratio('5A6B5D', 'E8EDE5')).toBeGreaterThanOrEqual(4.5)
+    expect(css).toMatch(/--n900: #1A1F1B; --n700: #2B3A2E; --n500: #5A6B5D;/)
+    expect(css).toMatch(/--text-sub:\s+#7EAD8C;/)
   })
 })
