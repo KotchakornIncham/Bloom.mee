@@ -121,6 +121,7 @@ test('K1 food quest in English (360px): no Thai, bilingual search, no overflow',
   await page.locator('.food-picker__item').first().click()
   await field.fill('')
   await scan('plate', true)
+  await expect(page.locator('.food-picker__plate-line', { hasText: 'Steamed rice' }).locator('.food-picker__stepper')).toContainText('2 scoops')
   await page.locator('.food-picker__actions .lb-btn:not(.lb-btn--ghost)').click()
   await expect(page.locator('.food-picker')).toHaveCount(0, { timeout: 10_000 })
   await scan('after-save-toast', true)
@@ -134,7 +135,8 @@ test('K1 food quest in English (360px): no Thai, bilingual search, no overflow',
   await expect(page.locator('.balanced-nutrients__meal-detail')).toBeVisible()
   await scan('meal-detail', true)
   const detail = await page.locator('.balanced-nutrients__meal-detail-list').innerText()
-  expect(detail).toContain('Steamed rice 2 scoop')
+  expect(detail).toContain('Steamed rice 2 scoops') // [launch-run-7 L5] ผันพหูพจน์
+  expect(detail).toMatch(/Kra pao moo \+ fried egg \(rice\) 1 plate(?!s)/)
 
   // ข้อมูลที่เก็บในเครื่องยังเป็นชื่อไทยเดิม
   const stored = await page.evaluate(() => {

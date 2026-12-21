@@ -18,7 +18,7 @@ import { BADGE_ICONS, QUEST_ICONS } from '../../../config/iconAssets'
 import { computeCalorieTarget, loadMeals, saveMeals, totalCalories, type MealLog } from '../../../utils/nutrition'
 import PageTour from '../../tour/PageTour'
 import { tr } from '../../../i18n/phrases'
-import { foodName, foodUnit, localizeMealText } from '../../../i18n/foodNames'
+import { foodName, foodUnitCount, localizeMealText } from '../../../i18n/foodNames'
 
 const QUEST_CODE = 'phys-balanced-nutrients'
 interface BalancedNutrientsConfig {
@@ -420,7 +420,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
                     : [{ name: viewingMeal.description, qty: 1, unit: '', kcal: viewingMeal.calories }]
                   ).map((it, idx) => (
                     <li key={`${it.name}-${idx}`}>
-                      <span>{localizeMealText(it.name)}{it.unit ? ` ${formatQty(it.qty)} ${foodUnit(it.unit)}` : ''}</span>
+                      <span>{localizeMealText(it.name)}{it.unit ? ` ${formatQty(it.qty)} ${foodUnitCount(it.unit, it.qty)}` : ''}</span>
                       <span>{it.kcal.toLocaleString()} kcal</span>
                     </li>
                   ))}

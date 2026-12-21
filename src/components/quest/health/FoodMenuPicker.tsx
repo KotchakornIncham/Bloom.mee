@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { FOOD_ITEMS, FOOD_CATEGORY_LABEL, type FoodCategory, type FoodItem } from '../../../config/foodCalories'
-import { foodCategoryLabel, foodName, foodStartsWith, foodUnit, matchesFoodBilingual } from '../../../i18n/foodNames'
+import { foodCategoryLabel, foodName, foodStartsWith, foodUnit, foodUnitCount, matchesFoodBilingual } from '../../../i18n/foodNames'
 import { BADGE_ICONS } from '../../../config/iconAssets'
 import type { MealItem } from '../../../utils/nutrition'
 import { appStorage } from '../../../utils/testerSession'
@@ -166,7 +166,7 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
                     <span className="food-picker__plate-name">{foodName(l.item.name)}</span>
                     <span className="food-picker__stepper">
                       <button onClick={() => changeQty(l.item.name, -QTY_STEP)} aria-label={tr('ลด {v0}', { v0: foodName(l.item.name) })}>−</button>
-                      <span>{fmtQty(l.qty)} {foodUnit(l.item.unit)}</span>
+                      <span>{fmtQty(l.qty)} {foodUnitCount(l.item.unit, l.qty)}</span>
                       <button onClick={() => changeQty(l.item.name, QTY_STEP)} aria-label={tr('เพิ่ม {v0}', { v0: foodName(l.item.name) })}>+</button>
                     </span>
                     <span className="food-picker__plate-kcal">{Math.round(l.item.kcal * l.qty).toLocaleString()}</span>

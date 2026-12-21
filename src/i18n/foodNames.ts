@@ -28,6 +28,26 @@ export function foodUnit(unit: string, lang: Lang = currentLanguage()): string {
   return FOOD_UNITS_EN[unit] || unit
 }
 
+/* [launch-run-7 L5 D6-03=B] หน่วยภาษาอังกฤษพหูพจน์ตอนแสดง "จำนวน + หน่วย" (2 scoops, 3 glasses)
+   ไม่ผัน: จำนวน = 1 · หน่วยย่อ/เมตริก (มีตัวเลข หรือ g/ml/kcal/tbsp/tsp) · คำที่ใช้แบบไม่ผัน (whole)
+   ผันเฉพาะหน่วยที่อยู่ในพจนานุกรม (ค่าอังกฤษของ FOOD_UNITS_EN) — หน่วยที่ผู้ใช้พิมพ์เองแสดงตามที่พิมพ์ */
+const NO_PLURAL_UNITS = new Set(['g', 'kg', 'ml', 'l', 'kcal', 'tbsp', 'tsp', 'oz', 'whole'])
+const KNOWN_EN_UNITS = new Set(Object.values(FOOD_UNITS_EN))
+export function pluralizeUnitEn(unit: string, qty: number): string {
+  if (qty === 1 || !KNOWN_EN_UNITS.has(unit) || /\d/.test(unit)) return unit
+  const words = unit.split(' ')
+  const last = words[words.length - 1]
+  if (NO_PLURAL_UNITS.has(last)) return unit
+  const plural = /(s|x|z|ch|sh)$/.test(last) ? `${last}es` : /[^aeiou]y$/.test(last) ? `${last.slice(0, -1)}ies` : `${last}s`
+  return [...words.slice(0, -1), plural].join(' ')
+}
+
+/** หน่วยพร้อมจำนวน (เช่นในจานนี้/รายละเอียดมื้อ) — ไทยไม่เปลี่ยน · อังกฤษผันพหูพจน์ */
+export function foodUnitCount(unit: string, qty: number, lang: Lang = currentLanguage()): string {
+  const shown = foodUnit(unit, lang)
+  return lang === 'en' ? pluralizeUnitEn(shown, qty) : shown
+}
+
 /** ป้ายหมวดอาหาร */
 export function foodCategoryLabel(category: FoodCategory, lang: Lang = currentLanguage()): string {
   return lang === 'en' ? FOOD_CATEGORIES_EN[category] : FOOD_CATEGORY_LABEL[category]
