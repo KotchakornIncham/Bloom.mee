@@ -50,7 +50,8 @@ export default function DemoModeBanner() {
         whiteSpace: 'nowrap',
         zIndex: 9999, display: 'flex', alignItems: 'center', gap: 8, maxWidth: 'calc(100vw - 16px)',
         padding: '4px 6px 4px 12px', borderRadius: 999, background: 'rgba(122, 74, 20, 0.92)', color: '#fff',
-        fontSize: 12, lineHeight: 1.3, boxShadow: '0 2px 8px rgba(0,0,0,0.25)', pointerEvents: 'auto',
+        // [launch-run-8 P3] จอ 320px ภาษาอังกฤษ: ปุ่ม "Exit to log in" ล้นขอบขวา (nowrap กว้างเกินจอ) → ตัวอักษรย่อตามจอ
+        fontSize: 'clamp(10px, 3.3vw, 12px)', lineHeight: 1.3, boxShadow: '0 2px 8px rgba(0,0,0,0.25)', pointerEvents: 'auto',
       }}
     >
       <span>🧪 {t('demo.banner')}</span>
@@ -59,7 +60,7 @@ export default function DemoModeBanner() {
         onClick={exit}
         style={{
           border: '1px solid rgba(255,255,255,0.85)', background: 'transparent', color: '#fff', borderRadius: 999,
-          padding: '3px 10px', fontSize: 12, cursor: 'pointer', minHeight: 28, whiteSpace: 'nowrap',
+          padding: '3px clamp(7px, 2.5vw, 10px)', fontSize: 'inherit', cursor: 'pointer', minHeight: 28, whiteSpace: 'nowrap', flexShrink: 0,
         }}
       >
         {t('demo.exit')}
