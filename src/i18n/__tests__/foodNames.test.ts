@@ -15,6 +15,12 @@ describe('พจนานุกรมชื่อเมนู', () => {
     expect(catalogNames.size).toBe(FOOD_ITEMS.length)
   })
 
+  it('ทุกเมนูในแคตตาล็อกมีชื่ออังกฤษ (เพิ่มเมนูใหม่ต้องเพิ่มคำแปลด้วย)', () => {
+    const missing = FOOD_ITEMS.map((f) => f.name).filter((n) => !FOOD_NAMES_EN[n])
+    expect(missing).toEqual([])
+    expect(Object.keys(FOOD_NAMES_EN)).toHaveLength(FOOD_ITEMS.length)
+  })
+
   it('ทุกคีย์ต้องเป็นชื่อเมนูที่มีอยู่จริงในแคตตาล็อก (กันคีย์ค้างหลังแก้ชื่อไทย)', () => {
     const stale = Object.keys(FOOD_NAMES_EN).filter((k) => !catalogNames.has(k))
     expect(stale).toEqual([])

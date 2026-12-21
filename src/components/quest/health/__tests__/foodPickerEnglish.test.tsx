@@ -26,7 +26,10 @@ describe('FoodMenuPicker — English mode', () => {
 
   it('รายการ หน่วย และหมวด เป็นอังกฤษตามพจนานุกรม (ไม่มีคำแปล = ชื่อไทยเดิม)', () => {
     const { container, itemNames } = setup('en')
-    expect(itemNames()).toEqual(FOOD_ITEMS.map((f) => FOOD_NAMES_EN[f.name] ?? f.name))
+    const names = itemNames()
+    expect(names).toEqual(FOOD_ITEMS.map((f) => FOOD_NAMES_EN[f.name] ?? f.name))
+    // แคตตาล็อกแปลครบแล้ว → แท็บ "ทั้งหมด" ไม่มีอักษรไทยเหลือเลย
+    expect(names.filter((n) => THAI.test(n))).toEqual([])
     const units = [...container.querySelectorAll('.food-picker__item-kcal')].map((n) => n.textContent ?? '')
     expect(units.filter((u) => THAI.test(u))).toEqual([])
     const chips = [...container.querySelectorAll('.food-picker__chip')].map((n) => n.textContent ?? '')
