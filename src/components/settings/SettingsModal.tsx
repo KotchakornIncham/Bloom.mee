@@ -847,7 +847,8 @@ function ProfileSettingsForm({ userData, onSave }: { userData: UserData, accent:
   // [launch-run-5 J2] --n500 บน --bg = 4.04:1 → --text-muted-on-bg (4.70)
   const labelStyle = { display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text-muted-on-bg)', marginBottom: 6 }
   /** [เพิ่มรอบนี้] ฟิลด์ที่ถูกล็อก (อีเมล/MBTI ที่ตั้งแล้ว) ใช้สไตล์หม่นลงเพื่อสื่อว่าแก้ไขไม่ได้ */
-  const lockedFieldStyle = { ...fieldStyle, background: 'var(--n100)', color: 'var(--n400)', cursor: 'not-allowed' }
+  // [launch-run-7 M2] เดิม color: var(--n400) ซึ่งไม่มีนิยาม (เบราว์เซอร์ใช้สีที่สืบทอดมาแทน) → token ที่อ่านได้ ≥4.5:1 ทั้งสองธีม
+  const lockedFieldStyle = { ...fieldStyle, background: 'var(--n100)', color: 'var(--text-muted-on-bg)', cursor: 'not-allowed' }
   /** [เพิ่มรอบนี้] MBTI ล็อกถาวรหลังตั้งค่าครั้งแรกแล้ว — ธีมต้นไม้ผูกกับ MBTI โดยตรง
    *  เปลี่ยนไปมาจะทำให้ธีม/สถิติที่สะสมไว้ไม่สอดคล้องกัน */
   const mbtiAlreadySet = !!userData.mbtiType

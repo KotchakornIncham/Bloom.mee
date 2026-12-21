@@ -392,8 +392,9 @@
 .tree-of-life__growth-pulse--health .tree-of-life__growth-pulse-spark { background: var(--g400); box-shadow: 0 0 8px var(--g400); }
 
 @keyframes treeGrowthSparkFly {
-  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--spark-angle)) translateX(0) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--spark-angle)) translateX(120px) scale(0.3); }
+  /* [launch-run-7 M2] --spark-angle ไม่มีที่ตั้งค่า → ใส่ค่าสำรอง 0deg (กันค่า transform เสียทั้งบรรทัด) */
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--spark-angle, 0deg)) translateX(0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--spark-angle, 0deg)) translateX(120px) scale(0.3); }
 }
 
 @media (prefers-reduced-motion: reduce) {
