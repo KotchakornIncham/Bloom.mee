@@ -571,21 +571,25 @@ export default function ProfilePage({
                       background: earned ? 'var(--g50)' : 'var(--n50)',
                       border: `1.5px solid ${earned ? 'var(--g300)' : 'var(--border)'}`,
                       borderRadius: 14, padding: '10px 14px',
-                      opacity: earned ? 1 : 0.55,
                     }}
                   >
-                    <span style={{ fontSize: 28, lineHeight: 1 }}>{badge.icon}</span>
+                    {/* [launch-run-8 D7-08=A] เดิมจางทั้งการ์ด (opacity .55) ป้าย "ยังไม่ปลดล็อก" จึงเหลือ 2.11:1
+                        ตอนนี้จาง (และเป็นสีเทา) เฉพาะไอคอน · ชื่อใช้สีเทา --text-sub · ป้ายสถานะไม่จาง ขอบประ
+                        (--text-sub: สว่าง 4.78 · มืด 5.64) ยังดูออกว่าล็อก แต่ทุกข้อความอ่านได้ ≥4.5:1 */}
+                    <span style={{ fontSize: 28, lineHeight: 1, opacity: earned ? 1 : 0.55, filter: earned ? undefined : 'grayscale(1)' }}>{badge.icon}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 800, color: 'var(--text)' }}>{cn(badge.titleTh)}</div>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 800, color: earned ? 'var(--text)' : 'var(--text-sub)' }}>{cn(badge.titleTh)}</div>
                       <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{localizePhrase(badge.description, language)}</div>
                     </div>
                     <span
                       className="tag"
                       style={{
                         background: earned ? 'var(--g100)' : 'var(--n100)',
-                        color: earned ? 'var(--accent-text)' : 'var(--text-muted)',
+                        color: earned ? 'var(--accent-text)' : 'var(--text-sub)',
+                        border: earned ? undefined : '1px dashed var(--border-mid)',
                         flexShrink: 0,
                       }}
+                      data-testid={earned ? undefined : 'badge-locked-tag'}
                     >
                       {earned ? t('profile.badgeUnlocked') : t('profile.badgeLocked')}
                     </span>
