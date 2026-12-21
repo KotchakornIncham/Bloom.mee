@@ -18,6 +18,7 @@ import { BADGE_ICONS, QUEST_ICONS } from '../../../config/iconAssets'
 import { computeCalorieTarget, loadMeals, saveMeals, totalCalories, type MealLog } from '../../../utils/nutrition'
 import PageTour from '../../tour/PageTour'
 import { tr } from '../../../i18n/phrases'
+import { foodName, foodUnit, localizeMealText } from '../../../i18n/foodNames'
 
 const QUEST_CODE = 'phys-balanced-nutrients'
 interface BalancedNutrientsConfig {
@@ -59,9 +60,9 @@ function shrinkPhoto(dataUrl: string, maxSide = 480): Promise<string> {
 /** ชื่อที่แสดงในรายการประวัติ — เมนูแรกที่เลือก (มีหลายเมนูต่อท้าย "และอีก n รายการ") */
 function mealTitle(m: MealLog): string {
   if (m.items && m.items.length > 0) {
-    return m.items.length > 1 ? tr('{v0} และอีก {v1} รายการ', { v0: m.items[0].name, v1: m.items.length - 1 }) : m.items[0].name
+    return m.items.length > 1 ? tr('{v0} และอีก {v1} รายการ', { v0: foodName(m.items[0].name), v1: m.items.length - 1 }) : foodName(m.items[0].name)
   }
-  return m.description.split(',')[0].trim() || tr('มื้ออาหาร')
+  return localizeMealText(m.description.split(',')[0].trim()) || tr('มื้ออาหาร')
 }
 
 function formatQty(q: number): string {
@@ -248,7 +249,8 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
       ...prev,
       { id: `meal-${Date.now()}`, photo, approvedAt: new Date().toISOString(), calories: food.calories, description: food.name, items: food.items },
     ])
-    setToast(`${flavorText} - ${food.name} (~${food.calories.toLocaleString()} kcal)`)
+    // [launch-run-6 K1] แสดงชื่อตามภาษา — food.name ที่เก็บลง meals (description) ยังเป็นชื่อไทยเดิม
+    setToast(`${flavorText} - ${localizeMealText(food.name)} (~${food.calories.toLocaleString()} kcal)`)
     playSfx('SPARKLE_CHIME', sfxOpts)
     window.setTimeout(() => setToast(null), 3200)
   }
@@ -418,7 +420,7 @@ export default function BalancedNutrientsQuest({ onComplete, onClose }: Balanced
                     : [{ name: viewingMeal.description, qty: 1, unit: '', kcal: viewingMeal.calories }]
                   ).map((it, idx) => (
                     <li key={`${it.name}-${idx}`}>
-                      <span>{it.name}{it.unit ? ` ${formatQty(it.qty)} ${it.unit}` : ''}</span>
+                      <span>{localizeMealText(it.name)}{it.unit ? ` ${formatQty(it.qty)} ${foodUnit(it.unit)}` : ''}</span>
                       <span>{it.kcal.toLocaleString()} kcal</span>
                     </li>
                   ))}

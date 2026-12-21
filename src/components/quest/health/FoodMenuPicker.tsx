@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { FOOD_ITEMS, FOOD_CATEGORY_LABEL, matchesFood, type FoodCategory, type FoodItem } from '../../../config/foodCalories'
+import { FOOD_ITEMS, FOOD_CATEGORY_LABEL, type FoodCategory, type FoodItem } from '../../../config/foodCalories'
+import { foodCategoryLabel, foodName, foodStartsWith, foodUnit, matchesFoodBilingual } from '../../../i18n/foodNames'
 import { BADGE_ICONS } from '../../../config/iconAssets'
 import type { MealItem } from '../../../utils/nutrition'
 import { appStorage } from '../../../utils/testerSession'
@@ -45,6 +46,8 @@ const MAX_FREQUENT = 12
 const CATEGORIES = Object.keys(FOOD_CATEGORY_LABEL) as FoodCategory[]
 const normalize = (t: string) => t.toLowerCase().replace(/\s+/g, '')
 const fmtQty = (q: number) => (Number.isInteger(q) ? String(q) : q.toFixed(1))
+/** [launch-run-6 K1] หน่วยตั้งต้นของ "เพิ่มเมนูเอง" ตามภาษา (เก็บในเครื่องเท่านั้น ไม่ส่ง backend) — โหมดอังกฤษไม่ขึ้น "จาน" ในช่องกรอก */
+const defaultCustomUnit = () => foodUnit('จาน')
 
 function readJson<T>(key: string, fallback: T): T {
   try { return (JSON.parse(appStorage.getItem(key) ?? 'null') as T) ?? fallback } catch { return fallback }
@@ -77,7 +80,7 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
   const [customOpen, setCustomOpen] = useState(false)
   const [customName, setCustomName] = useState('')
   const [customKcal, setCustomKcal] = useState('')
-  const [customUnit, setCustomUnit] = useState('จาน')
+  const [customUnit, setCustomUnit] = useState(defaultCustomUnit)
 
   const results = useMemo(() => {
     const q = normalize(query.trim())
@@ -85,8 +88,9 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
     // ชื่อที่ขึ้นต้นด้วยคำค้นขึ้นก่อน
     if (q) {
       return allFoods
-        .filter((f) => matchesFood(f, q))
-        .sort((a, b) => Number(!normalize(a.name).startsWith(q)) - Number(!normalize(b.name).startsWith(q)))
+        // [launch-run-6 K1] ค้นได้ทั้งชื่อไทย/ชื่อเรียกอื่น/ชื่ออังกฤษ · เรียงชื่อที่ขึ้นต้นด้วยคำค้นก่อน
+        .filter((f) => matchesFoodBilingual(f, q))
+        .sort((a, b) => Number(!foodStartsWith(a, q)) - Number(!foodStartsWith(b, q)))
     }
     if (tab === 'frequent') return frequentFoods
     if (tab === 'mine') return myFoods
@@ -114,7 +118,7 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
   const customValid = customName.trim().length > 0 && customKcal.trim() !== '' && Number.isFinite(customKcalNum)
   const handleAddCustom = () => {
     if (!customValid) return
-    const item: FoodItem = { name: customName.trim(), kcal: Math.round(customKcalNum), unit: customUnit.trim() || 'ที่', category: 'side' }
+    const item: FoodItem = { name: customName.trim(), kcal: Math.round(customKcalNum), unit: customUnit.trim() || foodUnit('ที่'), category: 'side' }
     const nextMine = [item, ...myFoods.filter((f) => f.name !== item.name)].slice(0, 50)
     setMyFoods(nextMine)
     writeJson(mineKey, nextMine)
@@ -122,7 +126,7 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
     setCustomOpen(false)
     setCustomName('')
     setCustomKcal('')
-    setCustomUnit('จาน')
+    setCustomUnit(defaultCustomUnit())
   }
 
   const handleConfirm = () => {
@@ -159,11 +163,11 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
               <ul className="food-picker__plate-list">
                 {plate.map((l) => (
                   <li key={l.item.name} className="food-picker__plate-line">
-                    <span className="food-picker__plate-name">{l.item.name}</span>
+                    <span className="food-picker__plate-name">{foodName(l.item.name)}</span>
                     <span className="food-picker__stepper">
-                      <button onClick={() => changeQty(l.item.name, -QTY_STEP)} aria-label={tr('ลด {v0}', { v0: l.item.name })}>−</button>
-                      <span>{fmtQty(l.qty)} {l.item.unit}</span>
-                      <button onClick={() => changeQty(l.item.name, QTY_STEP)} aria-label={tr('เพิ่ม {v0}', { v0: l.item.name })}>+</button>
+                      <button onClick={() => changeQty(l.item.name, -QTY_STEP)} aria-label={tr('ลด {v0}', { v0: foodName(l.item.name) })}>−</button>
+                      <span>{fmtQty(l.qty)} {foodUnit(l.item.unit)}</span>
+                      <button onClick={() => changeQty(l.item.name, QTY_STEP)} aria-label={tr('เพิ่ม {v0}', { v0: foodName(l.item.name) })}>+</button>
                     </span>
                     <span className="food-picker__plate-kcal">{Math.round(l.item.kcal * l.qty).toLocaleString()}</span>
                   </li>
@@ -195,7 +199,7 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
             )}
             {CATEGORIES.map((c) => (
               <button key={c} role="tab" aria-selected={tab === c} className={`food-picker__chip${tab === c ? ' is-active' : ''}`} onClick={() => setTab(c)}>
-                {FOOD_CATEGORY_LABEL[c]}
+                {foodCategoryLabel(c)}
               </button>
             ))}
           </div>
@@ -207,8 +211,8 @@ export default function FoodMenuPicker({ photo, userId, onConfirm, onBack }: Foo
             const qty = qtyOf(f.name)
             return (
               <button key={f.name} className={`food-picker__item${qty > 0 ? ' is-active' : ''}`} onClick={() => addFood(f)}>
-                <span className="food-picker__item-name">{f.name}</span>
-                <span className="food-picker__item-kcal">{f.kcal.toLocaleString()} kcal/{f.unit}</span>
+                <span className="food-picker__item-name">{foodName(f.name)}</span>
+                <span className="food-picker__item-kcal">{f.kcal.toLocaleString()} kcal/{foodUnit(f.unit)}</span>
                 <span className="food-picker__item-add" aria-hidden="true">{qty > 0 ? `×${fmtQty(qty)}` : '+'}</span>
               </button>
             )
