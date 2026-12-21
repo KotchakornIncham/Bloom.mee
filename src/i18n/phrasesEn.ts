@@ -270,6 +270,8 @@ export const PHRASES_EN: Record<string, string> = {
   'บันทึก|ctx:savedPosts': 'Saved',
   // [launch-run-7 M4] ไดอะรี่: กู้ร่างข้อความที่พิมพ์ค้างไว้
   'คืนข้อความที่คุณพิมพ์ค้างไว้ให้แล้ว': 'We kept the text you were writing.',
+  // [launch-run-7 N3] ชื่อปุ่มไพ่ (ปุ่มรูปอย่างเดียว) สำหรับโปรแกรมอ่านจอ
+  'ไพ่ใบที่ {n}': 'Card {n}',
   'ดูคนที่ถูกใจ': 'See who liked this',
   'ถูกใจโดย': 'Liked by',
   'และคนอื่นๆ อีก': 'and',

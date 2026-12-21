@@ -122,6 +122,7 @@ export default function Leaderboard({ onClose = () => {}, myMbti = 'INFP', myNam
           <PageTour tourId="leaderboard" />
           <button className="popup-close"
             onClick={onClose}
+            aria-label={t('common.close')}
             style={{
               background: 'color-mix(in srgb, var(--fixed-white) 45%, transparent)',
               border: 'none',

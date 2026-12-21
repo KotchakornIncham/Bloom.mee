@@ -161,6 +161,7 @@ export default function OracleCardsPage({ moodEntry, onComplete, onClose }: Orac
                   <button
                     key={card.id + i}
                     className="oracle-card"
+                    aria-label={tr('ไพ่ใบที่ {n}', { n: i + 1 })}
                     style={{ 
                       zIndex: t.zIndex,
                       transform: `translate(${t.x}px, ${t.y}px) rotate(${t.rotate}deg)`
