@@ -763,7 +763,9 @@ function SubModalTemplate({ title, onClose, children }: { title: string, onClose
           {children}
         </div>
         {/* [launch-run-3 G2-04] ปุ่มปิดลอยติดเหนือแถบเมนูล่าง (sticky) — เดิมจอ 360px แถบเมนูทับปุ่มจนต้องเลื่อนสุดหน้า */}
-        <button type="button" onClick={onClose} className="settings-logout-btn" data-testid="submodal-close" style={{ marginTop: 20, position: 'sticky', bottom: 'calc(var(--gpf-safe-bottom, 100px) + 8px)', zIndex: 1 }}>
+        {/* [launch-run-8 P3] ปุ่มนี้ลอย (sticky) ทับฟอร์มตอนเลื่อน — คลาสเดิมพื้นโปร่งใส คำว่า "ปิด" จึงซ้อนบนช่องกรอก (เช่น ช่องเพศ)
+            ใส่พื้นทึบสีพื้นหน้า (--bg) เฉพาะปุ่มนี้ ปุ่มออกจากระบบที่ใช้คลาสเดียวกันไม่เปลี่ยน */}
+        <button type="button" onClick={onClose} className="settings-logout-btn" data-testid="submodal-close" style={{ marginTop: 20, position: 'sticky', bottom: 'calc(var(--gpf-safe-bottom, 100px) + 8px)', zIndex: 1, background: 'var(--bg)' }}>
           {t('common.close')}
         </button>
       </div>
