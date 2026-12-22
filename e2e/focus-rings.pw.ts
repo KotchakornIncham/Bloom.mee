@@ -11,7 +11,7 @@ async function skip(page: Page, ms = 1500) {
   const until = Date.now() + ms
   while (Date.now() < until) {
     const btn = page.locator('.bloom-tour').getByRole('button', { name: /^(ข้าม|Skip)$/ })
-    if (await btn.isVisible().catch(() => false)) { await btn.click().catch(() => {}); await page.waitForTimeout(250); continue }
+    if (await btn.isVisible().catch(() => false)) { await btn.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(250); continue }
     await page.waitForTimeout(250)
   }
 }
@@ -50,8 +50,10 @@ for (const theme of ['light', 'dark'] as const) {
     const results: Record<string, unknown> = {}
     // 1) ตั้งค่า › โปรไฟล์ (ช่อง inline outline:'none' ใน SettingsModal)
     await page.locator('[data-tour="home-settings"]').first().click()
-    await skip(page, 1500)
-    await page.locator('.settings-account-grid button').first().click()
+    // ทัวร์หน้าตั้งค่า (1 ขั้น) โผล่ช้าได้และบังปุ่ม — ข้ามจนไม่เหลือ แล้วค่อยกด (มีเวลาจำกัด ไม่รอไม่สิ้นสุด)
+    await skip(page, 3500)
+    await expect(page.locator('.bloom-tour')).toHaveCount(0, { timeout: 10_000 })
+    await page.locator('.settings-account-grid button').first().click({ timeout: 15_000 })
     // หน้าย่อยย้ายโฟกัสไปปุ่ม "ปิด" เองหลังเปิด — รอให้เสร็จก่อน แล้วค่อยโฟกัสช่องกรอก
     await page.waitForTimeout(1800)
     const field = 'input[name="username"]'

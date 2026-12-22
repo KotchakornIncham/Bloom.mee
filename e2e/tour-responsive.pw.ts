@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
+// [launch-run-8] เลือกโฟลเดอร์ภาพได้ (ค่าเริ่มคง test-results/tour-sizes เดิม)
+const TOUR_OUT = process.env.TOUR_OUT ?? 'test-results/tour-sizes'
+
 /*  ทัวร์สอนใช้งานต้องใช้ได้ทุกขนาดจอ: มือถือ (แนวตั้ง/เล็ก/แนวนอน) · iPad (แนวตั้ง/แนวนอน) · โน้ตบุ๊ค
     ทุกขั้นของทัวร์หน้า Home + หน้าต้นไม้เพื่อน + บัวรดน้ำ: กล่องข้อความและปุ่มทั้ง 3 ต้องอยู่ในจอทั้งหมด
     ภาพของทุกขั้นเก็บไว้ที่ test-results/tour-sizes/ ไว้เปิดดูด้วยตา */
@@ -32,7 +35,7 @@ async function walkTour(page: Page, label: string) {
     await page.waitForTimeout(450)
     titles.push((await tour.locator('.bloom-tour__title').textContent()) ?? '')
     await expectInViewport(page, `${label} ขั้น ${i + 1}`)
-    await page.screenshot({ path: `test-results/tour-sizes/${label}-${String(i + 1).padStart(2, '0')}.png` })
+    await page.screenshot({ path: `${TOUR_OUT}/${label}-${String(i + 1).padStart(2, '0')}.png` })
     await tour.locator('.bloom-tour__btn--next').click()
   }
   await expect(tour).toBeHidden()

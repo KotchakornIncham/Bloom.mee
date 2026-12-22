@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
+// [launch-run-8] เลือกโฟลเดอร์ภาพได้ (ค่าเริ่มคง test-results เดิม) เพื่อไม่ทับผลรอบก่อน
+const MF_OUT = process.env.MF_OUT ?? 'test-results'
+
 /*  มือถือ 375x667: กล่องสถานะรดน้ำไม่ล้นขวา · ไพ่ทิพย์เลื่อนลงได้ · สวิตช์โหมดความเข้มงวดชิดขวา */
 test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true })
 test.describe.configure({ timeout: 240_000 })
@@ -31,7 +34,7 @@ test('mobile fixes', async ({ page }) => {
   await page.locator('.story-chat-new__item', { hasText: 'พงศ์พล' }).click()
   await page.locator('.story-chat__head .fw-badge').click()
   const box = (await page.locator('.fw-stats').boundingBox())!
-  await page.screenshot({ path: 'test-results/mobile-water-popup.png' })
+  await page.screenshot({ path: `${MF_OUT}/mobile-water-popup.png` })
   expect(box.x).toBeGreaterThanOrEqual(15)
   expect(box.x + box.width).toBeLessThanOrEqual(vw - 15)
 
@@ -63,7 +66,7 @@ test('mobile fixes', async ({ page }) => {
   console.log('oracle scroll', m)
   await content.evaluate((el) => el.scrollTo(0, el.scrollHeight))
   await page.waitForTimeout(500)
-  await page.screenshot({ path: 'test-results/mobile-oracle-bottom.png' })
+  await page.screenshot({ path: `${MF_OUT}/mobile-oracle-bottom.png` })
   const actions = (await page.locator('.oracle-card__actions').boundingBox())!
   expect(actions.y + actions.height).toBeLessThanOrEqual(667 - 60) // พ้นแถบเมนูล่าง
   await page.locator('.oracle-page__close').click()
@@ -75,7 +78,7 @@ test('mobile fixes', async ({ page }) => {
   await row.scrollIntoViewIfNeeded()
   const r = (await row.boundingBox())!
   const sw = (await row.locator(':scope > span').last().boundingBox())!
-  await page.screenshot({ path: 'test-results/mobile-settings.png' })
+  await page.screenshot({ path: `${MF_OUT}/mobile-settings.png` })
   expect(sw.width).toBe(52)
   expect(r.x + r.width - (sw.x + sw.width)).toBeLessThan(24)
   await row.click()
