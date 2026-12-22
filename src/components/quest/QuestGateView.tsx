@@ -320,6 +320,14 @@ export default function QuestGateView({
         /* [ใหม่] ป้าย "เล่นซ้ำได้" โทนเขียวอมฟ้าของ Aether (--ae-glow) แยกจาก done/locked/mood
            ทั้งหมด เพราะไม่ใช่สถานะเควส แต่เป็นคุณสมบัติของเควสเอง โชว์คู่กับ status chip อื่นได้ */
         .quest-gate-view__row-status--repeat { background: var(--glass-w-15); color: var(--ae-glow); border: 1px solid var(--ae-glow); }
+        /* [launch-run-8 P3] จอ ≤400px: ป้าย "เช็คอินก่อน" (ไม่หด) บีบชื่อเควสเหลือ ~67px (คำละบรรทัด, EN 320px)
+           → ให้แถวขึ้นบรรทัดใหม่ได้ ชื่อเควสกว้างอย่างน้อย 120px ป้ายตัวแรกหลังชื่อชิดขวาในบรรทัดถัดไป
+           (ไม่ใช้ basis auto: ชื่อยาวจะตกไปอยู่ใต้รูปเควสแทน — ลองแล้ว) */
+        @media (max-width: 400px) {
+          .quest-gate-view__row { flex-wrap: wrap; row-gap: 4px; }
+          .quest-gate-view__row-title { flex: 1 1 120px; }
+          .quest-gate-view__row-title + * { margin-left: auto; }
+        }
 
         .quest-gate-view__list-spacer { min-height: 56px; flex-shrink: 0; }
 
