@@ -280,10 +280,12 @@ export default function Dashboard() {
   // ฟีดเลเวลอัป/ทำเควส/ปลดล็อกไอเทมของคนที่เราติดตาม — poll ทุก 15 วิ เฉพาะผู้ใช้ที่ล็อกอินจริง (guest ไม่มีคนติดตาม)
   // toast ข่าวเพื่อนทีละอัน ข้างกระดานจัดอันดับ (ไม่เก็บลงแผงแจ้งเตือน 🔔)
   const progressFeed = useProgressFeed(isLoggedIn && !isGuest, userData.id || null)
-  const { items: notificationItems, unreadCount: unreadNotifCount, markAllSeen: markNotificationsSeen, markRead: markNotificationRead } = useNotifications()
+  const { items: notificationItems, unreadCount: unreadNotifCount, markAllSeen: markNotificationsSeen, markRead: markNotificationRead, unreadChatCount } = useNotifications()
   /** พาไปเปิดโพสต์ที่เกี่ยวข้องใน Story ตอนกดแจ้งเตือนไลค์/คอมเมนต์/แชร์ — ส่งต่อเป็น
    *  initialPostId ของ StoryOverlay (ดู handleOpenNotificationPost ด้านล่าง) */
   const [storyInitialPostId, setStoryInitialPostId] = useState<string | null>(null)
+  /** [launch-run-10 R2] กดแจ้งเตือนแชท → เปิด Story ที่ห้องแชทนั้น */
+  const [storyInitialChat, setStoryInitialChat] = useState<{ id: string; name: string } | null>(null)
   const [questsInitialTab, setQuestsInitialTab] = useState<QuestTabId>('knowledge')
   /** เควสที่ต้องเปิดหน้าเล่นทันทีตอนเปิดหน้าเควส (มาจากแจ้งเตือน) — เปิดทางอื่นจะล้างทิ้ง */
   const [questsInitialQuest, setQuestsInitialQuest] = useState<{ code: string; key: number } | null>(null)
@@ -505,6 +507,23 @@ export default function Dashboard() {
   const handleOpenNotificationPost = (postId: string) => {
     setShowNotifications(false)
     setStoryInitialPostId(postId)
+    openMainPanel('story')
+  }
+
+  /** [launch-run-10 R2] แจ้งเตือนติดตาม/ติดตามกลับ → โปรไฟล์คนนั้น (โปรไฟล์ปิด/บล็อก = ป็อปอัพเดิม ไม่เปิด) */
+  const handleOpenNotificationProfile = async (userId: string, name: string) => {
+    setShowNotifications(false)
+    const access = await openProfileChecked(userId, name)
+    if (access === 'denied') { setProfileDenied(true); return }
+    setStoryInitialPostId(null)
+    setStoryInitialChat(null)
+    openMainPanel('story')
+  }
+  /** [launch-run-10 R2] แจ้งเตือนแชท → ห้องแชทนั้น */
+  const handleOpenNotificationChat = (friendId: string, name: string) => {
+    setShowNotifications(false)
+    setStoryInitialPostId(null)
+    setStoryInitialChat({ id: friendId, name })
     openMainPanel('story')
   }
 
@@ -975,6 +994,9 @@ export default function Dashboard() {
                   onRead={markNotificationRead}
                   onOpenQuest={handleOpenNotificationQuest}
                   onOpenPost={handleOpenNotificationPost}
+                  onOpenProfile={handleOpenNotificationProfile}
+                  onOpenOwnTree={handleGoHome}
+                  onOpenChat={handleOpenNotificationChat}
                   onClose={() => setShowNotifications(false)}
                 />
               </div>
@@ -1059,7 +1081,8 @@ export default function Dashboard() {
         onOpenShop={() => openMainPanel('shop')}
         onOpenProfile={() => openMainPanel('profile')}
         profileAvatarUrl={userData.avatarUrl}
-        onOpenStory={() => { setStoryInitialPostId(null); openMainPanel('story') }}
+        onOpenStory={() => { setStoryInitialPostId(null); setStoryInitialChat(null); openMainPanel('story') }}
+        chatUnreadCount={unreadChatCount}
         onQuestsMenuOpen={() => { MAIN_PANEL_KEYS.forEach((k) => { if (k !== 'quests') closeModal(k) }) }}
         onGoHome={handleGoHome}
       />
@@ -1216,11 +1239,12 @@ export default function Dashboard() {
           <AnimatePresence>
             <m.div key="story" className="dashboard__modal-layer" {...sceneEnter}>
               <StoryOverlay
-                onClose={() => { closeModal('story'); setStoryInitialPostId(null) }}
+                onClose={() => { closeModal('story'); setStoryInitialPostId(null); setStoryInitialChat(null) }}
                 onViewTree={handleViewTreeFromStory}
                 onProfileBack={profileFromTree !== null && profileFromTree === viewingPlayer?.id ? () => { closeModal('story'); setProfileFromTree(null) } : undefined}
                 onEditProfile={handleOpenProfileSettingsFromStory}
                 initialPostId={storyInitialPostId}
+                initialChat={storyInitialChat}
               />
             </m.div>
           </AnimatePresence>

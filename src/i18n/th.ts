@@ -220,6 +220,7 @@ export const th = {
   'lb.colScore': "คะแนน",
   'lb.viewAll': "ดูตารางจัดอันดับทั้งหมด",
   'notif.unread': "ยังไม่อ่าน",
+  'notif.chatUnread': "แชทที่มีข้อความใหม่ {n} ห้อง",
   'time.justNow': "เมื่อสักครู่",
   'time.minutesAgo': "{n} นาทีที่แล้ว",
   'time.hoursAgo': "{n} ชม.ที่แล้ว",

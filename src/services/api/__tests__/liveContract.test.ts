@@ -229,7 +229,8 @@ describe('โหมด live ตรงกับสัญญา backend', () => {
   it('social: follow คืนรายชื่อที่ติดตามจาก GET /social/following, activity แปลง actor/postExcerpt', async () => {
     responder = (c) => {
       if (c.url === '/api/social/following') return ['u9']
-      if (c.url === '/api/social/activity') return [{ id: 'a1', type: 'LIKE_POST', postId: 'p1', createdAt: 'x', actor: { id: 'u9', username: 'ploy' }, postExcerpt: 'hi' }]
+      // [launch-run-10 R2] หน้าเว็บใหม่ขอ ?types=all (แจ้งเตือนติดตาม/รดน้ำ) — URL เดิมไม่ควรถูกเรียกแล้ว
+      if (c.url === '/api/social/activity?types=all') return [{ id: 'a1', type: 'LIKE_POST', postId: 'p1', createdAt: 'x', actor: { id: 'u9', username: 'ploy' }, postExcerpt: 'hi' }]
       return { following: true }
     }
     const social = await import('../social.api')

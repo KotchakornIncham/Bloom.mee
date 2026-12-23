@@ -49,6 +49,8 @@ type Lang = 'th' | 'en'
 export type NotificationKind =
   | 'QUEST_UNLOCKED' | 'QUEST_REMINDER' | 'FRIEND_STORY' | 'STEP_SETTLEMENT'
   | 'NEW_FOLLOWER' | 'LIKE_POST' | 'COMMENT_POST' | 'SHARED_POST_TO_YOU'
+  /** [launch-run-10 R2] ติดตามกลับ (เป็นเพื่อนกัน) / เพื่อนรดน้ำต้นไม้ให้ — FOLLOWED_YOU แสดงเป็น NEW_FOLLOWER */
+  | 'FOLLOWED_BACK' | 'WATERED_YOUR_TREE'
   /** [launch-run-4 H4] ห้องแชทที่มีข้อความใหม่ยังไม่ได้เปิดอ่าน (GET /messages ดึงซ้ำทุก 20 วิ) */
   | 'NEW_MESSAGE'
 
@@ -84,6 +86,12 @@ export interface NotificationItem {
   questCode?: string
   /** กดแล้วพาไปเปิดโพสต์นี้ในสตอรี่ (เฉพาะกิจกรรมที่มี postId) */
   postId?: string | null
+  /** [launch-run-10 R2] กดแล้วเปิดโปรไฟล์คนนี้ (ติดตาม/ติดตามกลับ) — เคารพโปรไฟล์ปิดผ่าน openProfileChecked */
+  profile?: { id: string; name: string }
+  /** [launch-run-10 R2] กดแล้วกลับไปต้นไม้ของเรา (เพื่อนรดน้ำให้) */
+  openOwnTree?: boolean
+  /** [launch-run-10 R2] กดแล้วเปิดห้องแชทนี้ */
+  chat?: { id: string; name: string }
   /** [เพิ่มตามที่ระบุ] อ่านแล้ว — เคยกดเปิดรายการนี้ หรือมาก่อนการเปิดแผงแจ้งเตือนครั้งก่อน */
   read?: boolean
 }
@@ -94,6 +102,9 @@ export interface NotificationItem {
  *  นี้เท่านั้น — ถ้ามีไฟล์รูปเพิ่มในอนาคตค่อยสลับ path เข้ามาแทนที่นี่ได้จุดเดียว */
 const ACTIVITY_ICON: Record<ActivityItem['type'], { icon: string; isImage: boolean }> = {
   NEW_FOLLOWER: { icon: BADGE_ICONS.friends, isImage: true },
+  FOLLOWED_YOU: { icon: BADGE_ICONS.friends, isImage: true },
+  FOLLOWED_BACK: { icon: BADGE_ICONS.friends, isImage: true },
+  WATERED_YOUR_TREE: { icon: '💧', isImage: false },
   LIKE_POST: { icon: '❤️', isImage: false },
   COMMENT_POST: { icon: '💬', isImage: false },
   SHARED_POST_TO_YOU: { icon: BADGE_ICONS.share, isImage: true },
@@ -118,7 +129,10 @@ function settlementText(r: StepSettlementRecord, now: Date, lang: Lang): string 
 function activityText(item: ActivityItem, lang: Lang): string {
   const name = item.actorName
   switch (item.type) {
-    case 'NEW_FOLLOWER': return localizePhrase('{name} เริ่มติดตามคุณ', lang, { name })
+    case 'NEW_FOLLOWER':
+    case 'FOLLOWED_YOU': return localizePhrase('{name} เริ่มติดตามคุณ', lang, { name })
+    case 'FOLLOWED_BACK': return localizePhrase('{name} ติดตามคุณกลับแล้ว ตอนนี้เป็นเพื่อนกัน', lang, { name })
+    case 'WATERED_YOUR_TREE': return localizePhrase('{name} รดน้ำต้นไม้ให้คุณ 💧', lang, { name })
     case 'LIKE_POST': return localizePhrase('{name} กดไลค์โพสต์ของคุณ', lang, { name })
     case 'COMMENT_POST': return item.excerpt
       ? localizePhrase('{name} คอมเมนต์: "{excerpt}"', lang, { name, excerpt: item.excerpt })
@@ -157,10 +171,15 @@ export function useNotifications() {
     const list: NotificationItem[] = []
 
     for (const a of activity) {
-      const { icon, isImage } = ACTIVITY_ICON[a.type]
+      // [launch-run-10 R2] ชนิดที่ไม่รู้จัก (backend ใหม่กว่า) ข้ามไป — เดิม destructure undefined แล้วหน้าแรกพัง
+      const meta = ACTIVITY_ICON[a.type]
+      if (!meta) continue
+      const isFollow = a.type === 'NEW_FOLLOWER' || a.type === 'FOLLOWED_YOU' || a.type === 'FOLLOWED_BACK'
       list.push({
-        id: `act-${a.id}`, kind: a.type, icon, iconIsImage: isImage,
+        id: `act-${a.id}`, kind: a.type === 'FOLLOWED_YOU' ? 'NEW_FOLLOWER' : a.type, icon: meta.icon, iconIsImage: meta.isImage,
         text: activityText(a, language), createdAt: a.createdAt, postId: a.postId ?? null,
+        ...(isFollow && a.actorId ? { profile: { id: a.actorId, name: a.actorName } } : {}),
+        ...(a.type === 'WATERED_YOUR_TREE' ? { openOwnTree: true } : {}),
       })
     }
 
@@ -263,7 +282,7 @@ export function useNotifications() {
         text: isPost
           ? localizePhrase('{name} ส่งโพสต์ถึงคุณในแชท', language, { name: row.friend.username })
           : localizePhrase('{name} ส่งข้อความถึงคุณ: "{excerpt}"', language, { name: row.friend.username, excerpt: `${content.slice(0, 40)}${content.length > 40 ? '…' : ''}` }),
-        createdAt: row.lastMessage.createdAt,
+        createdAt: row.lastMessage.createdAt, chat: { id: row.friend.id, name: row.friend.username },
       })
     }
 
@@ -290,5 +309,5 @@ export function useNotifications() {
   const markRead = (id: string) =>
     setReadIds((prev) => (prev.includes(id) ? prev : [id, ...prev].slice(0, 200)))
 
-  return { items: itemsWithRead, unreadCount, markAllSeen, markRead }
+  return { items: itemsWithRead, unreadCount, markAllSeen, markRead, unreadChatCount: unreadChats.length }
 }

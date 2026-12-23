@@ -108,6 +108,10 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     queryFn: socialApi.getActivityFeed,
     enabled: isLoggedIn,
     staleTime: 30_000,
+    // [launch-run-10 R2] แจ้งเตือนติดตาม/รดน้ำโผล่เองโดยไม่ต้องรีเฟรช — ทุก 60 วิ (ช้ากว่ารายการแชท 20 วิ)
+    // แท็บซ่อน = หยุดดึง (refetchIntervalInBackground: false) กลับมาที่แท็บ = ดึงทันที (refetchOnWindowFocus เดิม)
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
   })
   const activity = useMemo(() => activityData ?? [], [activityData])
 

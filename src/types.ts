@@ -547,7 +547,19 @@ export const DEFAULT_POSTS: PostData[] = []
  *  [แก้รอบนี้ — ตัดเฟสตามที่ตกลง] เดิมมี FOLLOW_SUGGESTION/MENTION/REPOST ด้วย — ตอนนี้ตัด
  *  บัญชีแนะนำ+กล่าวถึง (hashtag/mention เต็มรูปแบบไปเฟส B) และรีโพสต์ (ตัดฟีเจอร์ทิ้งเฟสนี้)
  *  เหลือ 4 ประเภทตรงตามที่ระบุ: ติดตามใหม่/ไลค์โพสต์เรา/คอมเมนต์โพสต์เรา/แชร์โพสต์มาให้เรา */
-export type ActivityType = 'NEW_FOLLOWER' | 'LIKE_POST' | 'COMMENT_POST' | 'SHARED_POST_TO_YOU'
+/** [launch-run-10 R2] + FOLLOWED_YOU / FOLLOWED_BACK / WATERED_YOUR_TREE (backend ส่งเมื่อขอ ?types=all)
+ *  NEW_FOLLOWER = ข้อมูลจำลองเดิม (โหมด mock) ความหมายเดียวกับ FOLLOWED_YOU */
+export type ActivityType =
+  | 'NEW_FOLLOWER' | 'LIKE_POST' | 'COMMENT_POST' | 'SHARED_POST_TO_YOU'
+  | 'FOLLOWED_YOU' | 'FOLLOWED_BACK' | 'WATERED_YOUR_TREE'
+
+/** ชนิดที่หน้าเว็บนี้รู้จัก — ชนิดอื่นที่ backend อาจเพิ่มในอนาคตถูกข้าม (ไม่พัง) ดู adapters.toActivityItems */
+export const KNOWN_ACTIVITY_TYPES: readonly ActivityType[] = [
+  'NEW_FOLLOWER', 'LIKE_POST', 'COMMENT_POST', 'SHARED_POST_TO_YOU', 'FOLLOWED_YOU', 'FOLLOWED_BACK', 'WATERED_YOUR_TREE',
+]
+export function isKnownActivityType(type: unknown): type is ActivityType {
+  return typeof type === 'string' && (KNOWN_ACTIVITY_TYPES as readonly string[]).includes(type)
+}
 
 export interface ActivityItem {
   id: string

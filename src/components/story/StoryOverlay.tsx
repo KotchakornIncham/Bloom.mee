@@ -51,9 +51,11 @@ interface StoryOverlayProps {
   initialPostId?: string | null
   /** [launch-run-9 Q3] เปิดโปรไฟล์มาจากปุ่ม "ดูโปรไฟล์" บนต้นไม้คนอื่น → ปุ่มกลับต้องพากลับไปต้นไม้ที่ดูอยู่ */
   onProfileBack?: () => void
+  /** [launch-run-10 R2] เปิดห้องแชทนี้ทันที (กดแจ้งเตือนข้อความใหม่) */
+  initialChat?: { id: string; name: string } | null
 }
 
-export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initialPostId = null, onProfileBack }: StoryOverlayProps) {
+export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initialPostId = null, onProfileBack, initialChat = null }: StoryOverlayProps) {
   const p = usePhrase()
   useLockBodyScroll()
 
@@ -79,9 +81,9 @@ export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initi
   }
   useEscapeKey(handleClose)
 
-  const [view, setView] = useState<StoryView>('feed')
+  const [view, setView] = useState<StoryView>(initialChat ? 'chat' : 'feed')
   /** [ใหม่ตามที่ระบุ] ห้องแชทที่เปิดอยู่ (แสดงแทนที่หน้าฟีด) */
-  const [chatWith, setChatWith] = useState<{ id: string; name: string } | null>(null)
+  const [chatWith, setChatWith] = useState<{ id: string; name: string } | null>(initialChat)
   const [showCompose, setShowCompose] = useState(false)
   const [searchFocused, setSearchFocused] = useState(false)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)

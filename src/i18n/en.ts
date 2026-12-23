@@ -220,6 +220,7 @@ export const en: Record<TranslationKey, string> = {
   'lb.colScore': "Score",
   'lb.viewAll': "View full leaderboard",
   'notif.unread': "Unread",
+  'notif.chatUnread': "{n} chats with new messages",
   'time.justNow': "Just now",
   'time.minutesAgo': "{n} min ago",
   'time.hoursAgo': "{n} hr ago",

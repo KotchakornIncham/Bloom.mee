@@ -27,6 +27,8 @@ interface ActionMenuBarProps {
    *  ที่ค้างอยู่ (ร้านค้า/โปรไฟล์) กันเนื้อหาเก่าโชว์ค้างอยู่หลังเมนูลอย */
   onQuestsMenuOpen?: () => void
   activeQuestCount?: number
+  /** [launch-run-10 R2] ห้องแชทที่มีข้อความใหม่ยังไม่อ่าน — จุดแดงบนปุ่มสตอรี่ (แชทอยู่ในสตอรี่) */
+  chatUnreadCount?: number
 }
 
 const NAV_ITEMS: { key: NavKey; icon: string; label: string }[] = [
@@ -52,10 +54,10 @@ const NAV_ICON_IMAGES: Partial<Record<NavKey, string>> = {
  *  เพื่อให้ไอคอนที่ไฮไลต์ตรงกับหน้าจอที่แสดงจริงเสมอ ไม่ว่าจะเปิด/ปิดโมดัลจากทางไหน */
 export default function ActionMenuBar({
   active, onOpenQuestCategory, onOpenShop, onOpenProfile, profileAvatarUrl, onOpenStory, onGoHome,
-  onQuestsMenuOpen, activeQuestCount = 0,
+  onQuestsMenuOpen, activeQuestCount = 0, chatUnreadCount = 0,
 }: ActionMenuBarProps) {
   const [showQuestMenu, setShowQuestMenu] = useState(false)
-  const { t } = useLanguage()
+  const { t, tv } = useLanguage()
 
   /* [แก้ตามที่ระบุ] เมนูเลือกหมวดเควส (3 ตัวเลือก) เปิดค้างอยู่แล้วไปแตะที่อื่น — ต้นไม้ หน้า Home
      หรือปุ่มอื่นๆ — ให้ปิดเองอัตโนมัติ (แตะในเมนู/แถบเมนูนี้เองไม่นับ ปุ่มเควสสลับเปิด-ปิดตามเดิม) */
@@ -137,6 +139,9 @@ export default function ActionMenuBar({
                 </span>
                 {item.key === 'quests' && activeQuestCount > 0 && (
                   <span className="nav-badge">{activeQuestCount}</span>
+                )}
+                {item.key === 'story' && chatUnreadCount > 0 && (
+                  <span className="nav-badge" data-testid="nav-chat-unread" aria-label={tv('notif.chatUnread', { n: chatUnreadCount })}>{chatUnreadCount > 9 ? '9+' : chatUnreadCount}</span>
                 )}
                 <span className="nav-text">{t(`nav.${item.key}`)}</span>
               </a>

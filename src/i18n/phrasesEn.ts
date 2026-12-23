@@ -187,6 +187,12 @@ export const PHRASES_EN: Record<string, string> = {
   'หยดน้ำ +{n}': 'Water drops +{n}',
   'ผลสรุปรางวัลก้าวเพื่อสุขภาพ{when}: {parts}': 'Vitality steps rewards{when}: {parts}',
   '{name} เริ่มติดตามคุณ': '{name} started following you',
+  // [launch-run-10 R2] แจ้งเตือนติดตามกลับ / รดน้ำต้นไม้
+  '{name} ติดตามคุณกลับแล้ว ตอนนี้เป็นเพื่อนกัน': "{name} followed you back. You're friends now",
+  '{name} รดน้ำต้นไม้ให้คุณ 💧': '{name} watered your tree 💧',
+  'เริ่มติดตามคุณ': 'started following you',
+  'ติดตามคุณกลับแล้ว ตอนนี้เป็นเพื่อนกัน': "followed you back. You're friends now",
+  'รดน้ำต้นไม้ให้คุณ 💧': 'watered your tree 💧',
   '{name} กดไลค์โพสต์ของคุณ': '{name} liked your post',
   '{name} คอมเมนต์: "{excerpt}"': '{name} commented: "{excerpt}"',
   '{name} คอมเมนต์บนโพสต์ของคุณ': '{name} commented on your post',

@@ -9,6 +9,10 @@ interface NotificationPanelProps {
   items: NotificationItem[]
   onOpenQuest: (tab: NonNullable<NotificationItem['questTab']>, questCode?: string) => void
   onOpenPost: (postId: string) => void
+  /** [launch-run-10 R2] ติดตาม/ติดตามกลับ → โปรไฟล์คนนั้น · รดน้ำ → ต้นไม้เรา · แชท → ห้องแชท */
+  onOpenProfile?: (userId: string, name: string) => void
+  onOpenOwnTree?: () => void
+  onOpenChat?: (friendId: string, name: string) => void
   onClose: () => void
   /** กดเปิดรายการ → ทำเครื่องหมายว่าอ่านแล้ว */
   onRead: (id: string) => void
@@ -32,7 +36,7 @@ function timeAgo(iso: string, tv: Tv): string {
  * (.card.glass ที่มีอยู่แล้ว) ให้วางเป็นแผงข้าง .right-action-buttons ได้พอดีโดยไม่ต้อง
  * เขียน positioning ใหม่ (ใช้ .dashboard__panel.dashboard__panel--right ครอบเหมือนกัน)
  */
-export default function NotificationPanel({ items, onOpenQuest, onOpenPost, onClose, onRead }: NotificationPanelProps) {
+export default function NotificationPanel({ items, onOpenQuest, onOpenPost, onOpenProfile, onOpenOwnTree, onOpenChat, onClose, onRead }: NotificationPanelProps) {
   const { t, tv } = useLanguage()
   // [แก้ตามที่ระบุ] หน้าตาเดียวกับแผงข้อมูลต้นไม้: กรอบแบบกระดานจัดอันดับ ฟอนต์หน้า Welcome
   // รายการค่อยๆ ขึ้นมาทีละแถว จอเล็กเต็มจอ (InfoFramePanel)
@@ -49,11 +53,14 @@ export default function NotificationPanel({ items, onOpenQuest, onOpenPost, onCl
       ) : (
         <div className="tree-of-life__tooltip-rows">
           {items.map((n, i) => {
-            const clickable = !!n.questTab || !!n.postId
+            const clickable = !!n.questTab || !!n.postId || (!!n.profile && !!onOpenProfile) || (!!n.openOwnTree && !!onOpenOwnTree) || (!!n.chat && !!onOpenChat)
             const handleClick = () => {
               onRead(n.id)
               if (n.questTab) onOpenQuest(n.questTab, n.questCode)
               else if (n.postId) onOpenPost(n.postId)
+              else if (n.profile && onOpenProfile) onOpenProfile(n.profile.id, n.profile.name)
+              else if (n.openOwnTree && onOpenOwnTree) onOpenOwnTree()
+              else if (n.chat && onOpenChat) onOpenChat(n.chat.id, n.chat.name)
             }
             return (
               <FadeInText key={n.id} delayMs={Math.min(i, 8) * 90}>

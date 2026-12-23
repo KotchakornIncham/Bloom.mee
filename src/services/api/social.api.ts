@@ -2,7 +2,7 @@ import { http, isMockMode, mockDelay } from '../http'
 import { getDb, updateDb } from '../mock/mockDb'
 import type { ActivityItem } from '../../types'
 import { MOCK_LEADERBOARD_PLAYERS } from '../../config/leaderboardData'
-import { toActivityItem } from './adapters'
+import { toActivityItems } from './adapters'
 
 /** [ใหม่ — ข้อ 11] เช็คว่าโปรไฟล์ userId นี้ปิดไว้ (ทั้งบัญชี) ไหม — เรียกก่อนพยายามเปิดหน้า
  *  โปรไฟล์คนอื่นเสมอ (จาก list เพื่อน/คนกดไลค์/คอมเมนต์) บัญชีตัวเองใช้ user.isProfilePrivate
@@ -106,8 +106,9 @@ export async function getActivityFeed(): Promise<ActivityItem[]> {
     return [...getDb().activity].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   }
   // backend: { actor: {id, username}, postExcerpt } → แปลงเป็น actorId/actorName/excerpt
-  const raw = await http.get<Record<string, unknown>[]>('/social/activity')
-  return raw.map(toActivityItem)
+  // [launch-run-10 R2] ?types=all = ขอแจ้งเตือนติดตาม/ติดตามกลับ/รดน้ำด้วย (backend ไม่ส่งให้หน้าเว็บเก่าที่ไม่รู้จัก)
+  const raw = await http.get<Record<string, unknown>[]>('/social/activity?types=all')
+  return toActivityItems(raw)
 }
 
 export interface SearchUserResult {

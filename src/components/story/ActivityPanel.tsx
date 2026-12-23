@@ -19,6 +19,9 @@ import { tr } from '../../i18n/phrases'
 
 const ICON_FOR: Record<ActivityItem['type'], string> = {
   NEW_FOLLOWER: '👤',
+  FOLLOWED_YOU: '👤',
+  FOLLOWED_BACK: '🤝',
+  WATERED_YOUR_TREE: '💧',
   LIKE_POST: '❤️',
   COMMENT_POST: '💬',
   SHARED_POST_TO_YOU: '↗️',
@@ -40,6 +43,13 @@ function bucketOf(iso: string): '7d' | '30d' | 'older' {
   if (days <= 30) return '30d'
   return 'older'
 }
+/** [launch-run-10 R2] ชนิดที่ไม่มีโพสต์ประกอบ — แสดงคำอธิบายแทน excerpt */
+const DESCRIPTION_FOR: Partial<Record<ActivityItem['type'], string>> = {
+  FOLLOWED_YOU: 'เริ่มติดตามคุณ',
+  FOLLOWED_BACK: 'ติดตามคุณกลับแล้ว ตอนนี้เป็นเพื่อนกัน',
+  WATERED_YOUR_TREE: 'รดน้ำต้นไม้ให้คุณ 💧',
+}
+
 const BUCKET_LABEL: Record<'7d' | '30d' | 'older', string> = {
   '7d': '7 วันที่ผ่านมา', '30d': '30 วันที่ผ่านมา', older: 'เก่ากว่านี้',
 }
@@ -49,7 +59,8 @@ export default function ActivityPanel({ onBack }: { onBack: () => void }) {
   const { posts } = usePosts()
   const [openedPostId, setOpenedPostId] = useState<string | null>(null)
 
-  const sorted = useMemo(() => [...activity].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [activity])
+  // [launch-run-10 R2] ชนิดที่ไม่รู้จักไม่แสดง (ไม่มีไอคอน/คำอธิบาย)
+  const sorted = useMemo(() => activity.filter((a) => ICON_FOR[a.type]).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [activity])
   const groups: { key: '7d' | '30d' | 'older'; items: ActivityItem[] }[] = (['7d', '30d', 'older'] as const)
     .map((key) => ({ key, items: sorted.filter((i) => bucketOf(i.createdAt) === key) }))
     .filter((g) => g.items.length > 0)
@@ -73,7 +84,7 @@ export default function ActivityPanel({ onBack }: { onBack: () => void }) {
             <div className="story-activity-group-label">{tr(BUCKET_LABEL[group.key])}</div>
             {group.items.map((item) => {
               const alreadyFollowing = isFollowing(item.actorId)
-              const showFollowBtn = item.type === 'NEW_FOLLOWER' && !alreadyFollowing
+              const showFollowBtn = (item.type === 'NEW_FOLLOWER' || item.type === 'FOLLOWED_YOU') && !alreadyFollowing
               const clickable = !!item.postId
               return (
                 <div
@@ -90,7 +101,7 @@ export default function ActivityPanel({ onBack }: { onBack: () => void }) {
                   <div className="story-activity-row__body">
                     <span className="story-activity-row__name">{item.actorName}</span>
                     <span className="story-activity-row__time">{timeAgo(item.createdAt)}</span>
-                    <div className="story-activity-row__excerpt">{item.excerpt}</div>
+                    <div className="story-activity-row__excerpt">{item.excerpt ?? (DESCRIPTION_FOR[item.type] ? tr(DESCRIPTION_FOR[item.type]) : null)}</div>
                   </div>
                   {showFollowBtn && (
                     <button

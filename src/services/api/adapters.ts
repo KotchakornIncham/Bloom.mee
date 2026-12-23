@@ -1,5 +1,5 @@
 import { ApiError } from '../http'
-import { DEFAULT_USER_DATA, type ActivityItem, type Gender, type InventoryItem, type MbtiType, type PostCommentData, type PostData, type QuestLogEntry, type UserData } from '../../types'
+import { DEFAULT_USER_DATA, isKnownActivityType, type ActivityItem, type Gender, type InventoryItem, type MbtiType, type PostCommentData, type PostData, type QuestLogEntry, type UserData } from '../../types'
 import { appStorage } from '../../utils/testerSession'
 
 /*============================================================================*\
@@ -188,6 +188,11 @@ export function toCommentData(raw: Record<string, unknown>, me: { id: string; us
 }
 
 /* ── Social ── */
+
+/** [launch-run-10 R2] แปลงทั้งรายการ — ข้ามชนิดที่ไม่รู้จัก (backend ใหม่กว่าหน้าเว็บ) แทนที่จะพัง */
+export function toActivityItems(raw: Record<string, unknown>[]): ActivityItem[] {
+  return raw.filter((r) => isKnownActivityType(r.type)).map(toActivityItem)
+}
 
 export function toActivityItem(raw: Record<string, unknown>): ActivityItem {
   const actor = (raw.actor as { id?: string; username?: string; avatarUrl?: string | null } | null) ?? {}
