@@ -116,7 +116,7 @@ export default function Dashboard() {
     handleToggleQuest, markIncineratorFailed, moodCheckinStatus, questPhotoError, dismissQuestPhotoError,
   } = useProgress()
 
-  const { handleMoodSubmit, earnedBadges, postIts, movePostIt, archivePostIt } = useMental()
+  const { handleMoodSubmit, earnedBadges, postIts, movePostIt, storePostIt } = useMental()
   const { isMuted } = useAudio()
   const { t, tv } = useLanguage()
 
@@ -1261,7 +1261,12 @@ export default function Dashboard() {
           <PostItModal
             postIt={openPostIt}
             onClose={() => setOpenPostIt(null)}
-            onKeep={() => { archivePostIt(openPostIt.id); setOpenPostIt(null) }}
+            onKeep={() => {
+              const id = openPostIt.id
+              setOpenPostIt(null)
+              // [launch-run-10 R1] เก็บเข้าคลัง (ไม่ลบ) — ไม่สำเร็จ = ยังติดบนต้นไม้ + บอกผู้ใช้
+              void storePostIt(id).then((ok) => { if (!ok) setInfoAlert(t('postit.storeFailed')) })
+            }}
           />
         )}
       </Suspense>

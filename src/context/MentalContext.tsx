@@ -13,7 +13,7 @@ import {
 } from '../config/screening'
 import { useUser } from './UserContext'
 import * as mentalApi from '../services/api/mental.api'
-import { addToPostItArchive } from '../utils/postitArchive'
+import { loadPostItArchive, removeFromPostItArchive, type ArchivedPostIt } from '../utils/postitArchive'
 import * as postItApi from '../services/api/postit.api'
 import { getMe } from '../services/api/user.api'
 import { useProgress } from './ProgressContext'
@@ -65,11 +65,20 @@ interface MentalContextValue {
   screenCurfew: ScreenCurfew | null
   gratitudeStreak: number
   gratitudeAuraUnlocked: boolean
+  /** โพสอิทที่ติดอยู่บนต้นไม้ (storedAt ว่าง) */
   postIts: PostItData[]
+  /** [launch-run-10 R1] โพสอิทในคลัง (storedAt มีค่า) ใหม่สุดก่อน */
+  storedPostIts: PostItData[]
+  /** [launch-run-10 R1] ของเก่าที่เคย "เก็บเข้าประวัติ" ก่อนรอบนี้ (ลบจากเซิร์ฟเวอร์ไปแล้ว อยู่ในเครื่องนี้เท่านั้น) */
+  legacyStoredPostIts: ArchivedPostIt[]
   /** [เพิ่มตามที่ระบุ] ลากโพสอิทไปวางใหม่ — ตำแหน่งเป็น % ของจอ (0-100) */
   movePostIt: (id: string, positionX: number, positionY: number) => void
-  /** [เพิ่มตามที่ระบุ] เก็บโพสอิทเข้าประวัติ (เอาออกจากต้นไม้) — ไม่เรียก = ติดไว้บนต้นไม้ต่อ */
-  archivePostIt: (id: string) => void
+  /** [launch-run-10 R1] เก็บโพสอิทเข้าคลัง (ไม่ลบ) — false = เก็บไม่สำเร็จ (ยังติดบนต้นไม้เหมือนเดิม) */
+  storePostIt: (id: string) => Promise<boolean>
+  /** [launch-run-10 R1] ติดโพสอิทจากคลังกลับบนต้นไม้ (ตำแหน่งเดิม) — รับได้ทั้ง id ในคลังและของเก่า */
+  repinPostIt: (id: string) => Promise<boolean>
+  /** [launch-run-10 R1] ลบถาวร — เรียกหลังผู้ใช้ยืนยันแล้วเท่านั้น */
+  deletePostItForever: (id: string) => Promise<boolean>
   /** [เพิ่มตามที่ระบุ] feedback สั้นๆ หลังทำเควสสำเร็จ — ใช้ประเมิน badge "Mirror of Truth" */
   questFeedbackLogs: QuestFeedbackRecord[]
   /** [เพิ่มตามที่ระบุ] code ของ badge ที่ปลดล็อกแล้ว (BADGE_CATALOG) — ประเมินสดจาก
@@ -129,7 +138,19 @@ export function MentalProvider({ children }: { children: ReactNode }) {
     try { appStorage.setItem(feedbackState.key, JSON.stringify(feedbackState.logs.slice(-500))) } catch { /* storage เต็ม/ปิด */ }
   }, [feedbackState])
   const [learningCheckins, setLearningCheckins] = useState<LearningCheckinRecord[]>([])
-  const [postIts, setPostIts] = useState<PostItData[]>([])
+  /** ทั้งบนต้นไม้และในคลัง — แยกด้วย storedAt (ดู postIts / storedPostIts ด้านล่าง) */
+  const [allPostIts, setPostIts] = useState<PostItData[]>([])
+  const postIts = useMemo(() => allPostIts.filter((p) => !p.storedAt), [allPostIts])
+  const storedPostIts = useMemo(
+    () => allPostIts.filter((p) => p.storedAt).sort((a, b) => (b.storedAt ?? '').localeCompare(a.storedAt ?? '')),
+    [allPostIts],
+  )
+  /** เพิ่มทุกครั้งที่แก้ของเก่าในเครื่อง ให้ useMemo อ่าน localStorage ใหม่ */
+  const [legacyVersion, setLegacyVersion] = useState(0)
+  const legacyStoredPostIts = useMemo(() => {
+    void legacyVersion
+    return loadPostItArchive(userData.id)
+  }, [userData.id, legacyVersion])
   const [focusState, setFocusState] = useState<{ date: string; minutes: number }>(
     () => ({ date: bangkokDateKey(), minutes: 0 }),
   )
@@ -376,17 +397,67 @@ export function MentalProvider({ children }: { children: ReactNode }) {
 
   const setScreenCurfew = useCallback((curfew: ScreenCurfew) => setScreenCurfewState(curfew), [])
 
-  const archivePostIt = useCallback((id: string) => {
-    const target = postIts.find((p) => p.id === id)
-    if (!target) return
-    addToPostItArchive(userData.id, {
-      id: target.id, content: target.content, color: target.color,
-      createdAt: target.createdAt ?? null, savedAt: new Date().toISOString(),
-    })
+  /** [launch-run-10 R1] เดิม "เก็บเข้าประวัติ" = DELETE บนเซิร์ฟเวอร์ + สำเนาใน localStorage (เปลี่ยนเครื่อง = หาย)
+   *  ตอนนี้แค่ตั้ง storedAt (PATCH { stored: true }) ไม่ลบอะไร · ล้มเหลว = คืนสภาพบนต้นไม้ */
+  const setStoredLocal = useCallback((id: string, storedAt: string | null) =>
+    setPostIts((prev) => prev.map((p) => (p.id === id ? { ...p, storedAt } : p))), [])
+
+  const storePostIt = useCallback(async (id: string) => {
+    const target = allPostIts.find((p) => p.id === id)
+    if (!target) return false
+    setStoredLocal(id, new Date().toISOString())
+    // โพสอิทจากเช็คอินรายวันที่บันทึกขึ้นเซิร์ฟเวอร์ไม่สำเร็จ (id ขึ้นต้น postit-) — เก็บแค่ในเครื่อง
+    if (id.startsWith('postit-')) return true
+    try {
+      const saved = await postItApi.setPostItStored(id, true)
+      setPostIts((prev) => prev.map((p) => (p.id === id ? saved : p)))
+      return true
+    } catch {
+      setStoredLocal(id, target.storedAt ?? null)
+      return false
+    }
+  }, [allPostIts, setStoredLocal])
+
+  const repinPostIt = useCallback(async (id: string) => {
+    const legacy = legacyStoredPostIts.find((p) => p.id === id)
+    if (legacy && !allPostIts.some((p) => p.id === id)) {
+      // ของเก่า (ถูกลบจากเซิร์ฟเวอร์ไปแล้วตอนเก็บ) — สร้างใหม่ด้วยข้อความ/สีเดิม กลางต้นไม้
+      try {
+        const created = await postItApi.createPostIt({ content: legacy.content, color: legacy.color, positionX: 50, positionY: 42 })
+        setPostIts((prev) => [...prev, created])
+        removeFromPostItArchive(userData.id, id)
+        setLegacyVersion((v) => v + 1)
+        return true
+      } catch { return false }
+    }
+    const target = allPostIts.find((p) => p.id === id)
+    if (!target) return false
+    setStoredLocal(id, null)
+    if (id.startsWith('postit-')) return true
+    try {
+      const saved = await postItApi.setPostItStored(id, false)
+      setPostIts((prev) => prev.map((p) => (p.id === id ? saved : p)))
+      return true
+    } catch {
+      setStoredLocal(id, target.storedAt ?? null)
+      return false
+    }
+  }, [allPostIts, legacyStoredPostIts, userData.id, setStoredLocal])
+
+  const deletePostItForever = useCallback(async (id: string) => {
+    if (!allPostIts.some((p) => p.id === id)) {
+      if (!legacyStoredPostIts.some((p) => p.id === id)) return false
+      removeFromPostItArchive(userData.id, id)
+      setLegacyVersion((v) => v + 1)
+      return true
+    }
+    if (!id.startsWith('postit-')) {
+      // รอเซิร์ฟเวอร์ลบจริงก่อนค่อยเอาออกจากจอ — ลบไม่สำเร็จ = ยังอยู่ในคลังครบ
+      try { await postItApi.deletePostIt(id) } catch { return false }
+    }
     setPostIts((prev) => prev.filter((p) => p.id !== id))
-    // โพสอิทจากเช็คอินรายวัน (id ขึ้นต้น postit-) ไม่ได้อยู่บนเซิร์ฟเวอร์
-    if (!id.startsWith('postit-')) postItApi.deletePostIt(id).catch(() => { /* ลบบนเซิร์ฟเวอร์ไม่สำเร็จ — ในเครื่องเก็บแล้ว */ })
-  }, [postIts, userData.id])
+    return true
+  }, [allPostIts, legacyStoredPostIts, userData.id])
 
   const movePostIt = useCallback((id: string, positionX: number, positionY: number) => {
     setPostIts((prev) => prev.map((p) => (p.id === id ? { ...p, positionX, positionY } : p)))
@@ -458,14 +529,14 @@ export function MentalProvider({ children }: { children: ReactNode }) {
     gratitudeStreak, gratitudeAuraUnlocked, postIts, questFeedbackLogs, earnedBadges,
     submitMoodPotion, requestScreening, submitScreening, dismissScreening,
     logActivity, saveLearningCheckin, addFocusMinutes, setScreenCurfew, handleMoodSubmit,
-    submitQuestFeedback, movePostIt, archivePostIt,
+    submitQuestFeedback, movePostIt, storedPostIts, legacyStoredPostIts, storePostIt, repinPostIt, deletePostItForever,
   }), [
     moodPotionLogs, consecutiveNegativeDays, screeningResults, nextScreeningDueAt,
     pendingScreening, activityLogs, learningCheckins, focusMinutesToday, screenCurfew,
     gratitudeStreak, gratitudeAuraUnlocked, postIts, questFeedbackLogs, earnedBadges,
     submitMoodPotion, requestScreening, submitScreening, dismissScreening,
     logActivity, saveLearningCheckin, addFocusMinutes, setScreenCurfew, handleMoodSubmit,
-    submitQuestFeedback, movePostIt, archivePostIt,
+    submitQuestFeedback, movePostIt, storedPostIts, legacyStoredPostIts, storePostIt, repinPostIt, deletePostItForever,
   ])
 
   return <MentalCtx.Provider value={value}>{children}</MentalCtx.Provider>

@@ -26,6 +26,7 @@ import { localizePhrase } from '../../i18n/phrases'
 import JournalHistoryModal from '../quest/mental/shared/JournalHistoryModal'
 import VoiceMemoHistoryModal from './VoiceMemoHistoryModal'
 import PostItHistoryModal from './PostItHistoryModal'
+import StoredPostItsSection from './StoredPostItsSection'
 import { useMental } from '../../context/MentalContext'
 import { useProgression, useStepHistory } from '../../hooks/useProgression'
 import type { StepDayRecord } from '../../services/api/progression.api'
@@ -142,7 +143,7 @@ export default function ProfilePage({
   /** การ์ดแลกซื้อไอเทม — itemCode → จำนวนใบ */
   const { exchangeCards, specialDust, doubleCards, doubleRewardUntil } = useProgression()
   const cardEntries = Object.entries(exchangeCards).filter(([, n]) => n > 0)
-  const { postIts } = useMental()
+  const { postIts, storedPostIts, legacyStoredPostIts, repinPostIt, deletePostItForever } = useMental()
   /** [ย้ายตามที่ระบุ — ข้อ 12] เปิด JournalHistoryModal ของเควสไหน — null = ปิดอยู่ */
   const [openHistoryFor, setOpenHistoryFor] = useState<'ment-reframer-journal' | 'ment-gratitude-shield' | 'know-brain-dump' | 'postits' | null>(null)
   /** [เพิ่มตามที่ระบุ — ข้อ 15] แท็บกรองหมวดหมู่คลังไอเทม — pattern เดียวกับ shopCategory ใน
@@ -345,6 +346,10 @@ export default function ProfilePage({
                 </div>
               ))}
               </>
+            )}
+            {/* [launch-run-10 R1] โพสอิทที่เก็บเข้าคลัง — ติดกลับบนต้นไม้/ลบถาวรได้ (แสดงในแท็บทั้งหมดและหมวดโพสอิท) */}
+            {(inventoryFilter === 'all' || inventoryFilter === 'postits') && (
+              <StoredPostItsSection stored={storedPostIts} legacy={legacyStoredPostIts} onRepin={repinPostIt} onDelete={deletePostItForever} />
             )}
           </div>
 
@@ -606,7 +611,7 @@ export default function ProfilePage({
 
       {openHistoryFor === 'know-brain-dump' && <VoiceMemoHistoryModal onClose={() => setOpenHistoryFor(null)} />}
       {openHistoryFor === 'postits' && (
-        <PostItHistoryModal userId={userData.id} onTreePostIts={postIts} onClose={() => setOpenHistoryFor(null)} />
+        <PostItHistoryModal userId={userData.id} onTreePostIts={postIts} storedPostIts={storedPostIts} onClose={() => setOpenHistoryFor(null)} />
       )}
       {openHistoryFor === 'ment-reframer-journal' && (
         <JournalHistoryModal

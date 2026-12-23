@@ -13,6 +13,8 @@ interface PostItHistoryModalProps {
   userId: string
   /** โพสอิทที่ยังติดอยู่บนต้นไม้ตอนนี้ — แสดงรวมในประวัติด้วย (ป้าย "ติดอยู่บนต้นไม้") */
   onTreePostIts: PostItData[]
+  /** [launch-run-10 R1] โพสอิทในคลัง (บนเซิร์ฟเวอร์) — ป้าย "อยู่ในคลัง" */
+  storedPostIts?: PostItData[]
   onClose: () => void
 }
 
@@ -24,6 +26,7 @@ interface Row {
   date: string | null
   savedAt: string | null
   onTree: boolean
+  stored?: boolean
 }
 
 /**
@@ -31,7 +34,7 @@ interface Row {
  * หน้าเต็มจอแบบเดียวกับประวัติไดอะรี่/เทกระเป๋าความจำ — ค้นหา + กรองเดือน/ปี + วันที่/เวลา
  * รวมทั้งโพสอิทที่ "เก็บเข้าประวัติ" แล้ว และที่ยังติดอยู่บนต้นไม้
  */
-export default function PostItHistoryModal({ userId, onTreePostIts, onClose }: PostItHistoryModalProps) {
+export default function PostItHistoryModal({ userId, onTreePostIts, storedPostIts = [], onClose }: PostItHistoryModalProps) {
   useEscapeKey(onClose)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   useFocusTrap(dialogRef)
@@ -48,8 +51,11 @@ export default function PostItHistoryModal({ userId, onTreePostIts, onClose }: P
     const onTree = onTreePostIts.map((p) => ({
       id: p.id, content: p.content, color: p.color, date: p.createdAt ?? null, savedAt: null, onTree: true,
     }))
-    return [...onTree, ...archived].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
-  }, [userId, onTreePostIts])
+    const stored = storedPostIts.map((p) => ({
+      id: p.id, content: p.content, color: p.color, date: p.createdAt ?? p.storedAt ?? null, savedAt: p.storedAt ?? null, onTree: false, stored: true,
+    }))
+    return [...onTree, ...stored, ...archived].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+  }, [userId, onTreePostIts, storedPostIts])
 
   const availableYears = useMemo(() => {
     const years = new Set(rows.filter((r) => r.date).map((r) => new Date(r.date as string).getFullYear()))
@@ -101,7 +107,7 @@ export default function PostItHistoryModal({ userId, onTreePostIts, onClose }: P
                 <div className="postit-history__meta">
                   {r.date ? <span>{formatPostItDate(r.date, language)} · {formatPostItTime(r.date)}{t('postit.timeSuffix')}</span> : <span>{t('postit.history.unknownDate')}</span>}
                   <span className={`postit-history__tag${r.onTree ? ' is-tree' : ''}`}>
-                    {r.onTree ? t('postit.history.onTree') : `${t('postit.history.saved')}${r.savedAt ? ` ${formatPostItDate(r.savedAt, language)}` : ''}`}
+                    {r.onTree ? t('postit.history.onTree') : r.stored ? t('postit.history.stored') : `${t('postit.history.saved')}${r.savedAt ? ` ${formatPostItDate(r.savedAt, language)}` : ''}`}
                   </span>
                 </div>
               </div>

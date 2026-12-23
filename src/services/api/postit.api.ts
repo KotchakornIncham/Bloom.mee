@@ -60,9 +60,29 @@ export async function updatePostItPosition(id: string, positionX: number, positi
   await http.patch(`/postit/${id}`, { positionX: Math.round(positionX), positionY: Math.round(positionY) })
 }
 
-/** [เพิ่มตามที่ระบุ] เก็บโพสอิทเข้าประวัติ = เอาออกจากต้นไม้ — live: DELETE /api/postit/:id */
+/** [launch-run-10 R1] เก็บเข้าคลัง (stored=true) / ติดกลับบนต้นไม้ (stored=false) — ข้อความ สี ตำแหน่งเดิมอยู่ครบ
+ *  live: PATCH /api/postit/:id { stored } · mock: mockDb.postIts[].storedAt */
+export async function setPostItStored(id: string, stored: boolean): Promise<PostItData> {
+  if (isMockMode()) {
+    await mockDelay(60)
+    let updated: PostItData | undefined
+    updateDb((d) => {
+      d.postIts = (d.postIts ?? []).map((p) => {
+        if (p.id !== id) return p
+        updated = { ...p, storedAt: stored ? (p.storedAt ?? new Date().toISOString()) : null }
+        return updated
+      })
+    })
+    if (!updated) throw new Error('Post-it not found')
+    return updated
+  }
+  return http.patch<PostItData>(`/postit/${id}`, { stored })
+}
+
+/** ลบโพสอิทถาวร (กดจากคลังหลังยืนยันแล้วเท่านั้น) — live: DELETE /api/postit/:id */
 export async function deletePostIt(id: string): Promise<void> {
   if (isMockMode()) {
+    await mockDelay(60)
     updateDb((d) => { d.postIts = (d.postIts ?? []).filter((p) => p.id !== id) })
     return
   }

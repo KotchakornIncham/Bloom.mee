@@ -447,6 +447,8 @@ export interface PostItData {
   positionX: number
   positionY: number
   isPinned: boolean
+  /** [launch-run-10 R1] null/ไม่มี = ติดอยู่บนต้นไม้ · มีค่า = เก็บอยู่ในคลังโพสอิท (backend post_its.storedAt) */
+  storedAt?: string | null
   userId: string
   /** วันที่เขียน (backend ส่งมาใน post_its.createdAt / mock ใส่ตอนสร้าง) */
   createdAt?: string
