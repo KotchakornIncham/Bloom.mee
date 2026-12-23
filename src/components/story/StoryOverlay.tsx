@@ -49,9 +49,11 @@ interface StoryOverlayProps {
    *  โพสต์จากรายการกิจกรรม (openedPostId + story-modal-backdrop + PostCard) แค่ยกขึ้นมา
    *  ไว้ระดับ StoryOverlay เพื่อให้เปิดได้ทันทีตั้งแต่ mount โดยไม่ต้องผ่านหน้ากิจกรรมก่อน */
   initialPostId?: string | null
+  /** [launch-run-9 Q3] เปิดโปรไฟล์มาจากปุ่ม "ดูโปรไฟล์" บนต้นไม้คนอื่น → ปุ่มกลับต้องพากลับไปต้นไม้ที่ดูอยู่ */
+  onProfileBack?: () => void
 }
 
-export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initialPostId = null }: StoryOverlayProps) {
+export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initialPostId = null, onProfileBack }: StoryOverlayProps) {
   const p = usePhrase()
   useLockBodyScroll()
 
@@ -148,7 +150,7 @@ export default function StoryOverlay({ onClose, onViewTree, onEditProfile, initi
             <OtherProfileView
               userId={viewProfileTarget.userId}
               username={viewProfileTarget.username}
-              onBack={clearViewProfileTarget}
+              onBack={onProfileBack ? () => { clearViewProfileTarget(); onProfileBack() } : clearViewProfileTarget}
               onViewTree={handleViewTree}
               onOpenChat={openChat}
             />

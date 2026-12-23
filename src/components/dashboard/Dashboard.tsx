@@ -14,6 +14,7 @@ import WateringCanFx from './WateringCanFx'
 import { AddFriendButton, FriendWaterCan, RecoverWaterPopup, WaterDropButton } from '../friends/FriendWater'
 import { useFriendWater } from '../../hooks/useFriendWater'
 import { useSocial } from '../../context/SocialContext'
+import { shouldShowViewProfile } from '../../utils/viewProfileAccess'
 import { exchangeCardLabel } from '../../config/exchangeItems'
 import MedicalBoxAlert from './MedicalBoxAlert'
 import RankUpModal from './RankUpModal'
@@ -140,7 +141,13 @@ export default function Dashboard() {
   /* [ใหม่ตามที่ระบุ] รดน้ำต้นไม้ให้เพื่อน (วันละครั้ง คล้ายเติมไฟ — utils/friendWater.ts)
      ปุ่มหยดน้ำใต้ปุ่มข้อมูลต้นไม้ → บัวรดน้ำขึ้นเหนือต้นไม้ → แตะบัว = รดน้ำ → หยดน้ำที่ปุ่มกระเซ็นเป็นสีฟ้า
      waterCanFor = id เพื่อนที่เปิดบัวอยู่ (ดูคนใหม่ = บัวปิดเอง) */
-  const { isFollowing, toggleFollow } = useSocial()
+  const { isFollowing, toggleFollow, openProfileChecked } = useSocial()
+  /* [launch-run-9 Q3] ปุ่ม "ดูโปรไฟล์" บนต้นไม้คนอื่น — เปิดหน้าโปรไฟล์คนอื่นตัวเดิม (OtherProfileView ใน Story)
+     ถามสิทธิ์ backend ก่อนทุกครั้ง · ปิด/บล็อก/ไม่พบ = ข้อความสุภาพ ไม่มีข้อมูลใดๆ · กดกลับ = กลับมาต้นไม้ที่ดูอยู่ */
+  /** id ต้นไม้ที่เปิดโปรไฟล์มา — ใช้ได้เฉพาะตอนยังดูต้นไม้คนนั้นอยู่ (กลับบ้านแล้ว = หมดผลเอง) */
+  const [profileFromTree, setProfileFromTree] = useState<string | null>(null)
+  const [profileDenied, setProfileDenied] = useState(false)
+  const [profileChecking, setProfileChecking] = useState(false)
   const friendWater = useFriendWater(viewingPlayer?.id ?? null)
   const [waterCanFor, setWaterCanFor] = useState<string | null>(null)
   /** ป็อบอัพกู้คืนหยดน้ำ (id เพื่อน) — หยดน้ำดับแต่ยังกู้คืนได้วันนี้ */
@@ -507,6 +514,7 @@ export default function Dashboard() {
     setShowNotifications(false)
     setStoryInitialPostId(null)
     setViewingPlayer(null)
+    setProfileFromTree(null)
   }
 
   /** [ใหม่ — ฟีเจอร์สตอรี่ ข้อ 15] ปุ่ม "ดูต้นไม้" ในหน้าโปรไฟล์ Story (ทั้งของตัวเองและคนอื่น)
@@ -515,8 +523,21 @@ export default function Dashboard() {
    *  player = null หมายถึง "ต้นไม้ตัวเอง" (ค่าเริ่มต้นของ Dashboard เมื่อ viewingPlayer ว่าง) */
   const handleViewTreeFromStory = (player: LeaderboardPlayer | null) => {
     closeModal('story')
+    setProfileFromTree(null)
     setViewingPlayer(player)
   }
+
+  const handleViewProfileFromTree = async () => {
+    if (!viewingPlayer || profileChecking) return
+    setProfileChecking(true)
+    const access = await openProfileChecked(viewingPlayer.id, viewingPlayer.username)
+    setProfileChecking(false)
+    if (access === 'denied') { setProfileDenied(true); return }
+    setStoryInitialPostId(null)
+    setProfileFromTree(viewingPlayer.id)
+    openMainPanel('story')
+  }
+
 
   /** [ใหม่ — ข้อ B] คลิกแถวในหน้า "เพื่อน" (มุมขวาล่าง) — reuse viewingPlayer pattern เป๊ะ
    *  เดียวกับ handleViewTreeFromStory ด้านบน แค่ปิด modal 'friends' แทน 'story' */
@@ -776,6 +797,12 @@ export default function Dashboard() {
               <img src={BADGE_ICONS.back} className="icon-img" alt="" />
             </button>
             <div className="dashboard__viewing-name-pill lb-banner" data-tour="friend-name">{tv('home.friendTree', { name: viewingPlayer.username })}</div>
+            {shouldShowViewProfile(viewingPlayer, userData.id) && (
+              <button type="button" className="dashboard__view-profile-btn" data-testid="view-profile-btn" onClick={() => { void handleViewProfileFromTree() }} disabled={profileChecking} aria-busy={profileChecking}>
+                <img src={BADGE_ICONS.profile} className="icon-img" alt="" aria-hidden="true" />
+                <span>{t('home.viewProfile')}</span>
+              </button>
+            )}
             <ErrorBoundary scope={tr('ต้นไม้')}>
               <TreeOfLife
                 userSeed={viewingPlayer.id}
@@ -1166,6 +1193,15 @@ export default function Dashboard() {
         </Suspense>
       )}
 
+      {profileDenied && (
+        <div className="dashboard__profile-denied-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setProfileDenied(false) }}>
+          <div className="dashboard__profile-denied lb-card" role="alertdialog" aria-modal="true" aria-labelledby="profile-denied-text" data-testid="profile-denied">
+            <div className="dashboard__profile-denied-icon" aria-hidden="true">🔒</div>
+            <p id="profile-denied-text">{t('home.profileUnavailable')}</p>
+            <button type="button" className="lb-btn lb-btn--wide" autoFocus onClick={() => setProfileDenied(false)}>{t('common.ok')}</button>
+          </div>
+        </div>
+      )}
       {modals.story && (
         <Suspense fallback={null}>
           <AnimatePresence>
@@ -1173,6 +1209,7 @@ export default function Dashboard() {
               <StoryOverlay
                 onClose={() => { closeModal('story'); setStoryInitialPostId(null) }}
                 onViewTree={handleViewTreeFromStory}
+                onProfileBack={profileFromTree !== null && profileFromTree === viewingPlayer?.id ? () => { closeModal('story'); setProfileFromTree(null) } : undefined}
                 onEditProfile={handleOpenProfileSettingsFromStory}
                 initialPostId={storyInitialPostId}
               />

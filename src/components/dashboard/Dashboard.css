@@ -549,6 +549,46 @@
   box-shadow: none;
   cursor: pointer;
 }
+/* [launch-run-9 Q3] ปุ่ม "ดูโปรไฟล์" บนต้นไม้คนอื่น — ใต้ป้ายชื่อ กึ่งกลาง ไอคอน+ข้อความ ≥44px ใช้ token ทั้งหมด
+   กรอบโฟกัสใช้กฎกลาง (--focus-ring) */
+.dashboard__view-profile-btn {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: calc(100vw - 132px);
+  padding: 6px 16px 6px 10px;
+  border-radius: var(--r-pill);
+  background: var(--bg-card);
+  border: 1.5px solid var(--g200);
+  box-shadow: var(--sh-card);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dashboard__view-profile-btn .icon-img { width: 24px; height: 24px; flex-shrink: 0; }
+.dashboard__view-profile-btn span { overflow: hidden; text-overflow: ellipsis; }
+.dashboard__view-profile-btn:disabled { opacity: .7; cursor: progress; }
+@media (max-width: 768px) { .dashboard__view-profile-btn { top: 56px; } }
+/* แถบข่าวความคืบหน้าเพื่อน (ProgressFeedToasts) อยู่ที่ hud-h+14px ≈ ตำแหน่งปุ่มนี้พอดี → ตอนดูต้นไม้คนอื่นเลื่อนแถบลงใต้ปุ่ม */
+body:has(.dashboard__view-profile-btn) .progress-feed { top: max(calc(var(--hud-h, 64px) + 14px), 118px); }
+@media (max-width: 768px) { body:has(.dashboard__view-profile-btn) .progress-feed { top: max(calc(var(--hud-h, 44px) + 14px), 108px); } }
+.dashboard__profile-denied-backdrop {
+  position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; padding: 16px;
+  background: var(--glass-b-30, rgba(0, 0, 0, .3));
+}
+.dashboard__profile-denied { width: min(320px, 100%); padding: 22px 20px; text-align: center; display: grid; gap: 12px; }
+.dashboard__profile-denied p { margin: 0; color: var(--text); font-size: var(--fs-md); font-weight: 700; }
+.dashboard__profile-denied-icon { font-size: 34px; line-height: 1; }
+
 .dashboard__back-btn--icon .icon-img {
   width: 36px;
   height: 36px;

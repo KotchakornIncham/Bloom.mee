@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { resolveProfileAccess, type ProfileAccess } from '../utils/viewProfileAccess'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ActivityItem } from '../types'
 import { usePersistentState } from '../hooks/usePersistentState'
@@ -53,6 +54,9 @@ interface SocialContextValue {
   clearViewProfileTarget: () => void
   /** เช็ค privacy ก่อนเปิดเสมอ — ถ้าปิดโปรไฟล์ไว้ ไม่เซ็ต viewProfileTarget แต่โชว์ toast แทน */
   requestViewProfile: (userId: string, username: string) => void
+  /** [launch-run-9 Q3] เหมือน requestViewProfile แต่ไม่โชว์ toast เอง — คืนผลให้ผู้เรียกแสดงข้อความเอง
+   *  (ปุ่ม "ดูโปรไฟล์" บนต้นไม้คนอื่น) · ส่วนตัว/บล็อก/ไม่พบ/เน็ตพัง = 'denied' */
+  openProfileChecked: (userId: string, username: string) => Promise<ProfileAccess>
   showPrivacyToast: boolean
   dismissPrivacyToast: () => void
   /** โชว์ป็อปอัพ "ผู้โพสต์ปิดโปรไฟล์" ตรงๆ (เช่น กดชื่อบนโพสต์ไม่ระบุตัวตน) */
@@ -146,10 +150,17 @@ export function SocialProvider({ children }: { children: ReactNode }) {
    *  ถ้าปิดโปรไฟล์ไว้ ไม่เปิดหน้าโปรไฟล์เลย โชว์แค่ toast แทน */
   const requestViewProfile = useCallback((userId: string, username: string) => {
     if (userId === userData.id) { setViewProfileTarget({ userId, username }); return }
-    void socialApi.checkProfileAccess(userId).then(({ blocked }) => {
-      if (blocked) setShowPrivacyToast(true)
+    // [launch-run-9 Q3] เรียกไม่สำเร็จ (ไม่พบผู้ใช้/เน็ต) = ถือว่าไม่เปิดให้ดู (เดิม promise reject ทิ้งเงียบๆ)
+    void resolveProfileAccess(userId, socialApi.checkProfileAccess).then((access) => {
+      if (access === 'denied') setShowPrivacyToast(true)
       else setViewProfileTarget({ userId, username })
     })
+  }, [userData.id])
+
+  const openProfileChecked = useCallback(async (userId: string, username: string): Promise<ProfileAccess> => {
+    const access = userId === userData.id ? 'open' : await resolveProfileAccess(userId, socialApi.checkProfileAccess)
+    if (access === 'open') setViewProfileTarget({ userId, username })
+    return access
   }, [userData.id])
 
   const sharePostToFriendMutation = useMutation({
@@ -179,14 +190,14 @@ export function SocialProvider({ children }: { children: ReactNode }) {
     activity, isLoadingActivity,
     searchQuery, setSearchQuery, searchResults, isSearching,
     recentSearches, addRecentSearch, removeRecentSearch, clearRecentSearches,
-    viewProfileTarget, clearViewProfileTarget, requestViewProfile, showPrivacyToast, dismissPrivacyToast, notifyPrivateProfile,
+    viewProfileTarget, clearViewProfileTarget, requestViewProfile, openProfileChecked, showPrivacyToast, dismissPrivacyToast, notifyPrivateProfile,
     sharePostToFriend,
   }), [
     following, isFollowing, toggleFollow, followers, friends, isFriend, followStatus,
     activity, isLoadingActivity,
     searchQuery, searchResults, isSearching,
     recentSearches, addRecentSearch, removeRecentSearch, clearRecentSearches,
-    viewProfileTarget, clearViewProfileTarget, requestViewProfile, showPrivacyToast, dismissPrivacyToast, notifyPrivateProfile,
+    viewProfileTarget, clearViewProfileTarget, requestViewProfile, openProfileChecked, showPrivacyToast, dismissPrivacyToast, notifyPrivateProfile,
     sharePostToFriend,
   ])
 

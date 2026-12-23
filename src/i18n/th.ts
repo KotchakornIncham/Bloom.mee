@@ -194,6 +194,8 @@ export const th = {
   'common.alert': "แจ้งเตือน",
   'home.backHome': "กลับบ้าน",
   'home.friendTree': "ต้นไม้ของ {name}",
+  'home.viewProfile': "ดูโปรไฟล์",
+  'home.profileUnavailable': "โปรไฟล์นี้ไม่เปิดให้ดู",
   'home.treeInfoOf': "ข้อมูลต้นไม้ของ {name}",
   'home.share': "แชร์",
   'home.friends': "เพื่อน",

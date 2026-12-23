@@ -194,6 +194,8 @@ export const en: Record<TranslationKey, string> = {
   'common.alert': "Notice",
   'home.backHome': "Back home",
   'home.friendTree': "{name}'s tree",
+  'home.viewProfile': "View profile",
+  'home.profileUnavailable': "This profile isn't open for viewing",
   'home.treeInfoOf': "{name}'s tree info",
   'home.share': "Share",
   'home.friends': "Friends",
