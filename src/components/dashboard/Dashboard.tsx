@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { AnimatePresence, m } from 'framer-motion'
 import { useLanguage } from '../../context/LanguageContext'
 import { createTreeShareBlob, deliverShareImage, shareDisplayName } from '../../utils/shareTreeImage'
+import { LEAF_DYING_OPACITY, LEAF_HEALTH_FILTER, TRUNK_HEALTH_FILTER, toHealthPhase } from '../tree/treeHealth'
 import { buildTreeModel } from '../tree/procedural/buildTreeModel'
 import { groundDryness } from '../../config/groundFertility'
 import { useAppContext } from '../../context/AppContext'
@@ -573,8 +574,12 @@ export default function Dashboard() {
         compact: false,
         userSeed: userData.id || null,
       })
-      // ความแห้งของดินคิดแบบเดียวกับ TreeOfLife (โหมดปกติไม่มีดินแห้ง)
-      const dryness = isNewGround ? 0 : groundDryness(appSettings.strictMode ? daysSinceLastQuestByCategory.HEALTH : null)
+      // ความแห้งของดิน + [launch-run-10 D9-06] ต้นไม้เหี่ยว: คิดแบบเดียวกับ TreeOfLife เป๊ะ (โหมดปกติไม่มีทั้งคู่)
+      // ไม่ใส่เอฟเฟกต์อื่น (คราบเขม่า/ก้อนหิน/ฟิลเตอร์ความเสี่ยงสุขภาพจิต) ตามที่ผู้ใช้ตัดสิน
+      const strict = appSettings.strictMode
+      const dryness = isNewGround ? 0 : groundDryness(strict ? daysSinceLastQuestByCategory.HEALTH : null)
+      const leafPhase = toHealthPhase(strict ? daysSinceLastQuestByCategory.EMOTION : null)
+      const trunkPhase = toHealthPhase(strict ? daysSinceLastQuestByCategory.KNOWLEDGE : null)
       const blob = await createTreeShareBlob({
         model,
         grassSoilLevel: treeStats.grassSoilLevel,
@@ -583,6 +588,9 @@ export default function Dashboard() {
         dark: document.documentElement.getAttribute('data-theme') === 'dark',
         caption: t('home.share.caption'),
         displayName: shareDisplayName(userData.username),
+        branchFilter: TRUNK_HEALTH_FILTER[trunkPhase],
+        foliageFilter: LEAF_HEALTH_FILTER[leafPhase],
+        foliageOpacity: leafPhase === 'dying' ? LEAF_DYING_OPACITY : 1,
       })
       if (!blob) { setInfoAlert(t('home.share.failed')); return }
       const outcome = await deliverShareImage(blob, { title: 'ARBOR HORIZON', text: t('home.share.text'), fileName: 'arbor-horizon-tree.png' })

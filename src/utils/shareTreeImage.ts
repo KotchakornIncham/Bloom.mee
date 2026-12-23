@@ -13,6 +13,7 @@
   (username) เท่านั้น — ไม่มีอีเมล/id · ไม่มีชื่อ = จัดวางแบบเดิม (ชื่อแอปใหญ่) ไม่เหลือช่องโหว่
 \*============================================================================*/
 import type { TreeModel } from '../components/tree/procedural/buildTreeModel'
+import { applyCssFilter } from './cssFilterPixels'
 import { buildMeadow, drawBranches, drawFoliage, drawGround, drawMeadow, fitTree } from '../components/tree/procedural/drawTree2D'
 
 /** ขนาดภาพแชร์ (สัดส่วน 4:5 — ฟีดโซเชียลส่วนใหญ่แสดงเต็ม) */
@@ -49,6 +50,12 @@ export interface TreeShareInput {
   caption: string
   /** [launch-run-10 D9-01] ชื่อที่แสดงของเจ้าของต้นไม้ (ผ่าน shareDisplayName แล้ว) · null = ไม่ใส่ชื่อ */
   displayName?: string | null
+  /** [launch-run-10 D9-06] สภาพต้นไม้เหี่ยวของโหมดจริงจัง — สตริง CSS filter ชุดเดียวกับบนจอ (treeHealth.ts)
+   *  ไม่ส่ง/'none' = ต้นไม้ปกติ · ทำลงพิกเซลเอง (cssFilterPixels) ไม่พึ่ง ctx.filter */
+  branchFilter?: string
+  foliageFilter?: string
+  /** ความทึบของชั้นใบ (ตอน dying = LEAF_DYING_OPACITY เหมือนบนจอ) */
+  foliageOpacity?: number
 }
 
 /** ชื่อเริ่มต้นของผู้ใช้ที่ยังไม่มีชื่อจริง (DEFAULT_USER_DATA.username) — ไม่ใส่ในภาพ */
@@ -132,21 +139,28 @@ export function drawTreeShareScene(ctx: CanvasRenderingContext2D, input: TreeSha
   const h = H - treeTop
   const fit = fitTree(input.model, W, h)
   const meadow = buildMeadow(fit, W, h, input.grassSoilLevel, input.dryness, W, input.bareGround)
-  const layers: ((c: CanvasRenderingContext2D) => void)[] = [
-    (c) => drawGround(c, fit, W, h, input.dryness),
-    (c) => drawMeadow(c, meadow.back, 0),
-    (c) => drawBranches(c, input.model, fit),
-    (c) => drawMeadow(c, meadow.front, 0),
-    (c) => drawFoliage(c, input.model, fit, 1),
+  // ชั้นลำต้น/ใบรับ filter + ความทึบแบบเดียวกับ ProceduralTreeCanvas (branchStyle / foliageStyle บนจอ)
+  const layers: { paint: (c: CanvasRenderingContext2D) => void; filter?: string; alpha?: number }[] = [
+    { paint: (c) => drawGround(c, fit, W, h, input.dryness) },
+    { paint: (c) => drawMeadow(c, meadow.back, 0) },
+    { paint: (c) => drawBranches(c, input.model, fit), filter: input.branchFilter },
+    { paint: (c) => drawMeadow(c, meadow.front, 0) },
+    { paint: (c) => drawFoliage(c, input.model, fit, 1), filter: input.foliageFilter, alpha: input.foliageOpacity },
   ]
-  for (const paint of layers) {
+  for (const { paint, filter, alpha } of layers) {
     const layer = document.createElement('canvas')
     layer.width = W
     layer.height = h
     const lc = layer.getContext('2d')
     if (!lc) continue
     paint(lc)
+    if (filter && filter !== 'none') {
+      const img = lc.getImageData(0, 0, W, h)
+      if (applyCssFilter(img.data, filter)) lc.putImageData(img, 0, 0)
+    }
+    ctx.globalAlpha = alpha ?? 1
     ctx.drawImage(layer, 0, treeTop)
+    ctx.globalAlpha = 1
   }
 
   // ข้อความด้านบน · สีเดียวกับรอบ 9 (คอนทราสต์กับฟ้าช่วงบน ≥ 4.5:1 ทั้งสองธีม — ดู unit test)

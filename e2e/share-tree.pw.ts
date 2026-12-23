@@ -177,9 +177,12 @@ for (const theme of THEMES) {
     for (const tree of WILT_TREES) {
       for (const c of WILT_CASES) {
         await applyMock(page, { user: { username: 'Mint', mbtiType: tree.mbti, knowledgeStack: tree.k, emotionStack: tree.e, healthStack: tree.h }, dark: theme === 'dark', strict: c.strict, logsDaysAgo: c.logs })
+        // หน้าจอจริงในสภาพเดียวกัน: เก็บภาพไว้เทียบ + อ่าน filter ที่ canvas ลำต้น/ใบบนจอใช้อยู่
+        const screenFilters = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLCanvasElement>('.dashboard__tree-capture-target canvas')).map((cv) => getComputedStyle(cv).filter).filter((f) => f && f !== 'none'))
+        await page.screenshot({ path: `${OUT}/qa-screenshots/r10-d906-screen-${c.tag}-${tree.mbti}-${theme}.png` })
         const file = `r10-d906-share-${c.tag}-${tree.mbti}-${theme}.png`
         const stats = await shareAndMeasure(page, file)
-        const row = { theme, case: c.tag, mbti: tree.mbti, file, ...stats }
+        const row = { theme, case: c.tag, mbti: tree.mbti, file, screenFilters, ...stats }
         rows.push(row)
         console.log('[D9-06]', JSON.stringify(row))
         writeFileSync(`${OUT}/r10-d906-share-wilt-${theme}.json`, JSON.stringify(rows, null, 2))
