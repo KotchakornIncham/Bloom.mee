@@ -4,9 +4,9 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 /*  [launch-run-9 Q2] เควสฟื้นฟูหน้าดิน (กล่อมนอน): ปุ่มลด/เพิ่มเสียงต้องเปลี่ยนความดังของเสียงที่เล่นอยู่จริง
     วัดในเบราว์เซอร์แบบเดียวกับ e2e volume-gain: ดัก GainNode ที่หน้าเควสสร้าง แล้วอ่าน gain.value จริง
     + สถานะ muted ของไฟล์เสียง (เสียงป่า) · โหมดทดลอง ไม่เรียก backend
-    ตัวแปร: SV_OUT (ค่าเริ่ม ../launch-run-9) */
+    ตัวแปร: SV_OUT (ค่าเริ่ม ../launch-run-10) · [launch-run-10 D9-02] + ตั้งเสียงเอฟเฟกต์ 0 = เงียบสนิท (ฝน/ป่า) */
 
-const OUT = process.env.SV_OUT ?? '../launch-run-9'
+const OUT = process.env.SV_OUT ?? '../launch-run-10'
 
 declare global {
   interface Window { __gains: GainNode[]; __media: HTMLMediaElement[] }
@@ -164,3 +164,31 @@ test('settings "sound effects" slider scales the soil sound (40 → ×0.5)', asy
   writeFileSync(`${OUT}/q2-soil-volume-sfx40.json`, JSON.stringify({ gain: v }, null, 2))
   expect(v).toBeCloseTo(0.3, 2)
 })
+
+/* [launch-run-10 D9-02] ผู้ใช้ตัดสินแล้ว: ปุ่มเสียงเควสนี้ผูกกับ "เสียงเอฟเฟกต์" · ตั้ง 0 → เงียบจริงทั้งสองชนิดเสียง
+   (gain 0 เป๊ะ และไฟล์เสียงป่า muted) ถึงจะกด + ในเควสก็ยังเงียบ เพราะตัวคูณจากตั้งค่า = 0 */
+for (const sound of ['rain', 'forest'] as const) {
+  test(`settings sound effects = 0 → soil sound is silent · ${sound}`, async ({ page }) => {
+    test.setTimeout(3 * 60_000)
+    mkdirSync(OUT, { recursive: true })
+    await page.setViewportSize({ width: 360, height: 740 })
+    await instrument(page, null)
+    await openSoilQuest(page, 0)
+    await page.locator('.soil-setup__chip').filter({ hasText: sound === 'rain' ? /เสียงฝนพรำ|rain/i : /เสียงป่า|forest/i }).first().click()
+    await page.evaluate(() => { window.__soilIdx = window.__gains.length })
+    await page.getByRole('button', { name: /^(เริ่มกล่อมนอน|Start sleep sounds|Start the sleep sounds)$/i }).first().click()
+    await expect(page.locator('.soil-sleep')).toBeVisible({ timeout: 10_000 })
+    await page.waitForTimeout(800)
+    const start = await masterGain(page)
+    await page.mouse.move(180, 300); await page.mouse.move(182, 302); await page.waitForTimeout(150)
+    await page.getByTestId('sleep-vol-up').click({ timeout: 5000 })
+    await page.waitForTimeout(450)
+    const afterUp = await masterGain(page)
+    const muted = await page.evaluate(() => window.__media.map((m) => m.muted))
+    writeFileSync(`${OUT}/r10-d902-soil-sfx0-${sound}.json`, JSON.stringify({ start, afterUp, muted }, null, 2))
+    console.log('[D9-02]', sound, JSON.stringify({ start, afterUp, muted }))
+    expect(start).toBe(0)
+    expect(afterUp).toBe(0)
+    if (sound === 'forest') expect(muted.every(Boolean)).toBe(true)
+  })
+}
