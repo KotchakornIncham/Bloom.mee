@@ -9,7 +9,7 @@ import { findOverlaps, type OverlapIssue } from './overlapCheck'
     กรองชุด: OVERLAP_ONLY="360x740-th-light" · ผล: ../launch-run-4/overlap-<ชุด>.json + ภาพหน้าที่พัง */
 
 // [launch-run-6] OVERLAP_OUT เลือกโฟลเดอร์ผลได้ ไม่ทับหลักฐานรอบก่อน (ค่าเริ่มต้นคงเดิม)
-const OUT = process.env.OVERLAP_OUT ?? '../launch-run-4'
+const OUT = process.env.OVERLAP_OUT ?? '../launch-run-9'
 const SHOTS = `${OUT}/qa-screenshots`
 const VIEWPORTS = [{ w: 360, h: 740 }, { w: 390, h: 844 }, { w: 430, h: 932 }]
 const COMBOS = VIEWPORTS.flatMap((vp) => (['th', 'en'] as const).flatMap((lang) => (['light', 'dark'] as const).map((theme) => ({ vp, lang, theme }))))

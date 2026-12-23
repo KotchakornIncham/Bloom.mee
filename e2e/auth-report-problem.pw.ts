@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
     ไม่ได้ตั้ง URL → ข้อ "hidden" ตรวจว่าไม่มีปุ่ม · ผล: <ARP_OUT>/auth-report-problem.json + qa-screenshots/auth-report-*.png */
 
 const FORM = process.env.VITE_FEEDBACK_FORM_URL ?? ''
-const OUT = process.env.ARP_OUT ?? '../launch-run-7'
+const OUT = process.env.ARP_OUT ?? '../launch-run-9'
 const COMBOS = (['th', 'en'] as const).flatMap((lang) => (['light', 'dark'] as const).map((theme) => ({ lang, theme })))
 
 test.use({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, actionTimeout: 8000 })

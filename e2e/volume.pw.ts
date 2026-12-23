@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
     ของ Web Audio ที่ถูกสร้าง (เสียงคลิก/ป๊อป/ชิม สังเคราะห์) — โหมดทดลอง ไม่เรียก backend */
 
 // [launch-run-6] VOLUME_OUT เลือกโฟลเดอร์ภาพได้ ไม่ทับหลักฐานรอบก่อน (ค่าเริ่มต้นคงเดิม)
-const SHOTS = `${process.env.VOLUME_OUT ?? '../launch-run-4'}/qa-screenshots`
+const SHOTS = `${process.env.VOLUME_OUT ?? '../launch-run-9'}/qa-screenshots`
 
 declare global {
   interface Window { __media: Set<HTMLMediaElement>; __osc: number; __audiblePlays: number }

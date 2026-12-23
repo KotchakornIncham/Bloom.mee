@@ -10,7 +10,7 @@ import { mkdirSync } from 'node:fs'
 
 const FORM = process.env.VITE_FEEDBACK_FORM_URL ?? ''
 const LANG = (process.env.RP_LANG ?? 'th') as 'th' | 'en'
-const OUT = process.env.RP_OUT ?? '../launch-run-6'
+const OUT = process.env.RP_OUT ?? '../launch-run-9'
 const LABEL = LANG === 'en' ? 'Report a problem' : 'รายงานปัญหา'
 const OPEN = LANG === 'en' ? 'Open form' : 'เปิดฟอร์ม'
 

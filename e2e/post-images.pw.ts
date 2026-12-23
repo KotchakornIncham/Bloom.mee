@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs'
     โหมดทดลอง: ใส่โพสต์รูปสูงมาก/กว้างมาก (สร้างจาก canvas) ลง bloom:mock-db แล้ววัดจริงในเบราว์เซอร์ */
 
 // [launch-run-7] เลือกโฟลเดอร์ผลได้ ไม่ทับหลักฐานรอบก่อน (ค่าเริ่มต้นคงเดิม)
-const PI_OUT = process.env.POST_IMAGES_OUT ?? '../launch-run-4'
+const PI_OUT = process.env.POST_IMAGES_OUT ?? '../launch-run-9'
 const SHOTS = `${PI_OUT}/qa-screenshots`
 const DEVICES = [
   { name: 'desktop', viewport: { width: 1280, height: 800 }, isMobile: false },

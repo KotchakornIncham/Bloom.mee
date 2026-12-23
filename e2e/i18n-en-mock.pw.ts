@@ -9,7 +9,7 @@ const skipTours = (page: Page, ms: number) => skipToursStrict(page, ms).catch(()
     แทน i18n-en.live.ts (รอบนี้ห้ามรัน e2e live) · ไม่ล้มเมื่อพบ: บันทึกรายการลง <I18N_OUT>/i18n-en-mock-<tag>.json
     เพื่อให้รู้ว่าต้องแปลอะไร (ตั้ง I18N_STRICT=1 → ล้มถ้ายังมีไทย) */
 
-const OUT = process.env.I18N_OUT ?? '../launch-run-7'
+const OUT = process.env.I18N_OUT ?? '../launch-run-9'
 const TAG = process.env.I18N_TAG ?? 'after'
 const STRICT = process.env.I18N_STRICT === '1'
 
