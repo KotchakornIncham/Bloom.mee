@@ -25,3 +25,10 @@ describe('DemoModeBanner steps aside for the onboarding tour', () => {
     expect(css).toContain('body:has(.bloom-tour) .demo-mode-banner { visibility: hidden; }')
   })
 })
+
+describe('DemoModeBanner steps aside for the full-screen sleep screen (launch-run-9 Q2)', () => {
+  const css = readFileSync(join(__dirname, '..', '..', '..', 'index.css'), 'utf8')
+  it('hidden while .soil-sleep is mounted (it covered the volume buttons at 360px)', () => {
+    expect(css).toContain('body:has(.soil-sleep) .demo-mode-banner { visibility: hidden; }')
+  })
+})

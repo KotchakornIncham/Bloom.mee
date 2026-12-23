@@ -5,7 +5,8 @@ import { useAppContext } from '../../../../context/AppContext'
 import { useAudio } from '../../../../context/AudioContext'
 import '../games.css'
 import './SoilRestorationGame.css'
-import { setSfxSuppressed } from '../../../../utils/sfxGate'
+import { setSfxSuppressed, sfxGainScale } from '../../../../utils/sfxGate'
+import { sleepGain, stepSleepVolume, volumePercent } from '../../../../utils/sleepVolume'
 import { posterOf } from '../../../../utils/videoPoster'
 import { tr } from '../../../../i18n/phrases'
 
@@ -43,8 +44,24 @@ const FADE_OUT_MS = 60_000
 /** ซ่อนตัวนับเวลา/ปุ่มเองหลังไม่ได้แตะจอกี่ ms */
 const CONTROLS_IDLE_MS = 4000
 
-/* ── เสียงกล่อมนอน ── ป่า = ไฟล์ mp3 / ฝน+คลื่น = สังเคราะห์สดด้วย Web Audio (ไม่ต้องมีไฟล์) */
-interface SleepSound { setVolume: (v: number) => void; stop: () => void }
+/* ── เสียงกล่อมนอน ── ป่า = ไฟล์ mp3 / ฝน+คลื่น = สังเคราะห์สดด้วย Web Audio (ไม่ต้องมีไฟล์)
+   [launch-run-9 Q2] ทุกเสียงผ่าน GainNode ตัวเดียว (master) — เดิมเสียงป่าตั้ง audio.volume ซึ่ง iOS Safari
+   ไม่ยอมให้ตั้ง (ดังเต็มเสมอ) ปุ่มปรับเสียงจึงไม่มีผล · ค่า 0 = ตั้ง gain 0 ทันที (เดิม setTargetAtTime
+   ค่อยๆ ลดแบบไม่ถึง 0 จริงและช้า ~1 วินาที) · ระดับ = ค่าในเควส × สไลเดอร์ "เสียงเอฟเฟกต์" ในตั้งค่า */
+interface SleepSound { setVolume: (gain: number) => void; stop: () => void }
+
+/** ตั้ง gain: 0 = เงียบสนิททันที · >0 = ไล่ไปค่าใหม่เร็วๆ (0.05 วิ ไม่มีเสียงแตก) */
+function applyGain(param: AudioParam, ctx: BaseAudioContext, gain: number) {
+  const t = ctx.currentTime
+  param.cancelScheduledValues(t)
+  if (!(gain > 0)) { param.setValueAtTime(0, t); return }
+  param.setValueAtTime(param.value, t)
+  param.setTargetAtTime(gain, t, 0.05)
+}
+
+function audioContextCtor(): typeof AudioContext | undefined {
+  return window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+}
 
 function createNoiseBuffer(ctx: AudioContext): AudioBuffer {
   // brown-ish noise (นุ่มกว่า white noise) ยาว 4 วินาทีวนซ้ำ
@@ -60,14 +77,14 @@ function createNoiseBuffer(ctx: AudioContext): AudioBuffer {
 }
 
 function startSynthSound(kind: 'rain' | 'waves', volume: number): SleepSound | null {
-  const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  const Ctor = audioContextCtor()
   if (!Ctor) return null
   const ctx = new Ctor()
   const src = ctx.createBufferSource()
   src.buffer = createNoiseBuffer(ctx)
   src.loop = true
   const master = ctx.createGain()
-  master.gain.value = volume
+  master.gain.setValueAtTime(volume, ctx.currentTime)
   const filter = ctx.createBiquadFilter()
 
   if (kind === 'rain') {
@@ -95,7 +112,7 @@ function startSynthSound(kind: 'rain' | 'waves', volume: number): SleepSound | n
   master.connect(ctx.destination)
   src.start()
   return {
-    setVolume: (v) => { master.gain.setTargetAtTime(v, ctx.currentTime, 0.3) },
+    setVolume: (g) => applyGain(master.gain, ctx, g),
     stop: () => { try { src.stop() } catch { /* already stopped */ } void ctx.close() },
   }
 }
@@ -105,10 +122,25 @@ function startSleepSound(kind: SoundKey, volume: number): SleepSound | null {
   if (kind === 'forest') {
     const audio = new Audio('/assets/sounds/bgm-relaxing-forest.mp3')
     audio.loop = true
-    audio.volume = volume
+    const Ctor = audioContextCtor()
+    if (Ctor) {
+      // ต่อไฟล์เข้า GainNode (iOS ไม่สน audio.volume แต่ GainNode ใช้ได้) · ไฟล์โดเมนเดียวกัน ไม่ติด CORS
+      const ctx = new Ctor()
+      const master = ctx.createGain()
+      master.gain.setValueAtTime(volume, ctx.currentTime)
+      ctx.createMediaElementSource(audio).connect(master).connect(ctx.destination)
+      audio.muted = !(volume > 0)
+      audio.play().catch(() => {})
+      return {
+        setVolume: (g) => { applyGain(master.gain, ctx, g); audio.muted = !(g > 0) },
+        stop: () => { audio.pause(); audio.src = ''; void ctx.close() },
+      }
+    }
+    audio.volume = Math.min(1, Math.max(0, volume))
+    audio.muted = !(volume > 0)
     audio.play().catch(() => {})
     return {
-      setVolume: (v) => { audio.volume = Math.min(1, Math.max(0, v)) },
+      setVolume: (g) => { audio.volume = Math.min(1, Math.max(0, g)); audio.muted = !(g > 0) },
       stop: () => { audio.pause(); audio.src = '' },
     }
   }
@@ -128,7 +160,7 @@ function formatRemaining(ms: number): string {
 type WakeLockSentinelLike = { release: () => Promise<void> }
 
 export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) {
-  const { logActivity } = useAppContext()
+  const { logActivity, settings } = useAppContext()
   const { setBgmSuspended } = useAudio()
 
   const [clip, setClip] = useState<ClipKey>('Lake')
@@ -172,7 +204,7 @@ export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) 
     setBgmSuspended(true)
     // [แก้ตามที่ระบุ] เริ่มกล่อมนอน → ปิดเสียงเกม/เสียงคลิกทั้งหมด เหลือแค่เสียงกล่อมนอน
     setSfxSuppressed(true)
-    soundRef.current = startSleepSound(sound, volume)
+    soundRef.current = startSleepSound(sound, sleepGain(volume, sfxGainScale()))
     // ต้องเรียกใน user gesture — ขอเต็มจอ + กันจอดับ (ไม่รองรับก็เล่นต่อได้ปกติ)
     void document.documentElement.requestFullscreen?.().catch(() => {})
     const wakeLock = (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<WakeLockSentinelLike> } }).wakeLock
@@ -189,7 +221,7 @@ export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) 
       const t = Date.now()
       setNow(t)
       const left = endAt - t
-      if (left <= FADE_OUT_MS) soundRef.current?.setVolume(volume * Math.max(0, left / FADE_OUT_MS))
+      if (left <= FADE_OUT_MS) soundRef.current?.setVolume(sleepGain(volume, sfxGainScale()) * Math.max(0, left / FADE_OUT_MS))
       if (left <= 0 && !finishedRef.current) {
         finishedRef.current = true
         window.clearInterval(id)
@@ -201,10 +233,10 @@ export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) 
     return () => window.clearInterval(id)
   }, [endAt]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ปรับความดังระหว่างเล่น (ก่อนเข้าช่วงค่อยๆ เบาลง)
+  // ปรับความดังระหว่างเล่นทันที (ก่อนเข้าช่วงค่อยๆ เบาลง) — ตามปุ่ม/สไลเดอร์ในเควส และสไลเดอร์เสียงเอฟเฟกต์ในตั้งค่า
   useEffect(() => {
-    if (endAt !== null && endAt - Date.now() > FADE_OUT_MS) soundRef.current?.setVolume(volume)
-  }, [volume, endAt])
+    if (endAt !== null && endAt - Date.now() > FADE_OUT_MS) soundRef.current?.setVolume(sleepGain(volume, sfxGainScale()))
+  }, [volume, endAt, settings.sfxVolume])
 
   /** [แก้ตามที่ระบุ] หยุดก่อนเวลา → กลับไปหน้าเลือกวิว/เสียง/เวลา (ไม่ออกจากเควส) ภารกิจยังไม่นับว่าสำเร็จ */
   const handleStopEarly = () => {
@@ -224,10 +256,12 @@ export default function SoilRestorationGame({ finishAndClose }: QuestGameProps) 
         <div className="soil-sleep__hud">
           <div className="soil-sleep__time" aria-live="off">{formatRemaining(remaining)}</div>
           <div className="soil-sleep__sub">{tr('หลับตาแล้วปล่อยตัวให้สบาย ครบเวลาแล้วหน้าจอจะปิดเอง')}</div>
-          <label className="soil-sleep__volume">
-            <span>{tr('เสียง')}</span>
+          <div className="soil-sleep__volume" role="group" aria-label={tr('ความดังเสียง')}>
+            <button type="button" className="soil-sleep__vol-btn" data-testid="sleep-vol-down" onClick={() => setVolume((v) => stepSleepVolume(v, -1))} disabled={volume <= 0} aria-label={tr('ลดเสียง')}>−</button>
             <input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => setVolume(Number(e.target.value))} aria-label={tr('ความดังเสียง')} />
-          </label>
+            <button type="button" className="soil-sleep__vol-btn" data-testid="sleep-vol-up" onClick={() => setVolume((v) => stepSleepVolume(v, 1))} disabled={volume >= 1} aria-label={tr('เพิ่มเสียง')}>+</button>
+            <span className="soil-sleep__vol-level" data-testid="sleep-vol-level" aria-live="polite">{volume <= 0 ? tr('ปิดเสียง') : `${volumePercent(volume)}%`}</span>
+          </div>
           <button className="soil-sleep__stop" onClick={() => setConfirmStop(true)}>{tr('หยุดก่อนเวลา')}</button>
         </div>
 

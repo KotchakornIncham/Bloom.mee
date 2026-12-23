@@ -48,6 +48,14 @@
 .soil-sleep__sub { font-size: 14px; color: rgba(255,255,255,.78); max-width: 360px; line-height: 1.6; }
 .soil-sleep__volume { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(255,255,255,.78); }
 .soil-sleep__volume input { width: 180px; accent-color: var(--fixed-white); }
+/* [launch-run-9 Q2] ปุ่มลด/เพิ่มเสียง: ช่องกด ≥44px · ตัวเลขระดับเสียงข้างๆ */
+.soil-sleep__vol-btn {
+  min-width: 44px; min-height: 44px; border-radius: 99px; cursor: pointer; font-family: inherit; font-size: 22px; line-height: 1;
+  border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.12); color: var(--fixed-white);
+}
+.soil-sleep__vol-btn:disabled { opacity: .45; cursor: default; }
+.soil-sleep__vol-level { min-width: 4.5em; text-align: left; font-variant-numeric: tabular-nums; color: var(--fixed-white); }
+@media (max-width: 380px) { .soil-sleep__volume input { width: 110px; } }
 .soil-sleep__stop {
   margin-top: 4px; padding: 8px 20px; border-radius: 99px; cursor: pointer; font-family: inherit; font-size: 13px;
   background: rgba(0,0,0,.3); color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.35);
