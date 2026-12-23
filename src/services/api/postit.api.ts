@@ -1,4 +1,4 @@
-import { http, isMockMode, mockDelay } from '../http'
+import { ApiError, http, isMockMode, mockDelay } from '../http'
 import { getDb, updateDb } from '../mock/mockDb'
 import type { PostItData } from '../../types'
 import { MAX_PAGE_SIZE, type Paginated } from './adapters'
@@ -9,6 +9,13 @@ import { MAX_PAGE_SIZE, type Paginated } from './adapters'
   mock: mockDb.postIts (แยกต่อบัญชี) / live: backend /api/postit (ตาราง post_its)
   positionX/positionY = ตำแหน่งบนพุ่มต้นไม้เป็น % ของกล่องต้นไม้ (TreeOfLife.tsx วาดตามนี้)
 \*============================================================================*/
+
+/** [launch-run-11 L0a] เพดานโพสอิทต่อผู้ใช้ (บนต้นไม้ + ในคลัง) ตรงกับ backend MAX_POST_ITS_PER_USER */
+export const MAX_POST_ITS = 50
+export const POSTIT_LIMIT_CODE = 'POSTIT_LIMIT_REACHED'
+export function isPostItLimitError(e: unknown): boolean {
+  return e instanceof ApiError && (e.code === POSTIT_LIMIT_CODE || e.status === 409)
+}
 
 export interface CreatePostItPayload {
   content: string
@@ -27,6 +34,10 @@ export async function createPostIt(payload: CreatePostItPayload): Promise<PostIt
   if (isMockMode()) {
     await mockDelay(80)
     const db = getDb()
+    if ((db.postIts ?? []).length >= MAX_POST_ITS) {
+      // โหมดทดลองทำตัวเหมือน backend (409 POSTIT_LIMIT_REACHED)
+      throw new ApiError(409, 'คลังโพสอิทเต็มแล้ว', { error: { code: POSTIT_LIMIT_CODE } })
+    }
     const postIt: PostItData = {
       id: `local-postit-${Date.now()}`,
       content: payload.content,

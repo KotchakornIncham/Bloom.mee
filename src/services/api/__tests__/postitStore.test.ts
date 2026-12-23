@@ -35,3 +35,25 @@ describe('postit.api store / re-pin (mock)', () => {
     expect(getDb().postIts).toHaveLength(0)
   })
 })
+
+// [launch-run-11 L0a] เพดาน 50 ใบ (บนต้นไม้ + คลัง) — โหมดทดลองตอบเหมือน backend
+describe('postit limit (mock)', () => {
+  beforeEach(() => { resetDb(); updateDb((d) => { d.postIts = [] }) })
+
+  it('the 51st create throws a limit error and nothing is removed', async () => {
+    const { MAX_POST_ITS, isPostItLimitError } = await import('../postit.api')
+    expect(MAX_POST_ITS).toBe(50)
+    for (let i = 0; i < 50; i++) await createPostIt({ content: `n${i}`, positionX: 50, positionY: 40 })
+    const first = getDb().postIts[0]
+    await setPostItStored(first.id, true) // stored ones count too
+    const err = await createPostIt({ content: 'too many', positionX: 50, positionY: 40 }).catch((e) => e)
+    expect(isPostItLimitError(err)).toBe(true)
+    expect(err.code).toBe('POSTIT_LIMIT_REACHED')
+    expect(getDb().postIts).toHaveLength(50)
+  })
+
+  it('a non-limit error is not mistaken for the limit', async () => {
+    const { isPostItLimitError } = await import('../postit.api')
+    expect(isPostItLimitError(new Error('network'))).toBe(false)
+  })
+})

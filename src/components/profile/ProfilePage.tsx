@@ -26,6 +26,7 @@ import { localizePhrase } from '../../i18n/phrases'
 import JournalHistoryModal from '../quest/mental/shared/JournalHistoryModal'
 import VoiceMemoHistoryModal from './VoiceMemoHistoryModal'
 import PostItHistoryModal from './PostItHistoryModal'
+import { MAX_POST_ITS } from '../../services/api/postit.api'
 import StoredPostItsSection from './StoredPostItsSection'
 import { useMental } from '../../context/MentalContext'
 import { useProgression, useStepHistory } from '../../hooks/useProgression'
@@ -143,7 +144,7 @@ export default function ProfilePage({
   /** การ์ดแลกซื้อไอเทม — itemCode → จำนวนใบ */
   const { exchangeCards, specialDust, doubleCards, doubleRewardUntil } = useProgression()
   const cardEntries = Object.entries(exchangeCards).filter(([, n]) => n > 0)
-  const { postIts, storedPostIts, legacyStoredPostIts, repinPostIt, deletePostItForever } = useMental()
+  const { postIts, storedPostIts, legacyStoredPostIts, repinPostIt, deletePostItForever, postItTotal } = useMental()
   /** [ย้ายตามที่ระบุ — ข้อ 12] เปิด JournalHistoryModal ของเควสไหน — null = ปิดอยู่ */
   const [openHistoryFor, setOpenHistoryFor] = useState<'ment-reframer-journal' | 'ment-gratitude-shield' | 'know-brain-dump' | 'postits' | null>(null)
   /** [เพิ่มตามที่ระบุ — ข้อ 15] แท็บกรองหมวดหมู่คลังไอเทม — pattern เดียวกับ shopCategory ใน
@@ -349,7 +350,7 @@ export default function ProfilePage({
             )}
             {/* [launch-run-10 R1] โพสอิทที่เก็บเข้าคลัง — ติดกลับบนต้นไม้/ลบถาวรได้ (แสดงในแท็บทั้งหมดและหมวดโพสอิท) */}
             {(inventoryFilter === 'all' || inventoryFilter === 'postits') && (
-              <StoredPostItsSection stored={storedPostIts} legacy={legacyStoredPostIts} onRepin={repinPostIt} onDelete={deletePostItForever} />
+              <StoredPostItsSection stored={storedPostIts} legacy={legacyStoredPostIts} onRepin={repinPostIt} onDelete={deletePostItForever} total={postItTotal} max={MAX_POST_ITS} />
             )}
           </div>
 

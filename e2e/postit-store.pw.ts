@@ -4,9 +4,10 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 /*  [launch-run-10 R1] โพสอิทเก็บเข้าคลังแล้วติดกลับได้ (โหมดทดลอง · 360px · ไทย/อังกฤษ)
     ติดบนต้นไม้ → แตะอ่าน → เก็บเข้าคลัง (หายจากต้นไม้ ไม่ถูกลบ) → โปรไฟล์ → คลังไอเทม → ติดบนต้นไม้
     → กลับหน้าแรก โพสอิทอยู่ตำแหน่งเดิม · ลบถาวรต้องยืนยันอีกชั้น
-    ตัวแปร: PS_OUT (ค่าเริ่ม ../launch-run-10) · ภาพขึ้นต้น r10-r1- ไม่ทับของรอบก่อน */
+    [launch-run-11 L0a] + เพดาน 50 ใบ: คลังแสดง 50/50 และติดของเก่ากลับไม่ได้ ขึ้น "คลังเต็ม" (ไทย/อังกฤษ)
+    ตัวแปร: PS_OUT (ค่าเริ่ม ../launch-run-11) · ภาพรอบ 10 ขึ้นต้น r10-r1- รอบ 11 ขึ้นต้น r11-l0a- */
 
-const OUT = process.env.PS_OUT ?? '../launch-run-10'
+const OUT = process.env.PS_OUT ?? '../launch-run-11'
 const NOTE = { id: 'r10-postit-1', content: 'วันนี้ใจดีกับตัวเอง 🌱', color: '#C8E6C9', positionX: 28, positionY: 34 }
 
 async function skipTours(page: Page, ms: number, esc = true) {
@@ -128,3 +129,37 @@ test('delete from the inventory needs a second confirmation · 360 th', async ({
   await expect(page.getByTestId('stored-postit')).toHaveCount(0, { timeout: 5000 })
   expect(await dbNote(page)).toBeNull()
 })
+
+for (const lang of ['th', 'en'] as const) {
+  test(`post-it limit 50 → inventory full message · 360 ${lang}`, async ({ page }) => {
+    test.setTimeout(2 * 60_000)
+    mkdirSync(`${OUT}/qa-screenshots`, { recursive: true })
+    await setup(page, lang, false)
+    await page.evaluate(() => {
+      const db = JSON.parse(sessionStorage.getItem('bloom:mock-db') || '{}')
+      const now = Date.now()
+      db.postIts = Array.from({ length: 50 }, (_, i) => ({
+        id: `r11-n${i}`, content: `โน้ต ${i}`, color: '#FFF59D', positionX: 30 + (i % 5) * 8, positionY: 30, isPinned: false,
+        storedAt: i === 0 ? null : new Date(now - i * 60_000).toISOString(), userId: db.user.id, createdAt: new Date(now - 86_400_000).toISOString(),
+      }))
+      sessionStorage.setItem('bloom:mock-db', JSON.stringify(db))
+      const legacy = JSON.stringify([{ id: 'legacy-1', content: 'ของเก่าในเครื่อง', color: '#F8BBD0', createdAt: null, savedAt: new Date(now - 3 * 86_400_000).toISOString() }])
+      for (const store of [localStorage, sessionStorage]) store.setItem(`bloom.postitArchive.${db.user.id}`, legacy)
+    })
+    await page.reload()
+    await skipTours(page, 6000)
+    await page.locator('[data-tour="nav-profile"] button, [data-tour="nav-profile"] a, [data-tour="nav-profile"]').first().click({ timeout: 5000 })
+    await skipTours(page, 3000, false)
+    const usage = page.getByTestId('postit-usage')
+    await usage.scrollIntoViewIfNeeded({ timeout: 10_000 })
+    await expect(usage).toHaveText(lang === 'th' ? 'ใช้ไป 50/50 ใบ' : '50/50 used')
+    await page.getByTestId('stored-postit').filter({ hasText: 'ของเก่าในเครื่อง' }).click({ timeout: 5000 })
+    await page.getByTestId('stored-postit-pin').click({ timeout: 5000 })
+    await expect(page.locator('.stored-postits__notice')).toHaveText(
+      lang === 'th' ? 'คลังเต็ม ลบสักใบก่อนจึงจะติดใบนี้ได้' : 'Inventory full. Delete one before pinning this one.', { timeout: 5000 })
+    // ไม่มีอะไรถูกลบ: ยังมี 50 ใบในฐานจำลอง และของเก่ายังอยู่
+    expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('bloom:mock-db') || '{}').postIts.length)).toBe(50)
+    await expect(page.getByTestId('stored-postit').filter({ hasText: 'ของเก่าในเครื่อง' })).toHaveCount(1)
+    await page.screenshot({ path: `${OUT}/qa-screenshots/r11-l0a-postit-full-${lang}.png` })
+  })
+}

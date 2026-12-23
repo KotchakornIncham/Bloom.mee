@@ -76,7 +76,12 @@ interface MentalContextValue {
   /** [launch-run-10 R1] เก็บโพสอิทเข้าคลัง (ไม่ลบ) — false = เก็บไม่สำเร็จ (ยังติดบนต้นไม้เหมือนเดิม) */
   storePostIt: (id: string) => Promise<boolean>
   /** [launch-run-10 R1] ติดโพสอิทจากคลังกลับบนต้นไม้ (ตำแหน่งเดิม) — รับได้ทั้ง id ในคลังและของเก่า */
-  repinPostIt: (id: string) => Promise<boolean>
+  repinPostIt: (id: string) => Promise<boolean | 'limit'>
+  /** [launch-run-11 L0a] โพสอิททั้งหมดของผู้ใช้ (บนต้นไม้ + คลัง) เทียบกับเพดาน MAX_POST_ITS */
+  postItTotal: number
+  /** [launch-run-11 L0a] true = เพิ่งเขียนโพสอิทใหม่ไม่ได้เพราะคลังเต็ม (หน้าแรกแสดงข้อความ) */
+  postItLimitNotice: boolean
+  dismissPostItLimitNotice: () => void
   /** [launch-run-10 R1] ลบถาวร — เรียกหลังผู้ใช้ยืนยันแล้วเท่านั้น */
   deletePostItForever: (id: string) => Promise<boolean>
   /** [เพิ่มตามที่ระบุ] feedback สั้นๆ หลังทำเควสสำเร็จ — ใช้ประเมิน badge "Mirror of Truth" */
@@ -145,6 +150,9 @@ export function MentalProvider({ children }: { children: ReactNode }) {
     () => allPostIts.filter((p) => p.storedAt).sort((a, b) => (b.storedAt ?? '').localeCompare(a.storedAt ?? '')),
     [allPostIts],
   )
+  const [postItLimitNotice, setPostItLimitNotice] = useState(false)
+  const dismissPostItLimitNotice = useCallback(() => setPostItLimitNotice(false), [])
+  const postItTotal = allPostIts.length
   /** เพิ่มทุกครั้งที่แก้ของเก่าในเครื่อง ให้ useMemo อ่าน localStorage ใหม่ */
   const [legacyVersion, setLegacyVersion] = useState(0)
   const legacyStoredPostIts = useMemo(() => {
@@ -384,7 +392,13 @@ export function MentalProvider({ children }: { children: ReactNode }) {
       ])
       postItApi.createPostIt({ content: note, color: TEXT_1, positionX, positionY })
         .then((created) => setPostIts((prev) => prev.map((p) => (p.id === localId ? created : p))))
-        .catch(() => { /* บันทึกลง backend ไม่สำเร็จ — ยังเห็นสำเนาในเครื่อง การเช็คอินสำเร็จตามปกติ */ })
+        .catch((e) => {
+          // [launch-run-11 L0a] คลังเต็ม → เอาสำเนาในเครื่องออก (บันทึกไม่ได้จริง) แล้วบอกผู้ใช้ · ล้มแบบอื่น = คงสำเนาไว้เหมือนเดิม
+          if (postItApi.isPostItLimitError(e)) {
+            setPostIts((prev) => prev.filter((p) => p.id !== localId))
+            setPostItLimitNotice(true)
+          }
+        })
     }
   }, [userData.id, postIts.length])
 
@@ -428,7 +442,7 @@ export function MentalProvider({ children }: { children: ReactNode }) {
         removeFromPostItArchive(userData.id, id)
         setLegacyVersion((v) => v + 1)
         return true
-      } catch { return false }
+      } catch (e) { return postItApi.isPostItLimitError(e) ? 'limit' as const : false }
     }
     const target = allPostIts.find((p) => p.id === id)
     if (!target) return false
@@ -500,7 +514,10 @@ export function MentalProvider({ children }: { children: ReactNode }) {
         positionY: 42 + (((n * 5) % 11) - 5),
       })
         .then((created) => setPostIts((prev) => [...prev, created]))
-        .catch(() => { /* บันทึกไม่สำเร็จ — เช็คอินยังสำเร็จตามปกติ */ })
+        .catch((e) => {
+          // บันทึกไม่สำเร็จ — เช็คอินยังสำเร็จตามปกติ · [launch-run-11 L0a] คลังเต็ม = บอกผู้ใช้
+          if (postItApi.isPostItLimitError(e)) setPostItLimitNotice(true)
+        })
     }
     // โหมด live: เช็คอินอารมณ์ = "รดน้ำต้นไม้ประจำวัน" → POST /tree/water (ได้ EXP + นับ streak
     // วันละครั้งตามเวลาไทย ซ้ำในวันเดียวกัน backend ปฏิเสธเอง) โหมด mock คืน null ไม่มีผล
@@ -530,6 +547,7 @@ export function MentalProvider({ children }: { children: ReactNode }) {
     submitMoodPotion, requestScreening, submitScreening, dismissScreening,
     logActivity, saveLearningCheckin, addFocusMinutes, setScreenCurfew, handleMoodSubmit,
     submitQuestFeedback, movePostIt, storedPostIts, legacyStoredPostIts, storePostIt, repinPostIt, deletePostItForever,
+    postItTotal, postItLimitNotice, dismissPostItLimitNotice,
   }), [
     moodPotionLogs, consecutiveNegativeDays, screeningResults, nextScreeningDueAt,
     pendingScreening, activityLogs, learningCheckins, focusMinutesToday, screenCurfew,
@@ -537,6 +555,7 @@ export function MentalProvider({ children }: { children: ReactNode }) {
     submitMoodPotion, requestScreening, submitScreening, dismissScreening,
     logActivity, saveLearningCheckin, addFocusMinutes, setScreenCurfew, handleMoodSubmit,
     submitQuestFeedback, movePostIt, storedPostIts, legacyStoredPostIts, storePostIt, repinPostIt, deletePostItForever,
+    postItTotal, postItLimitNotice, dismissPostItLimitNotice,
   ])
 
   return <MentalCtx.Provider value={value}>{children}</MentalCtx.Provider>

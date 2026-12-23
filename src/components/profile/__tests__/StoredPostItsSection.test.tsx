@@ -79,3 +79,19 @@ describe('StoredPostItsSection', () => {
     expect(screen.getByTestId('stored-postit-pin').textContent).toBe('Pin on tree')
   })
 })
+
+describe('StoredPostItsSection limit (launch-run-11 L0a)', () => {
+  it('shows usage n/50 and a clear "full" message when re-pinning hits the limit', async () => {
+    renderSection({ total: 50, max: 50, onRepin: vi.fn(async () => 'limit' as const) })
+    expect(screen.getByTestId('postit-usage').textContent).toBe('ใช้ไป 50/50 ใบ')
+    fireEvent.click(screen.getByTestId('stored-postit'))
+    await act(async () => { fireEvent.click(screen.getByTestId('stored-postit-pin')) })
+    expect(screen.getByRole('status').textContent).toContain('คลังเต็ม')
+  })
+
+  it('English usage text', () => {
+    window.localStorage.setItem('bloom:language', JSON.stringify('en'))
+    renderSection({ total: 12, max: 50 })
+    expect(screen.getByTestId('postit-usage').textContent).toBe('12/50 used')
+  })
+})

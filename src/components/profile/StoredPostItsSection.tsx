@@ -27,12 +27,15 @@ interface Item {
 interface StoredPostItsSectionProps {
   stored: PostItData[]
   legacy: ArchivedPostIt[]
-  onRepin: (id: string) => Promise<boolean>
+  onRepin: (id: string) => Promise<boolean | 'limit'>
   onDelete: (id: string) => Promise<boolean>
+  /** [launch-run-11 L0a] โพสอิททั้งหมดบนเซิร์ฟเวอร์ (บนต้นไม้ + คลัง) และเพดาน */
+  total?: number
+  max?: number
 }
 
-export default function StoredPostItsSection({ stored, legacy, onRepin, onDelete }: StoredPostItsSectionProps) {
-  const { t, language } = useLanguage()
+export default function StoredPostItsSection({ stored, legacy, onRepin, onDelete, total, max }: StoredPostItsSectionProps) {
+  const { t, tv, language } = useLanguage()
   const [openId, setOpenId] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -49,13 +52,13 @@ export default function StoredPostItsSection({ stored, legacy, onRepin, onDelete
   if (items.length === 0 && !notice) return null
 
   const close = () => { if (busy) return; setOpenId(null); setConfirming(false) }
-  const run = async (action: (id: string) => Promise<boolean>, okText: string) => {
+  const run = async (action: (id: string) => Promise<boolean | 'limit'>, okText: string) => {
     if (!open || busy) return
     setBusy(true)
     const ok = await action(open.id)
     setBusy(false)
-    if (ok) { setOpenId(null); setConfirming(false) }
-    setNotice(ok ? okText : t('postit.inv.failed'))
+    if (ok === true) { setOpenId(null); setConfirming(false) }
+    setNotice(ok === true ? okText : ok === 'limit' ? t('postit.inv.full') : t('postit.inv.failed'))
   }
 
   return (
@@ -64,7 +67,12 @@ export default function StoredPostItsSection({ stored, legacy, onRepin, onDelete
         {t('postit.inv.title')} <span className="stored-postits__count">({items.length})</span>
       </div>
       {items.length > 0 && <p className="stored-postits__hint">{t('postit.inv.hint')}</p>}
-      {notice && <p className="stored-postits__notice" role="status">{notice}</p>}
+      {total !== undefined && max !== undefined && (
+        <p className={`stored-postits__hint${total >= max ? ' stored-postits__hint--full' : ''}`} data-testid="postit-usage">
+          {tv('postit.inv.usage', { n: total, max })}
+        </p>
+      )}
+      {notice && !open && <p className="stored-postits__notice" role="status">{notice}</p>}
       <div className="stored-postits__grid">
         {items.map((i) => (
           <button
@@ -91,6 +99,8 @@ export default function StoredPostItsSection({ stored, legacy, onRepin, onDelete
               </div>
             )}
             <div className="stored-postits__note" style={{ background: open.color }} data-user-content>"{open.content}"</div>
+            {/* ทำไม่สำเร็จ/คลังเต็ม — แสดงในกล่องเลย (ข้อความด้านหลังถูกกล่องบัง) */}
+            {notice && <p className="stored-postits__notice stored-postits__notice--dialog" role="status">{notice}</p>}
             {confirming ? (
               <>
                 <p className="stored-postits__confirm" role="alert">{t('postit.inv.confirmDelete')}</p>
@@ -114,6 +124,8 @@ export default function StoredPostItsSection({ stored, legacy, onRepin, onDelete
         .stored-postits__title { font-size: var(--fs-sm); font-weight: 800; color: var(--text-sub); margin-bottom: 4px; }
         .stored-postits__count { font-weight: 700; }
         .stored-postits__hint { font-size: var(--fs-xs); color: var(--text-sub); margin: 0 0 8px; }
+        .stored-postits__notice--dialog { text-align: center; color: var(--lb-card-text); margin: 0; }
+        .stored-postits__hint--full { font-weight: 800; color: var(--text); }
         .stored-postits__notice { font-size: var(--fs-xs); font-weight: 700; color: var(--accent-text); margin: 0 0 8px; }
         .stored-postits__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
         .stored-postits__tile {

@@ -116,7 +116,7 @@ export default function Dashboard() {
     handleToggleQuest, markIncineratorFailed, moodCheckinStatus, questPhotoError, dismissQuestPhotoError,
   } = useProgress()
 
-  const { handleMoodSubmit, earnedBadges, postIts, movePostIt, storePostIt } = useMental()
+  const { handleMoodSubmit, earnedBadges, postIts, movePostIt, storePostIt, postItLimitNotice, dismissPostItLimitNotice } = useMental()
   const { isMuted } = useAudio()
   const { t, tv } = useLanguage()
 
@@ -1297,6 +1297,8 @@ export default function Dashboard() {
 
       {/* แจ้งผลปุ่มแชร์ (copy link fallback ตอนเบราว์เซอร์ไม่รองรับ navigator.share) */}
       <GameAlert open={infoAlert !== null} message={infoAlert ?? ''} icon="✨" onClose={() => setInfoAlert(null)} />
+      {/* [launch-run-11 L0a] เขียนโพสอิทใหม่ไม่ได้เพราะคลังเต็ม (50 ใบ) */}
+      <GameAlert open={postItLimitNotice} message={t('postit.limitReached')} icon="📌" onClose={dismissPostItLimitNotice} />
       {/* [โหมด live] เควสถ่ายรูปอัปโหลดรูปไม่สำเร็จ → เควสไม่ถูกนับ (ProgressContext ย้อน log คืนแล้ว) */}
       <GameAlert
         open={questPhotoError !== null}
