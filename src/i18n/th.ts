@@ -208,6 +208,8 @@ export const th = {
   'home.share.failed': "สร้างรูปต้นไม้ไม่สำเร็จ ลองใหม่อีกครั้งนะ",
   'home.share.text': "ต้นไม้แห่งชีวิตของฉันใน ARBOR HORIZON 🌱",
   'home.share.downloaded': "ดาวน์โหลดรูปต้นไม้แล้ว! เอาไปแชร์ต่อได้เลย 🌳",
+  'home.share.caption': "ต้นไม้แห่งชีวิตของฉัน 🌱",
+  'home.share.unsupported': "เบราว์เซอร์นี้แชร์หรือบันทึกรูปไม่ได้ ลองแคปหน้าจอแทนนะ",
   'home.oracleNudge': "ไม่ได้สุ่มไพ่ทิพย์มา {n} วันแล้ว",
   'lb.boardTitle': "กระดานจัดอันดับ",
   'lb.subtitle': "ต้นไม้ที่แข็งแกร่งที่สุดใน ARBOR HORIZON",

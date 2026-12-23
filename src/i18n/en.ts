@@ -208,6 +208,8 @@ export const en: Record<TranslationKey, string> = {
   'home.share.failed': "Couldn't create the tree image. Please try again.",
   'home.share.text': "My tree of life in ARBOR HORIZON 🌱",
   'home.share.downloaded': "Tree image downloaded! Share it anywhere 🌳",
+  'home.share.caption': "My tree of life 🌱",
+  'home.share.unsupported': "This browser can't share or save the image. Try a screenshot instead.",
   'home.oracleNudge': "You haven't drawn an oracle card in {n} days",
   'lb.boardTitle': "Leaderboard",
   'lb.subtitle': "The strongest trees in ARBOR HORIZON",

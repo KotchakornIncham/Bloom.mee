@@ -1,7 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { useLanguage } from '../../context/LanguageContext'
-import { toBlob } from 'html-to-image'
+import { createTreeShareBlob, deliverShareImage } from '../../utils/shareTreeImage'
+import { buildTreeModel } from '../tree/procedural/buildTreeModel'
+import { groundDryness } from '../../config/groundFertility'
+import { useAppContext } from '../../context/AppContext'
 import TreeOfLife from '../tree/TreeOfLife'
 import LeaderboardPanel from '../leaderboard/LeaderboardPanel'
 import PlayerTreeCard from '../leaderboard/PlayerTreeCard'
@@ -531,61 +534,41 @@ export default function Dashboard() {
     openMainPanel('settings')
   }
 
-  /** [แก้ข้อ C] ปุ่มแชร์มุมขวาล่าง — แชร์เฉพาะ "รูปต้นไม้" (TreeOfLife) ไม่ใช่ทั้งแดชบอร์ด
-   *  ทั้งกระดาน ต้นไม้เป็น DOM ล้วน (ภาพ <img> ซ้อนกันหลายชั้น ไม่ใช่ canvas/WebGL — ดู
-   *  TreeOfLife.tsx) จึงต้องใช้ html-to-image (เบาที่สุดในบรรดา DOM→image ที่มี ไลบรารีเดียว
-   *  ไม่มี dependency ย่อยเพิ่ม) แปลง treeCaptureRef เป็น PNG blob ก่อน แล้วค่อยส่งต่อ
-   *
-   *  navigator.share({ files }) ใช้ได้จริงเฉพาะเบราว์เซอร์/อุปกรณ์ที่รองรับ "แชร์ไฟล์"
-   *  (ส่วนใหญ่คือมือถือ — desktop Chrome/Firefox/Safari ส่วนมากยังไม่รองรับ) เช็คด้วย
-   *  navigator.canShare({ files }) ก่อนเสมอ ถ้าไม่รองรับ fallback เป็น "ดาวน์โหลดไฟล์รูป"
-   *  แทน (เลือกดาวน์โหลดแทนการ copy รูปเข้าคลิปบอร์ด เพราะ Clipboard API ฝั่งรูปภาพต้องขอ
-   *  permission เพิ่มและรองรับไม่ทั่วถึงเท่าการดาวน์โหลดไฟล์ธรรมดา ผู้ใช้ desktop ที่ดาวน์โหลด
-   *  ได้ไฟล์ .png ไปแนบเข้าแอปแชร์อะไรก็ได้เองทันที ไม่ต้องพึ่ง API เฉพาะทางของเบราว์เซอร์) */
+  /** [launch-run-9 Q1] ปุ่มแชร์มุมขวาล่าง — สร้างภาพแชร์เองบน canvas นอกจอ (utils/shareTreeImage.ts)
+   *  เดิมใช้ html-to-image ถ่ายกล่องต้นไม้ → ฉากท้องฟ้า (วิดีโอ) อยู่นอกกล่อง ภาพ ~75% โปร่งใส = ขาว
+   *  และ iOS Safari มักวาด canvas ใน SVG foreignObject ไม่ติด = ขาวทั้งภาพ
+   *  ตอนนี้: วาดฉาก + ต้นไม้ด้วยตัววาดเดียวกับหน้าแรก → ตรวจภาพว่าง (ลองใหม่ 1 ครั้ง)
+   *  → แชร์ไฟล์ (canShare) → ดาวน์โหลด → แจ้งผล · ยกเลิก share sheet ไม่ถือเป็น error */
+  const { settings: appSettings } = useAppContext()
+  const sharingRef = useRef(false)
   const handleShare = async () => {
-    const node = treeCaptureRef.current
-    if (!node) return
-
-    // [แก้บั๊กร้ายแรงที่พบจากการทดสอบจริง] html-to-image (toBlob) ต้องอ่านสไตล์ชีตทั้งหน้าเพื่อ
-    // คำนวณ CSS ที่ใช้จริง — ถ้ามีสไตล์ชีตนอกโดเมน (เช่น Google Fonts ใน index.css) และเครือข่าย
-    // ตอนนั้นเข้าถึงโดเมนนั้นไม่ได้ (ไฟร์วอลล์/adblock/บล็อกโดยนโยบายองค์กร/แซนด์บ็อกซ์ทดสอบ)
-    // การ fetch จะค้างไม่ resolve ไม่ reject เลยแม้จะใส่ skipFonts แล้วก็ตาม (ทดสอบจริงยืนยันว่า
-    // ค้างนานเกิน 8 วินาทีไม่มีทีท่าจะจบ) — ห่อด้วย timeout กันพังแบบไม่มีขอบเขต ผู้ใช้จะได้เห็น
-    // ข้อความ "ลองใหม่อีกครั้ง" แทนการค้างปุ่มแชร์ไปตลอดกาลโดยไม่มีอะไรเกิดขึ้นเลย
-    const TREE_CAPTURE_TIMEOUT_MS = 8000
-    const captureWithTimeout = Promise.race([
-      toBlob(node, { pixelRatio: 2, cacheBust: true, skipFonts: true }),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), TREE_CAPTURE_TIMEOUT_MS)),
-    ])
-    const blob = await captureWithTimeout.catch(() => null)
-    if (!blob) {
-      setInfoAlert(t('home.share.failed'))
-      return
+    if (sharingRef.current) return
+    sharingRef.current = true
+    try {
+      const model = buildTreeModel({
+        mbtiType: userData.mbtiType as MbtiType,
+        trunkBranchLevel: treeStats.trunkBranchLevel,
+        leafFlowerLevel: treeStats.leafFlowerLevel,
+        compact: false,
+        userSeed: userData.id || null,
+      })
+      // ความแห้งของดินคิดแบบเดียวกับ TreeOfLife (โหมดปกติไม่มีดินแห้ง)
+      const dryness = isNewGround ? 0 : groundDryness(appSettings.strictMode ? daysSinceLastQuestByCategory.HEALTH : null)
+      const blob = await createTreeShareBlob({
+        model,
+        grassSoilLevel: treeStats.grassSoilLevel,
+        dryness,
+        bareGround: isNewGround,
+        dark: document.documentElement.getAttribute('data-theme') === 'dark',
+        caption: t('home.share.caption'),
+      })
+      if (!blob) { setInfoAlert(t('home.share.failed')); return }
+      const outcome = await deliverShareImage(blob, { title: 'ARBOR HORIZON', text: t('home.share.text'), fileName: 'arbor-horizon-tree.png' })
+      if (outcome === 'downloaded') setInfoAlert(t('home.share.downloaded'))
+      else if (outcome === 'failed') setInfoAlert(t('home.share.unsupported'))
+    } finally {
+      sharingRef.current = false
     }
-
-    const file = new File([blob], 'arbor-horizon-tree.png', { type: 'image/png' })
-    const shareData = {
-      files: [file],
-      title: 'ARBOR HORIZON',
-      text: t('home.share.text'),
-    }
-
-    if (navigator.canShare?.(shareData)) {
-      try {
-        await navigator.share(shareData)
-      } catch {
-        // ผู้ใช้กดยกเลิก share sheet เอง — ไม่ใช่ error ที่ต้องแจ้งอะไรต่อ
-      }
-      return
-    }
-
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'arbor-horizon-tree.png'
-    a.click()
-    URL.revokeObjectURL(url)
-    setInfoAlert(t('home.share.downloaded'))
   }
 
   /** [ใหม่] แปลงคะแนนสะสม 3 หมวดของ "คนอื่น" เป็น level ต้นไม้ — สูตรเดียวกับ backend
