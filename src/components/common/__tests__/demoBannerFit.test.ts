@@ -32,3 +32,14 @@ describe('DemoModeBanner steps aside for the full-screen sleep screen (launch-ru
     expect(css).toContain('body:has(.soil-sleep) .demo-mode-banner { visibility: hidden; }')
   })
 })
+
+describe('ServerWakeBanner steps aside during tours (launch-run-9 F8-09)', () => {
+  const css = readFileSync(join(__dirname, '..', '..', '..', 'index.css'), 'utf8')
+  const tsx = readFileSync(join(__dirname, '..', 'ServerWakeBanner.tsx'), 'utf8')
+  it('hidden while .bloom-tour is open (it covered the tour card header at 320/360px)', () => {
+    expect(css).toContain('body:has(.bloom-tour) .server-wake-banner { visibility: hidden; }')
+  })
+  it('both banner states carry the class the rule targets', () => {
+    expect(tsx.match(/className="server-wake-banner"/g)?.length).toBe(2)
+  })
+})

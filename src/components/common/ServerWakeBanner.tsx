@@ -50,7 +50,7 @@ export default function ServerWakeBanner() {
 
   if (status === 'waking') {
     return (
-      <div role="status" aria-live="polite" data-testid="server-wake-banner" style={{ ...baseStyle, background: '#4a7c59' }}>
+      <div role="status" aria-live="polite" className="server-wake-banner" data-testid="server-wake-banner" style={{ ...baseStyle, background: '#4a7c59' }}>
         <span aria-hidden="true">⏳</span>
         <span>{t('server.waking')}</span>
       </div>
@@ -63,7 +63,7 @@ export default function ServerWakeBanner() {
   }
 
   return (
-    <div role="alert" data-testid="server-wake-banner" style={{ ...baseStyle, background: '#a14a3b' }}>
+    <div role="alert" className="server-wake-banner" data-testid="server-wake-banner" style={{ ...baseStyle, background: '#a14a3b' }}>
       <span>{t('server.failed')}</span>
       <button type="button" style={buttonStyle} onClick={retry}>
         {t('server.retry')}
