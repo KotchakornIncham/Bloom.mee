@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { useLanguage } from '../../context/LanguageContext'
-import { createTreeShareBlob, deliverShareImage } from '../../utils/shareTreeImage'
+import { createTreeShareBlob, deliverShareImage, shareDisplayName } from '../../utils/shareTreeImage'
 import { buildTreeModel } from '../tree/procedural/buildTreeModel'
 import { groundDryness } from '../../config/groundFertility'
 import { useAppContext } from '../../context/AppContext'
@@ -582,6 +582,7 @@ export default function Dashboard() {
         bareGround: isNewGround,
         dark: document.documentElement.getAttribute('data-theme') === 'dark',
         caption: t('home.share.caption'),
+        displayName: shareDisplayName(userData.username),
       })
       if (!blob) { setInfoAlert(t('home.share.failed')); return }
       const outcome = await deliverShareImage(blob, { title: 'ARBOR HORIZON', text: t('home.share.text'), fileName: 'arbor-horizon-tree.png' })
