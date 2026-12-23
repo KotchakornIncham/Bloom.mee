@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import WelcomeMessageCycler from '../../../welcome/WelcomeMessageCycler'
 import { posterOf } from '../../../../utils/videoPoster'
+import { isSfxSuppressed, sfxGainScale } from '../../../../utils/sfxGate'
 
 interface IntroVideoSequenceProps {
   videoSrc: string
@@ -26,8 +27,13 @@ export default function IntroVideoSequence({ videoSrc, audioSrc, overlayText, ac
      ลอยขึ้นเล็กน้อย → ค้าง → จางออก → ประโยคถัดไป) — แบ่งประโยคที่ " — " ให้แต่ละช่วงสั้นพออ่านทันในเฟรม */
   const messages = useMemo(() => overlayText.split(/\s+—\s+/).filter(Boolean), [overlayText])
 
+  // [launch-run-9 Q2-สแกน] เดิมเล่นดังเต็มเสมอ ไม่สนสไลเดอร์ "เสียงเอฟเฟกต์" (ตั้ง 0 แล้วยังได้ยิน)
+  // ตอนนี้: 0 = ไม่เล่นเลย (iOS ไม่สน .volume จึงต้องไม่เล่น) · ค่าเริ่มต้น 80 = ×1 ดังเท่าเดิม
   const handleVideoPlay = () => {
-    audioRef.current?.play().catch(() => {})
+    const audio = audioRef.current
+    if (!audio || isSfxSuppressed()) return
+    audio.volume = Math.min(1, Math.max(0, sfxGainScale()))
+    audio.play().catch(() => {})
   }
 
   const handleVideoEnded = () => {
