@@ -95,6 +95,50 @@ describe('startPoller', () => {
   })
 })
 
+describe('poller quiet backoff (launch-run-11)', () => {
+  beforeEach(() => { vi.useFakeTimers(); setHidden(false) })
+  afterEach(() => { vi.useRealTimers(); setHidden(false) })
+
+  it('stretches the interval after N quiet polls and snaps back on news or now()', async () => {
+    let news = false
+    const run = vi.fn(async () => { const n = news; news = false; return n })
+    const p = startPoller({ run, intervalMs: 3000, quietSteps: [[3, 5000]] })
+    await flush()
+    await vi.advanceTimersByTimeAsync(3000 * 2)
+    expect(run).toHaveBeenCalledTimes(3)
+    expect(p.currentDelay()).toBe(5000)
+    news = true
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(p.currentDelay()).toBe(3000)
+    for (let i = 0; i < 3; i += 1) await vi.advanceTimersByTimeAsync(3000)
+    expect(p.currentDelay()).toBe(5000)
+    p.now()
+    await flush()
+    expect(p.currentDelay()).toBe(3000)
+    p.stop()
+  })
+
+  it('a run that returns nothing (old callers) never counts as quiet', async () => {
+    const run = vi.fn().mockResolvedValue(undefined)
+    const p = startPoller({ run, intervalMs: 3000, quietSteps: [[1, 9000]] })
+    await flush()
+    await vi.advanceTimersByTimeAsync(9000)
+    expect(p.currentDelay()).toBe(3000)
+    p.stop()
+  })
+
+  it('chat list delay: failures back off, quiet stretches 20 → 40 → 60 s', async () => {
+    const { listPollDelay, THREAD_QUIET_STEPS } = await import('../useLiveChat')
+    expect(listPollDelay(0, 0)).toBe(20000)
+    expect(listPollDelay(0, 3)).toBe(40000)
+    expect(listPollDelay(0, 9)).toBe(60000)
+    expect(listPollDelay(2, 9)).toBe(80000)
+    expect(listPollDelay(5, 0)).toBe(120000)
+    // ห้องแชทเงียบสุดยังไม่เกิน 6 วิ (เกณฑ์ "เห็นข้อความภายใน 6 วิ")
+    expect(Math.max(...THREAD_QUIET_STEPS.map(([, ms]) => ms))).toBeLessThanOrEqual(6000)
+  })
+})
+
 describe('mergeMessages / isUnread / post share encoding', () => {
   const m = (id: string, at: string, extra: Partial<LiveChatMessage> = {}): LiveChatMessage => ({ id, from: 'x', text: id, createdAt: at, ...extra })
 

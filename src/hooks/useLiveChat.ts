@@ -5,7 +5,7 @@ import {
   decodePostShare, encodePostShare, fetchConversations, fetchThread, postMessage,
   type ConversationRow, type ServerMessage,
 } from '../services/api/message.api'
-import { startPoller, shouldBackOff, type Poller } from '../utils/poller'
+import { startPoller, shouldBackOff, quietDelay, type Poller } from '../utils/poller'
 import { ApiError } from '../services/http'
 import { appStorage } from '../utils/testerSession'
 import type { ChatMessage } from '../utils/chatStore'
@@ -25,6 +25,17 @@ import type { ChatMessage } from '../utils/chatStore'
 export const THREAD_POLL_MS = 3_000
 export const LIST_POLL_MS = 20_000
 const LIST_MAX_BACKOFF_MS = 120_000
+/** [launch-run-11 L3] ห้องที่เงียบ: ไม่มีข้อความใหม่ 10 รอบติด (~30 วิ) → ดึงทุก 5 วิ (ยังอยู่ในเกณฑ์ "เห็นภายใน 6 วิ")
+    มีข้อความใหม่/เราส่ง/กลับมาที่แท็บ → กลับไป 3 วิทันที */
+export const THREAD_QUIET_STEPS: Array<[number, number]> = [[10, 5_000]]
+/** [launch-run-11 L3] รายการแชทไม่เปลี่ยน 3 รอบติด (~1 นาที) → 40 วิ · 9 รอบ (~5 นาที) → 60 วิ · เปลี่ยนเมื่อไร กลับ 20 วิ */
+export const LIST_QUIET_STEPS: Array<[number, number]> = [[3, 40_000], [9, 60_000]]
+
+/** ช่วงดึงรายการแชท: ล้ม (429/5xx) = ถอยแบบ exponential · เงียบ = ยืดตาม LIST_QUIET_STEPS */
+export function listPollDelay(failures: number, quiet: number): number {
+  if (failures > 0) return Math.min(LIST_POLL_MS * 2 ** failures, LIST_MAX_BACKOFF_MS)
+  return quietDelay(LIST_POLL_MS, quiet, LIST_QUIET_STEPS)
+}
 
 export interface LiveChatMessage extends ChatMessage {
   /** กำลังส่ง (optimistic) */
@@ -117,6 +128,7 @@ export function useLiveThread(myId: string, friendId: string, enabled: boolean) 
     let alive = true
     const poller = startPoller({
       intervalMs: THREAD_POLL_MS,
+      quietSteps: THREAD_QUIET_STEPS,
       run: async () => {
         let rows: ServerMessage[]
         try {
@@ -131,6 +143,7 @@ export function useLiveThread(myId: string, friendId: string, enabled: boolean) 
         if (!alive) return
         if (rows.length > 0) lastIdRef.current = rows[rows.length - 1].id
         setMessages((prev) => mergeMessages(prev, rows.map((r) => toChatMessage(r, myId))), true)
+        return rows.length > 0
       },
     })
     pollerRef.current = poller
@@ -159,12 +172,18 @@ export function useLiveThread(myId: string, friendId: string, enabled: boolean) 
 export function useConversations(myId: string) {
   const live = !isMockMode()
   const failures = useRef(0)
+  const quiet = useRef(0)
+  const lastSig = useRef<string | null>(null)
   const query = useQuery({
     queryKey: ['conversations', myId],
     queryFn: async () => {
       try {
         const rows = await fetchConversations()
         failures.current = 0
+        // [launch-run-11] รายการเหมือนรอบก่อน (ห้องเดิม ข้อความล่าสุดเดิม) = เงียบ → ยืดช่วงดึง
+        const sig = rows === null ? 'null' : rows.map((r) => `${r.friend.id}:${r.lastMessage.id}`).join('|')
+        quiet.current = sig === lastSig.current ? quiet.current + 1 : 0
+        lastSig.current = sig
         return rows
       } catch (e) {
         if (shouldBackOff(e)) failures.current += 1
@@ -175,7 +194,7 @@ export function useConversations(myId: string) {
     retry: false,
     staleTime: 5_000,
     refetchIntervalInBackground: false, // แท็บซ่อน = ไม่ดึง
-    refetchInterval: () => Math.min(LIST_POLL_MS * 2 ** failures.current, LIST_MAX_BACKOFF_MS),
+    refetchInterval: () => listPollDelay(failures.current, quiet.current),
   })
   /** null = backend ยังไม่มี GET /messages */
   return { rows: query.data ?? null, supported: query.data !== null, refetch: query.refetch }

@@ -6,12 +6,16 @@ import { ApiError } from '../services/http'
   - เจอ 429 / 5xx / เชื่อมต่อไม่ได้ (status 0) → ถอยเวลาแบบ exponential (x2 ต่อครั้ง สูงสุด maxBackoffMs)
     สำเร็จครั้งถัดไปกลับไปใช้ช่วงปกติ · error อื่น (403 ฯลฯ) ไม่ถอย ใช้ช่วงปกติ
   - ไม่ยิงซ้อน: รอบถัดไปตั้งเวลาหลังรอบก่อนจบเท่านั้น
+  - [launch-run-11 L3] quietSteps: run() คืน false = "ไม่มีอะไรใหม่" → ครบ N รอบติดกัน ใช้ช่วงที่ยาวขึ้น
+    มีของใหม่ (run คืน true) หรือเรียก now() (เช่น เพิ่งส่งข้อความ) → กลับไปใช้ช่วงปกติทันที
 \*============================================================================*/
 
 export interface PollerOptions {
   /** งานที่ทำแต่ละรอบ */
-  run: () => Promise<void>
+  run: () => Promise<void | boolean>
   intervalMs: number
+  /** [launch-run-11] [[จำนวนรอบเงียบติดกัน, ช่วงเวลา ms], ...] เรียงจากน้อยไปมาก */
+  quietSteps?: Array<[number, number]>
   maxBackoffMs?: number
   /** เรียกเมื่อรอบใดล้ม (ไว้แสดงสถานะ) */
   onError?: (error: unknown) => void
@@ -36,7 +40,15 @@ function isActive(): boolean {
   return true
 }
 
-export function startPoller({ run, intervalMs, maxBackoffMs = 60_000, onError }: PollerOptions): Poller {
+/** ช่วงเวลาตามจำนวนรอบเงียบติดกัน */
+export function quietDelay(intervalMs: number, quiet: number, steps: Array<[number, number]> = []): number {
+  let d = intervalMs
+  for (const [after, ms] of steps) if (quiet >= after) d = ms
+  return d
+}
+
+export function startPoller({ run, intervalMs, maxBackoffMs = 60_000, onError, quietSteps }: PollerOptions): Poller {
+  let quiet = 0
   let timer: ReturnType<typeof setTimeout> | null = null
   let running = false
   let stopped = false
@@ -54,8 +66,9 @@ export function startPoller({ run, intervalMs, maxBackoffMs = 60_000, onError }:
     if (!isActive()) return // หยุดไว้ — จะเริ่มใหม่เมื่อกลับมาที่แท็บ/ออนไลน์
     running = true
     try {
-      await run()
-      delay = intervalMs
+      const changed = await run()
+      quiet = changed === false ? quiet + 1 : 0
+      delay = quietDelay(intervalMs, quiet, quietSteps)
     } catch (error) {
       delay = shouldBackOff(error) ? Math.min(delay * 2, maxBackoffMs) : intervalMs
       onError?.(error)
@@ -67,6 +80,7 @@ export function startPoller({ run, intervalMs, maxBackoffMs = 60_000, onError }:
 
   const wake = () => {
     if (stopped) return
+    quiet = 0
     if (!isActive()) { if (timer) { clearTimeout(timer); timer = null } return }
     if (timer) clearTimeout(timer)
     timer = null
